@@ -56,6 +56,9 @@ description: >-
 
 ## 4. Efficiency, Effectiveness & Creativity
 - **Specialist Over Generalist**: Always prefer deep domain specialists (e.g., `database-postgresql-performance-optimization`) over generic advice.
+- **Flagship Meta-Skill Routing**:
+  - Route deep technical research, 16-point analysis, research-to-project conversion, or 2-hour daily learning to `maji-engineering-intelligence`.
+  - Route MCP configuration, API auth/scopes, CLI discovery, or integration troubleshooting to `tool-integration-intelligence`.
 - **GitHub & CLI Leverage**: Prefer `gh`, `git`, `rg`, and native test runners over manual file-by-file inspection.
 - **Clarification Threshold**: If a requirement is materially ambiguous and blocks execution, ask strictly one concise question; otherwise proceed autonomously.
 
