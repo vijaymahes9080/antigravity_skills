@@ -30,10 +30,11 @@ description: >-
   - Use `search_web` for fast-moving APIs, latest library versions, CVEs, or GitHub developer workflows when local context is insufficient.
 - **Discover**: Scan workspace (`.agents/skills/` or `.agent/skills/`), global (`~/.gemini/config/skills/`), and built-in skills.
 
-### Step 2: `/plan` & Hybrid Orchestration Topology
-- **Minimum Sufficient Set**: Use 1 skill when 1 suffices; use multiple only when domains are genuinely distinct.
+### Step 2: `/plan`, Task Splitting & Automatic Skill Assignment
+- **Collect & Decompose**: Break any multi-part request into atomic, dependency-ordered sub-tasks (`T1`, `T2`, `T3`...) with explicit inputs, outputs, and verification commands.
+- **Auto-Assign Skills per Sub-Task**: Map each sub-task to the single best specialist skill (using 1 skill when 1 suffices; multiple only when domains are genuinely distinct).
 - **Hybrid Parallel + Sequential Execution**:
-  - **Parallel Fan-Out (`invoke_subagent`)**: Run independent research, codebase audits, or non-overlapping domain tasks concurrently.
+  - **Parallel Fan-Out (`invoke_subagent`)**: Run independent sub-tasks (e.g., research, audits, non-overlapping file edits) concurrently, passing each subagent its assigned skill path.
   - **Sequential Phases**: Enforce strict dependency order for state-mutating edits:
     `Architecture / /plan` → `Backend / Data` → `Frontend / UI` → `Security / Audit` → `Testing / Verification`.
 - **Context-Budgeting**: Load at most 2–3 primary `SKILL.md` files in full in the main context; delegate broad exploration to `research` subagents.
