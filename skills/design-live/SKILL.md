@@ -3,49 +3,51 @@ name: design-live
 description: Inspect and refine running applications using real-time browser tooling, live DOM inspection, and visual feedback. Use when fine-tuning an active development server or debugging visual quirks.
 ---
 
-# Design Live & Real-Time Browser Refinement
+# Master Design Live & Real-Time Browser Refinement
 
-Inspect, debug, and refine active running web applications in real time using Antigravity browser subagent tooling, DOM tree inspection, visual screenshot capture, and live hot-reload verification.
+## 1. Intended Role & Domain
+- **Primary Domain**: Real-Time Browser UI Debugging & Live Visual Refinement
+- **Target Roles**: Design Engineer, Frontend Engineer
+- **Architectural Layer**: Running Browser DOM, Computed Styles & Hot-Reload Loop
 
-## 1. Intended Role & Activation Criteria
+## 2. Activation Conditions & Exclusions
+- **Direct Triggers**: "inspect live app", "debug visual bug in browser", "check localhost UI", "fix layout shift live".
+- **Contextual Inferences**: An active local dev server (`localhost:3000`, `5173`, `8080`) is running and exhibiting z-index, overflow, clipping, or responsive bugs.
+- **Explicit Exclusions**:
+  - Static code compliance without a running server -> use `/design-audit`.
+  - Automated headless E2E test suites -> use `/testing-playwright-browser-automation`.
+  - Aesthetic evaluation of static mockups -> use `/design-critique`.
 
-Use this skill when:
-- An active local development server (e.g., `localhost:3000`, `localhost:5173`, `localhost:8080`) is running.
-- Debugging visual glitches, unexpected layout shifts, z-index stacking bugs, or clipping issues.
-- Fine-tuning responsive UI behavior and live hover/modal transitions directly in the browser environment.
-
-Do **not** use for:
-- Static code compliance without running a dev server -> use `/design-audit`
-- Automated headless end-to-end test suites -> use `/testing-playwright-browser-automation`
-- Aesthetic evaluation of static mockups -> use `/design-critique`
-
-## 2. Inputs Required
-
-- Active local development server URL and port.
-- Specific component, route, or visual defect to investigate.
-- Responsive viewport width to inspect (e.g., 375px mobile, 768px tablet, 1440px desktop).
-
-## 3. Real-Time Inspection Protocol
+## 3. Real-Time Execution & Research Workflow
 
 ### Step 1 - Dev Server Health & Route Verification
-1. Verify development server is alive and responding on target port.
-2. Confirm the target route loads cleanly without critical JavaScript runtime errors.
+Confirm the local server is alive and check recent changes before launching browser tooling:
+```powershell
+# Quick check that the target port is listening
+Test-NetConnection -ComputerName localhost -Port 3000 | Select-Object TcpTestSucceeded
+git status --short
+```
+- **Live Docs**: Use `search_web` if encountering framework-specific SSR hydration errors or browser CSS engine quirks.
 
-### Step 2 - Antigravity Browser Subagent Orchestration
-1. Launch `browser_subagent` to navigate to the target URL.
-2. Capture visual screenshots and inspect the DOM structure.
-3. Check browser console logs for resource 404s, unhandled promise rejections, or CSS warnings.
+### Step 2 - Browser Inspection & Console Audit
+- Launch `browser_subagent` (or Playwright/DevTools) to navigate to the target route.
+- Inspect **Console** for 404s, hydration mismatches, or runtime errors.
+- Capture screenshots at **Mobile (`375x667`)** and **Desktop (`1440x900`)** viewports.
 
-### Step 3 - Visual Defect Isolation & Code Hot-Reload
-1. **Z-Index & Stacking Context Bugs**: Inspect parent containers for unexpected `overflow: hidden`, `transform`, or `z-index` collisions.
-2. **Flexbox & Grid Truncation**: Identify missing `min-w-0` on flex children causing container blowouts.
-3. **Live Code Fix**: Apply targeted style adjustments in source files.
-4. **Verification**: Confirm instant hot-reload in the browser and re-capture screenshot to validate fix.
+### Step 3 - Visual Defect Isolation & Hot-Reload Fix
+- **Z-Index / Stacking Context**: Check parent containers for unintended `overflow: hidden`, `transform`, or `isolation: isolate` trapping fixed/sticky elements.
+- **Flex/Grid Blowout**: Add `min-w-0` to flex children or `minmax(0, 1fr)` to grid tracks when long text/tables overflow.
+- **Apply & Verify**: Edit source CSS/TSX, wait for HMR hot-reload, and re-capture screenshot to confirm the fix.
 
-### Step 4 - Honest Tooling Reporting
-- If browser subagent tooling is disabled or dev server is offline, clearly report what was verified statically and what requires live runtime validation.
+## 4. Efficiency, Effectiveness & Creativity
+- **Viewport Bisection**: Test `375px` and `1440px` first—90% of responsive bugs surface at the extremes.
+- **Honest Tooling Fallback**: If browser subagent tooling is unavailable or the dev server is offline, state clearly what was verified statically and what requires live runtime validation.
 
-## 4. Cross-References
-- `/design-polish`: Apply surgical CSS refinements identified during live sessions.
-- `/design-audit`: Run full compliance audit post-fix.
-- `/testing-playwright-browser-automation`: Script automated browser regression tests.
+## 5. Verification Gates & Quality Standards
+- **Zero Console Errors**: No uncaught exceptions or failed asset requests on the target route.
+- **Zero Horizontal Overflow**: `document.documentElement.scrollWidth <= window.innerWidth` at both `375px` and `1440px`.
+- **Visual Confirmation**: Post-fix screenshot confirms the layout/stacking defect is resolved.
+
+## 6. Anti-Patterns & Edge Cases
+- **Anti-Pattern — Blind `z-index: 99999`**: Always diagnose the stacking context root rather than escalating `z-index` values.
+- **Edge Case — SSR Hydration Mismatch**: If layout flickers on load, check for `window`/`localStorage` reads during initial render.

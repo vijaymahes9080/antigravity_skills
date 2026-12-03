@@ -417,6 +417,12 @@ Full rubric → `references/quality_rubric.md`
 
 ---
 
+## 16b. Explicit Exclusions & Anti-Patterns
+- **Do NOT** use for interactive web UIs (use `frontend-craft-design-engineering` or `generative_ui`), raw source code refactoring, or video production.
+- **Anti-Patterns**: Never clip overflowing text, leave trailing blank pages, use raw unescaped user strings in XLSX/RTF/HTML, or deliver unvalidated files without running the 200-point QA loop.
+
+---
+
 ## 17. Python Dependencies
 
 ```bash
@@ -500,3 +506,14 @@ python scripts/qa_score.py output/hackathon_proposal.pptx --min 185
 - **Last updated**: November 2026
 - **Re-bootstrap after upgrades**: `python scripts/bootstrap.py`
 - **Known limits**: RTF — no OLE/merged cells; PPTX — no animated transitions; PDF — no AcroForms
+
+
+## Real-Time Working Patterns & Verification Gates
+- **Live Docs & APIs (`search_web`)**: Query `search_web` for `python-docx`, `python-pptx`, `openpyxl`, `weasyprint`, or LibreOffice headless conversion flags when handling specialized formatting.
+- **Live Environment Probe**:
+  ```powershell
+  python --version; Get-Command soffice, libreoffice, pdftoppm -ErrorAction SilentlyContinue
+  ```
+- **Developer Workflow (`gh` / `git`)**: Version-control the JSON spec / Markdown source and `engine_docgen.py` configuration rather than large binary `.docx`/`.pdf` outputs when collaborating in `git`.
+- **Creative Heuristic**: Render generated PDFs/DOCX pages to PNGs and visually inspect the first, middle, and last pages via `read_file` to catch orphan headings, clipped tables, or font fallbacks.
+- **Concrete Verification Gate**: Document opens cleanly with zero schema/XML errors, passes the 200-point mastery QA loop, and visual page inspection confirms zero layout defects.

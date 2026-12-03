@@ -3,109 +3,64 @@ name: finops-cloud-cost-engineering
 description: Cloud financial operations (FinOps), FOCUS framework compliance, compute rightsizing, Reserved/Spot Instance optimization, storage tiering, architectural unit cost economics, and real-time anomaly alerting.
 ---
 
-# FinOps & Cloud Cost Optimization Engineering
+# Master FinOps & Cloud Cost Optimization Engineering
 
 ## 1. Intended Role & Domain
-- **Primary Domain**: Cloud, DevOps & Platform Eng.
+- **Primary Domain**: Cloud Financial Operations (FinOps) & Platform Economics
 - **Target Roles**: FinOps Practitioner, Cloud Cost Optimization Engineer, SRE Financial Architect
 - **Architectural Layer**: Layer 2 (Specialized Technical Skills)
 
-## 2. Activation Conditions
+## 2. Activation Conditions & Exclusions
 - **Direct Triggers**: "finops", "cloud cost optimization", "reduce aws bill", "focus specification", "rightsizing compute", "spot instances", "reserved instance coverage", "storage tiering", "unit cost economics", "cost anomaly alerting".
-- **Contextual Inferences**: Auditing cloud infrastructure spend, reducing Kubernetes cluster costs, designing architectures for minimal operational expenditure (OpEx).
+- **Contextual Inferences**: Auditing cloud spend, reducing Kubernetes cluster costs, designing low-OpEx architectures.
 - **Chained Predecessors**: `site-reliability-sre`, `cloud-security-hardening`, `docker-containerization`.
+- **Explicit Exclusions**:
+  - Do NOT use for application bugfixing unrelated to cloud resource allocation, or visual UI design.
 
-## 3. Explicit Exclusions
-- Do NOT use when:
-  - Performing microservice application code debugging unrelated to cloud resource allocation.
-  - Designing visual user interfaces.
+## 3. Real-Time Execution & Research Workflow
 
-## 4. Required Inputs & Context
-- Target cloud platform (AWS, GCP, Azure, Kubernetes, Datadog, Snowflake).
-- Current billing data, CUR (Cost and Usage Report), or Infracost breakdown.
-- Performance SLA thresholds (ensuring cost cuts do not compromise latency or availability).
-
-## 5. Expected Outputs & Artifacts
-- Cost optimization ledger (`finops_remediation_ledger.md`) with concrete dollar savings estimates.
-- Infrastructure-as-Code cost regression gate (`infracost.yml` for GitHub Actions).
-- Kubernetes resource rightsizing recommendations (requests/limits calibration).
-- Automated storage lifecycle policy configurations (S3 Glacier / GCS Coldline).
-
-## 6. Step-by-Step Operating Procedure
-1. **Cost & Usage Discovery (FOCUS Framework)**:
-   - Normalize cloud spend into FinOps Open Cost and Usage Specification (FOCUS) standard schemas: BilledCost, EffectiveCost, ResourceId, ServiceName.
-2. **Compute Rightsizing & Utilization Audit**:
-   - Identify zombie resources: unattached EBS volumes, idle load balancers, orphaned snapshots.
-   - Profile CPU/Memory utilization: identify instances with < 15% average CPU for down-scaling.
-3. **Commitment & Purchasing Strategy**:
-   - Calibrate commitment coverage: Compute Savings Plans and Reserved Instances for steady-state baseline.
-   - Transition stateless batch, CI/CD, and non-critical worker workloads to Spot/Preemptible instances.
-4. **Storage Tiering & Lifecycle Automation**:
-   - Establish lifecycle rules: transition objects from Standard to Infrequent Access (IA) at 30 days, Glacier Flexible at 90 days, Deep Archive at 180 days.
-5. **Architectural Unit Cost Modeling**:
-   - Calculate unit cost metrics (e.g., Cost per Active User, Cost per Query, Cost per API Call).
-6. **Continuous CI/CD Cost Guardrails**:
-   - Integrate Infracost pull request checks blocking unexpected monthly cloud spend spikes.
-
-## 7. Repository Inspection & Planning Requirements
-- Non-destructive inspection of Terraform / CloudFormation infrastructure manifests:
+### Step 1: Live Cloud Probe, IaC & Spend Discovery (FOCUS Framework)
+- Probe active cloud/cost CLI tooling, locate Terraform/Helm/Kustomize manifests non-destructively, and normalize billing data to FOCUS (`BilledCost`, `EffectiveCost`, `ResourceId`, `ServiceName`):
   ```bash
+  aws sts get-caller-identity 2>/dev/null; infracost --version 2>/dev/null
   find . -name "*.tf" -o -name "kustomization.yaml" -o -name "*values*.yaml" 2>/dev/null
   ```
-- Preservation rule: Never downgrade production database instances during peak operational hours.
+- Use `search_web` to verify current AWS/GCP/Azure instance pricing, Graviton/ARM generational savings, and FOCUS specification updates.
 
-## 8. Tool & Dependency Requirements
-- Infracost, OpenCost / Kubecost, AWS Cost Explorer CLI, Terraform / OpenTofu.
+### Step 2: Rightsizing, Commitments & Storage Tiering
+- **Zombie Cleanup**: Flag unattached EBS volumes, idle load balancers, and orphaned snapshots.
+- **Compute Rightsizing**: Down-scale instances with <15% average CPU; calibrate K8s `requests`/`limits`.
+- **Commitment & Spot**: Cover steady-state baseline with Compute Savings Plans / RIs; move stateless batch/CI workers to Spot/Preemptible with graceful termination hooks.
+- **Storage Lifecycle**: Transition S3/GCS objects: Standard → IA (30d) → Glacier Flexible (90d) → Deep Archive (180d).
 
-## 9. Implementation Guidelines & Best Practices
-- Automated GitHub Actions CI workflow enforcing Infracost cost regression gates on PRs:
-
+### Step 3: CI/CD Cost Guardrails (Infracost)
 ```yaml
 name: Cloud Cost Guardrail
 on: [pull_request]
-
 jobs:
   infracost:
-    name: Infracost Financial Gate
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Setup Infracost
-        uses: infracost/actions/setup@v3
+      - uses: actions/checkout@v4
+      - uses: infracost/actions/setup@v3
         with:
           api-key: ${{ secrets.INFRACOST_API_KEY }}
-
-      - name: Generate Baseline Cost
-        run: |
-          infracost breakdown --path=.             --format=json             --out-file=/tmp/infracost-base.json
-
-      - name: Post Cost Comment to PR
-        run: |
-          infracost comment github --path=/tmp/infracost-base.json             --repo=$GITHUB_REPOSITORY             --github-token=${{ secrets.GITHUB_TOKEN }}             --pull-request=${{ github.event.pull_request.number }}             --behavior=update
+      - run: infracost breakdown --path=. --format=json --out-file=/tmp/infracost-base.json
+      - run: |
+          infracost comment github --path=/tmp/infracost-base.json \
+            --repo=$GITHUB_REPOSITORY --github-token=${{ secrets.GITHUB_TOKEN }} \
+            --pull-request=${{ github.event.pull_request.number }} --behavior=update
 ```
 
-## 10. Error Handling & Recovery Procedures
-- Spot Instance termination notices: Implement AWS Node Termination Handler or graceful pre-drain hooks in Kubernetes.
-- Inaccurate cost estimates: Reconcile synthetic Infracost estimates against actual monthly cloud billing exports.
+## 4. Efficiency, Effectiveness & Creativity
+- **Unit Cost Economics**: Track Cost per Active User, Cost per API Call, or Cost per Query alongside raw monthly spend so growth isn't mistaken for waste.
+- **Peak-Safe Downgrades**: Never downgrade production database instances during peak traffic hours.
 
-## 11. Security & Privacy Constraints
-- Protect cloud billing reports: CUR files contain business metrics and resource ARNs; restrict bucket access.
+## 5. Verification Gates & Quality Standards
+- **Stability Gate**: Rightsized Kubernetes pods pass peak synthetic load with zero `OOMKill` events.
+- **CI Gate**: Automated Infracost PR check active in repository.
+- **Savings Gate**: Concrete dollar savings ledger (`finops_remediation_ledger.md`) + unit cost KPI established.
 
-## 12. Verification & Testing Requirements
-- Validate that rightsized Kubernetes pods do not trigger OOMKill events under peak synthetic load.
-- Confirm automated lifecycle policies transition test objects accurately.
-
-## 13. Completion Criteria
-- Minimum 20% identifiable cloud spend reduction opportunities cataloged with implementation steps.
-- Automated PR cost check active in repository.
-- Unit economic cost KPI established.
-
-## 14. Relevant Official References
-- FinOps Foundation Framework & FOCUS Specification (finops.org).
-- AWS Well-Architected Framework: Cost Optimization Pillar.
-- Google Cloud Architecture Framework: Cost Optimization.
-
-## 15. Maintenance & Compatibility Notes
-- Last audited: October 2026. Compatible with AWS, GCP, Azure, and Kubernetes OpenCost standards.
+## 6. Anti-Patterns & Edge Cases
+- **Spot Without Interruption Handling**: Running stateful/non-idempotent workloads on Spot without AWS Node Termination Handler or pre-drain hooks.
+- **Unprotected CUR Buckets**: Leaving Cost and Usage Reports (containing business metrics and ARNs) in publicly readable buckets.

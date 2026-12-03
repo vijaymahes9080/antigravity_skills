@@ -3,120 +3,70 @@ name: privacy-engineering
 description: Privacy-by-design architecture, automated PII discovery and masking, differential privacy, synthetic data generation, GDPR/CCPA/DPDP regulatory compliance, cryptographic anonymization, and Privacy Impact Assessments (PIAs).
 ---
 
-# Privacy Engineering & Privacy-by-Design Architecture
+# Master Privacy & Data Protection Engineering
 
 ## 1. Intended Role & Domain
-- **Primary Domain**: Cybersecurity, Privacy & Gov.
-- **Target Roles**: Privacy Engineer, Data Protection Officer Technical Lead, Security & Governance Architect
+- **Primary Domain**: Cybersecurity, Privacy & Regulatory Governance
+- **Target Roles**: Privacy Engineer, Data Protection Technical Lead, Security Architect
 - **Architectural Layer**: Layer 2 (Specialized Technical Skills)
 
-## 2. Activation Conditions
-- **Direct Triggers**: "privacy engineering", "pii masking", "gdpr compliance", "ccpa", "dpdp", "differential privacy", "synthetic data", "privacy impact assessment", "data anonymization", "consent management".
-- **Contextual Inferences**: Handling sensitive personal data (names, emails, SSNs, health data, financial records), designing privacy-preserving data pipelines, responding to Data Subject Access Requests (DSARs).
+## 2. Activation Conditions & Exclusions
+- **Direct Triggers**: `"privacy engineering"`, `"pii masking"`, `"gdpr compliance"`, `"ccpa"`, `"dpdp"`, `"differential privacy"`, `"synthetic data"`, `"privacy impact assessment"`, `"data anonymization"`, `"consent management"`.
+- **Contextual Inferences**: Handling personal data (emails, SSNs, health/financial records), building DSAR/erasure pipelines, or scrubbing telemetry logs.
 - **Chained Predecessors**: `appsec-owasp-audit`, `cybersecurity-sast-vulnerability-scan`, `database-postgresql-performance-optimization`.
+- **Explicit Exclusions**:
+  - Routine network firewall configuration without personal data context.
+  - Pure frontend visual styling without data-collection forms.
 
-## 3. Explicit Exclusions
-- Do NOT use when:
-  - Performing routine network packet firewall configuration without personal data context.
-  - Basic frontend aesthetic styling without data privacy forms.
-
-## 4. Required Inputs & Context
-- Data schemas, API request/response models, database DDLs.
-- Applicable legal regulations (GDPR EU, CCPA/CPRA California, DPDP India, HIPAA US).
-- Data flow architecture (ingestion -> storage -> processing -> analytics -> third-party sharing).
-
-## 5. Expected Outputs & Artifacts
-- Automated PII scanning and redaction utility (`pii_masking.py`).
-- Declarative data retention and deletion job (implementing Right to be Forgotten / DSAR).
-- Technical Privacy Impact Assessment (`pia_assessment.md`) mapping data minimization.
-- Synthetic data generation pipeline for non-production environments.
-
-## 6. Step-by-Step Operating Procedure
-1. **Data Discovery & PII Classification**:
-   - Classify fields into tiers: Direct Identifiers (SSN, Email, Name), Quasi-Identifiers (ZIP, DOB, Gender), Sensitive Attributes (Health, Biometric).
-2. **Privacy-by-Design & Data Minimization**:
-   - Enforce collection minimization: do not collect personal data fields without documented business justification.
-3. **Cryptographic Anonymization & Pseudonymization**:
-   - Replace direct identifiers with keyed cryptographic HMACs or tokenized UUIDs.
-   - Implement k-Anonymity and l-Diversity on analytical data exports.
-4. **Differential Privacy Implementation**:
-   - Inject calibrated mathematical noise (Laplace or Gaussian mechanisms) into analytical query results to prevent linkage attacks.
-5. **Automated DSAR & Erasure Automation**:
-   - Implement cascading data deletion pipelines satisfying the 30-day GDPR Right to be Forgotten SLA.
-6. **Logging & Telemetry Scrubbing**:
-   - Sanitize application logs, Sentry error traces, and telemetry pipelines to prevent accidental PII leakage.
-
-## 7. Repository Inspection & Planning Requirements
-- Non-destructive inspection of data models and logger configurations:
-  ```bash
-  grep -rnE "(ssn|passport|email|phone|birthdate|credit_card)" . 2>/dev/null
-  ```
-- Preservation rule: Never store raw encryption keys in the same physical database table as the encrypted personal data.
-
-## 8. Tool & Dependency Requirements
-- Python 3.11+, Microsoft Presidio, Diffprivlib, Faker, SQLAlchemy 2.0, PostgreSQL pgcrypto.
-
-## 9. Implementation Guidelines & Best Practices
-- High-performance automated PII detection and redaction engine for application logging and text streams:
+## 3. Real-Time Execution & Research Workflow
+1. **Live Regulatory Check & PII Discovery**:
+   - Use `search_web` to verify current GDPR, CCPA/CPRA, or India DPDP enforcement guidance and retention requirements for the target jurisdiction.
+   ```bash
+   grep -rnE "(ssn|passport|email|phone|birthdate|credit_card)" . 2>/dev/null
+   ```
+   - Classify into Direct Identifiers (SSN, Email, Name), Quasi-Identifiers (ZIP, DOB, Gender), and Sensitive Attributes (Health, Biometric).
+2. **Data Minimization & Cryptographic Pseudonymization**:
+   - Eliminate unnecessary PII collection at ingestion. Replace direct identifiers with keyed HMACs or tokenized UUIDs; store keys separately from data tables.
+3. **Logging & Telemetry Scrubbing**:
+   - Redact PII before writing to stdout, log aggregators, or error trackers (Sentry).
+4. **Automated DSAR & Erasure (Right to be Forgotten)**:
+   - Implement cascading deletion/anonymization jobs satisfying the 30-day GDPR SLA.
 
 ```python
 import re
-from typing import Dict, Any, List
+from typing import Any
 
 class PrivacyShield:
-    def __init__(self):
-        self.patterns = {
-            "EMAIL": re.compile(r"[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+"),
-            "PHONE_US": re.compile(r"(?:\+?1[-. ]?)?\(?([0-9]{3})\)?[-. ]?([0-9]{3})[-. ]?([0-9]{4})"),
-            "SSN": re.compile(r"\d{3}-\d{2}-\d{4}"),
-            "CREDIT_CARD": re.compile(r"(?:\d{4}[- ]?){3}\d{4}")
-        }
+    PATTERNS = {
+        "EMAIL": re.compile(r"[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+"),
+        "PHONE_US": re.compile(r"(?:\+?1[-. ]?)?\(?([0-9]{3})\)?[-. ]?([0-9]{3})[-. ]?([0-9]{4})"),
+        "SSN": re.compile(r"\b\d{3}-\d{2}-\d{4}\b"),
+        "CREDIT_CARD": re.compile(r"\b(?:\d{4}[- ]?){3}\d{4}\b"),
+    }
 
     def redact_text(self, text: str) -> str:
-        scrubbed = text
-        for pii_type, pattern in self.patterns.items():
-            scrubbed = pattern.sub(f"[REDACTED_{pii_type}]", scrubbed)
-        return scrubbed
+        for pii_type, pattern in self.PATTERNS.items():
+            text = pattern.sub(f"[REDACTED_{pii_type}]", text)
+        return text
 
-    def mask_record(self, record: Dict[str, Any], sensitive_fields: List[str]) -> Dict[str, Any]:
+    def mask_record(self, record: dict[str, Any], sensitive_fields: list[str]) -> dict[str, Any]:
         sanitized = record.copy()
         for field in sensitive_fields:
-            if field in sanitized and sanitized[field]:
-                val = str(sanitized[field])
-                if "@" in val:
-                    parts = val.split("@")
-                    sanitized[field] = f"{parts[0][:2]}***@{parts[1]}"
-                else:
-                    sanitized[field] = f"***{val[-4:]}" if len(val) >= 4 else "***"
+            if val := sanitized.get(field):
+                s = str(val)
+                sanitized[field] = f"{s.split('@')[0][:2]}***@{s.split('@')[1]}" if "@" in s else (f"***{s[-4:]}" if len(s) >= 4 else "***")
         return sanitized
-
-# Example usage
-if __name__ == "__main__":
-    shield = PrivacyShield()
-    log_line = "User vijay.kumar@example.com logged in with phone 555-123-4567 and SSN 123-45-6789."
-    print("Scrubbed Log:", shield.redact_text(log_line))
 ```
 
-## 10. Error Handling & Recovery Procedures
-- PII false negatives: Maintain customizable regex patterns and regex overrides for regional identifiers (e.g. India Aadhaar, UK NHS number).
-- Erasure cascade failure: Ensure foreign keys use `ON DELETE CASCADE` or soft-delete pseudonymization flags.
+## 4. Efficiency, Effectiveness & Creativity
+- **Synthetic Non-Prod Data**: Use `Faker` or `Presidio` + differential privacy (`Diffprivlib`) to generate realistic test datasets without ever copying production PII to staging.
+- **Crypto-Shredding**: Encrypt each user's PII with a per-user Data Encryption Key (DEK); fulfilling a "Right to be Forgotten" request across immutable backups/event logs then requires only destroying that user's DEK.
 
-## 11. Security & Privacy Constraints
-- All pseudonymization secret salts must be rotated annually and stored in a Hardware Security Module (HSM).
+## 5. Verification Gates & Quality Standards
+- **Log Scrubbing Gate**: Assert `PrivacyShield().redact_text(sample_log)` leaves zero raw emails, SSNs, or card numbers.
+- **DSAR Erasure Gate**: Verify cascading deletion removes or irreversibly anonymizes user records across primary DB, replicas, and backups/audit logs per policy.
 
-## 12. Verification & Testing Requirements
-- Zero unmasked PII strings in test log exports.
-- Automated tests verify that synthetic data generation maintains statistical distribution without leaking original identities.
-
-## 13. Completion Criteria
-- PII discovery and redaction active across all request logging middleware.
-- Technical Privacy Impact Assessment document completed.
-- DSAR deletion verification automated.
-
-## 14. Relevant Official References
-- ISO/IEC 27701: Privacy Information Management System.
-- NIST Privacy Framework: A Tool for Improving Privacy through Enterprise Risk Management.
-- European Data Protection Board (EDPB) Guidelines on Data Protection by Design.
-
-## 15. Maintenance & Compatibility Notes
-- Last audited: October 2026. Aligned with GDPR, CCPA/CPRA, and India DPDP Act.
+## 6. Anti-Patterns & Edge Cases
+- **Anti-Pattern**: Storing encryption keys in the same database table as encrypted PII.
+- **Anti-Pattern**: Using reversible base64/MD5 without a secret salt as "anonymization" (vulnerable to rainbow-table reversal).
+- **Edge Case**: Quasi-identifier linkage attacks—apply k-Anonymity or differential privacy noise to analytical exports.

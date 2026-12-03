@@ -3,80 +3,49 @@ name: task-decomposition
 description: Breaking down complex user epics and software objectives into atomic, testable, and dependency-ordered implementation stages. Use when starting large engineering tasks or structuring complex multi-file changes.
 ---
 
-# Systematic Task Decomposition & Architecture Planning
+# Master Systematic Task Decomposition & Architecture Planning
 
 ## 1. Intended Role & Domain
-- **Primary Domain**: Software Architecture & Engineering Leadership
-- **Target Roles**: Software Architect, Technical Lead, Product Engineer
-- **Architectural Layer**: Layer 1 (Core Engineering Foundations)
+- **Primary Domain**: Software Architecture & Engineering Execution Planning
+- **Target Roles**: Software Architect, Technical Lead, Staff Engineer
+- **Architectural Layer**: Pre-Implementation Planning & Dependency Ordering Layer
 
-## 2. Activation Conditions
+## 2. Activation Conditions & Exclusions
 - **Direct Triggers**: "decompose task", "plan implementation", "break down project", "architecture planning", "create execution stages".
-- **Contextual Inferences**: High-complexity user requests spanning multiple subsystems or files.
-- **Chained Predecessors**: `repo-audit`.
+- **Contextual Inferences**: Multi-file or cross-subsystem engineering requests where jumping straight into code risks architectural drift.
+- **Explicit Exclusions**:
+  - Trivial single-file/single-line edits.
+  - Tasks already decomposed into an approved step-by-step plan.
 
-## 3. Explicit Exclusions
-- Do NOT use when:
-  - User requested a trivial single-line change.
-  - The task has already been decomposed into approved actionable steps.
+## 3. Real-Time Execution & Research Workflow
 
-## 4. Required Inputs & Context
-- High-level project requirements or feature brief.
-- Current repository architecture and tech stack constraints.
-- Non-functional requirements (latency, throughput, security, accessibility).
+### Step 1 - Repository & Boundary Inspection
+Map existing modules, recent commits, and linked issues before proposing new ones:
+```bash
+git status --short; git log -n 5 --oneline
+gh issue view <number> 2>$null
+# Inspect top-level source directories
+Get-ChildItem -Directory src/ 2>$null | Select-Object Name
+```
+Use `search_web` if the epic requires evaluating unfamiliar APIs, SDKs, or architectural patterns before locking in the stage plan.
 
-## 5. Expected Outputs & Artifacts
-- Detailed Stage-by-Stage Implementation Plan.
-- Dependency flow diagram (Mermaid).
-- Concrete verification criteria for every milestone.
+### Step 2 - Layering & Atomic Chunking
+Separate concerns cleanly: **Data Models -> Business Logic -> Service/API -> UI -> Tests**.
+Break each layer into atomic, reviewable stages where every stage:
+- Has explicit **Inputs**, **Outputs/Files**, and **Verification Command**.
+- Leaves the codebase in a compilable, passing state.
 
-## 6. Step-by-Step Operating Procedure
-1. **Scope & Constraint Clarification**:
-   - Parse requirements, identify unstated assumptions, and delineate system boundaries.
-2. **Subsystem Identification & Layering**:
-   - Separate concerns: data models -> business logic -> service APIs -> user interface -> testing.
-3. **Atomic Task Chunking**:
-   - Ensure each task is independent, small enough to review, and has explicit inputs/outputs.
-4. **Dependency Ordering & Critical Path Analysis**:
-   - Arrange stages so prerequisites are built and tested before downstream consumers.
-5. **Quality Gates & Checkpoint Definition**:
-   - Establish passing criteria (tests, builds, benchmarks) for each milestone.
+### Step 3 - Dependency Graph & Critical Path
+Render a Mermaid `flowchart LR` showing stage dependencies and parallelizable tracks, plus a risk mitigation note for any circular dependencies (resolved by extracting a shared interface/contract).
 
-## 7. Repository Inspection & Planning Requirements
-- Map existing components before proposing new ones:
-  ```bash
-  # Check directory structure and package organization
-  find src/ -maxdepth 2 -type d
-  ```
-- Preservation rule: Minimize architectural drift; adhere to established project conventions.
+## 4. Efficiency, Effectiveness & Creativity
+- **Vertical Slices Over Big-Bang**: Prefer thin end-to-end vertical slices (schema + endpoint + test) over building an entire unused backend before touching the consumer.
+- **Parallelizable Leaves**: Explicitly mark independent stages that can be executed concurrently.
 
-## 8. Tool & Dependency Requirements
-- Markdown formatting tools, Mermaid diagram syntax.
+## 5. Verification Gates & Quality Standards
+- **Per-Stage Gate**: Every stage defines a concrete command (`npm test`, `pytest`, `tsc --noEmit`, `docker build`) that proves completion.
+- **Complete Deliverable**: Plan includes (1) Architecture overview + Mermaid diagram, (2) Sequential/parallel stage list, (3) Verification plan, (4) Risk mitigation.
 
-## 9. Implementation Guidelines & Best Practices
-- Keep tasks atomic: each step should leave the codebase in a compilable, passing state.
-- Avoid "big bang" deployments where all changes land at once without progressive validation.
-
-## 10. Error Handling & Recovery Procedures
-- Unforeseen dependency circularity: Extract shared interface or data contract to a lower foundation layer.
-
-## 11. Security & Privacy Constraints
-- Ensure architectural plans factor in authentication boundaries, secret management, and data encryption early in design.
-
-## 12. Verification & Testing Requirements
-- Verify that every proposed stage includes an automated verification command (e.g. `npm test`, `pytest`).
-- Validate that the proposed architecture aligns with existing framework patterns.
-
-## 13. Completion Criteria
-- Implementation plan finalized with:
-  1. Architectural overview & diagram
-  2. Sequential stage breakdown
-  3. Concrete automated verification plan
-  4. Risk mitigation strategy.
-
-## 14. Relevant Official References
-- "Fundamentals of Software Architecture" (Mark Richards & Neal Ford).
-- Google Engineering Practices: Small CL Guidelines.
-
-## 15. Maintenance & Compatibility Notes
-- Last audited: October 2026. Aligns with Antigravity planning mode guidelines.
+## 6. Anti-Patterns & Edge Cases
+- **Anti-Pattern — Vague Milestones**: Never write "Stage 2: Implement backend" without naming the exact modules, endpoints, and tests.
+- **Edge Case — Circular Dependencies**: Extract shared types/interfaces into a lower foundation module before implementing consumers.

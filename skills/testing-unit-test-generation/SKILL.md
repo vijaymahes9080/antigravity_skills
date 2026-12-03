@@ -317,3 +317,14 @@ def generate_mock_objects(self, dependencies: List[str]) -> str:
 5. **CI Integration**: Commands to run tests in pipeline
 
 Focus on generating maintainable, comprehensive tests that catch bugs early and provide confidence in code changes.
+
+
+## Real-Time Working Patterns & Verification Gates
+- **Live Docs & APIs (`search_web`)**: Query `search_web` for latest Vitest, Jest, pytest, or Go testing mocking/fixture APIs when encountering unfamiliar test runners.
+- **Live Environment Probe**:
+  ```powershell
+  Get-ChildItem -Filter "package.json","pyproject.toml","pytest.ini","vitest.config.*" -Depth 1 -ErrorAction SilentlyContinue
+  ```
+- **Developer Workflow (`gh` / `git`)**: Run the targeted test file first (`npx vitest run <file>` or `pytest <file> -v`), then the full suite before `git commit`.
+- **Creative Heuristic**: Write table-driven / parameterized tests for boundary values (null, empty, max-int, Unicode, concurrent calls) to catch 80% of edge cases in 20% of the code.
+- **Concrete Verification Gate**: 100% of newly generated tests pass deterministically with zero skipped/relaxed assertions and zero network/filesystem side effects.

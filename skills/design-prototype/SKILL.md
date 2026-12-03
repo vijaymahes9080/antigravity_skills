@@ -3,56 +3,47 @@ name: design-prototype
 description: Generate and compare alternative visual directions and component prototypes. Use when exploring design options (e.g. Minimalist vs Bento vs Data-Dense) before committing to implementation.
 ---
 
-# Design Prototyping & Visual Direction Exploration
+# Master Design Prototyping & Visual Direction Exploration
 
-Generate and compare alternative visual directions and component prototypes. Evaluate contrasting aesthetic archetypes side-by-side to reach confident design consensus before deep architectural implementation.
+## 1. Intended Role & Domain
+- **Primary Domain**: Rapid UI Prototyping & Aesthetic Direction Exploration
+- **Target Roles**: Product Designer, Design Engineer
+- **Architectural Layer**: Pre-Implementation Concept & Visual Direction Layer
 
-## 1. Intended Role & Activation Criteria
+## 2. Activation Conditions & Exclusions
+- **Direct Triggers**: "explore design options", "prototype layout", "compare visual directions", "bento vs minimalist".
+- **Contextual Inferences**: Early-stage feature or dashboard design where the visual archetype is undecided.
+- **Explicit Exclusions**:
+  - Surgical CSS polish on an approved design -> use `/design-polish`.
+  - Pre-merge production review -> use `/design-review`.
+  - Accessibility compliance audit -> use `/design-audit`.
 
-Use this skill when:
-- Exploring new aesthetic directions for a feature, dashboard, or landing page.
-- Comparing distinct layout archetypes (e.g., Editorial Minimalist vs Bento Grid vs Data-Dense Console).
-- Creating rapid visual prototypes to resolve design uncertainty with the user.
+## 3. Real-Time Execution & Research Workflow
 
-Do **not** use for:
-- Surgical CSS tuning on an approved design -> use `/design-polish`
-- Pre-merge production review -> use `/design-review`
-- Pure accessibility compliance verification -> use `/design-audit`
-
-## 2. Inputs Required
-
-- Target screen or component objective (e.g., Analytics Dashboard, Billing Portal, User Settings).
-- Core information elements that must be rendered.
-- Desired aesthetic exploration space.
-
-## 3. Five Archetype Direction Matrix
-
-Explore at least two contrasting archetypes from the matrix:
-
+### Step 1 - Select Contrasting Archetypes
+Pick **at least two** contrasting directions from the 5-Archetype Matrix:
 | Archetype | Characteristics | Best Suited For |
 |---|---|---|
-| **1. Minimalist Editorial** | Generous whitespace, refined serif/sans contrast, subtle 1px dividers, restrained monochromatic palette | Luxury brands, knowledge bases, long-form reading, executive summaries |
-| **2. Bento Grid Modular** | Rounded compartmentalized cards, asymmetric spans, distinct visual hierarchy, micro-telemetry | Product landing pages, feature overviews, personal portfolios |
-| **3. Data-Dense Console** | Monospace typography, compact row heights, high information density, integrated keyboard shortcuts | Developer tooling, observability dashboards, financial trading desks |
-| **4. Glass & Depth Material** | Translucent floating layers, backdrop blurs, soft layered ambient shadows, vibrant accents | Modern macOS/iOS-style productivity tools, multimedia apps |
-| **5. High-Contrast Bold** | Vivid color blocks, strong borders, assertive sans typography, sharp geometric corners | Modern fintech, creative agencies, youth-oriented applications |
+| **1. Minimalist Editorial** | Generous whitespace, serif/sans contrast, 1px dividers, muted palette | Knowledge bases, long-form reading, executive summaries |
+| **2. Bento Grid Modular** | Rounded cards, asymmetric spans, clear hierarchy, micro-telemetry | Product landing pages, feature overviews, portfolios |
+| **3. Data-Dense Console** | Monospace metrics, compact rows, high density, keyboard shortcuts | DevTools, observability dashboards, trading desks |
+| **4. Glass & Depth Material** | Translucent layers, backdrop blur, ambient shadows, vibrant accents | macOS/iOS-style productivity & multimedia apps |
+| **5. High-Contrast Bold** | Vivid color blocks, strong borders, assertive sans, sharp corners | Fintech, creative agencies, bold consumer apps |
 
-## 4. Prototype Generation Protocol
+### Step 2 - Scaffold Lightweight Side-by-Side Prototypes
+Build self-contained HTML/React prototype views using semantic CSS variables so the user can compare them directly. Use `search_web` if needed to reference modern layout patterns or domain-specific UI conventions, and check `git status --short` to keep prototypes isolated from production routes.
 
-1. **Scaffold Side-by-Side Variations**:
-   - Create lightweight, self-contained prototype mockups using semantic tokens.
-   - For rapid visual preview, use native rendering or programmatic mockups.
-2. **Standardized Evaluation Criteria**:
-   - Compare each variation across:
-     - **Information Density**: How effectively does the user absorb data?
-     - **Visual Ergonomics**: Eye travel and cognitive load.
-     - **Brand Alignment**: Emotional resonance with product goals.
-     - **Implementation Cost**: Engineering complexity to implement and maintain.
-3. **User Consensus Gate**:
-   - Present the alternatives clearly with trade-offs.
-   - Confirm selected direction before proceeding to production engineering.
+### Step 3 - Trade-Off Evaluation & Consensus Gate
+Score each prototype on **Information Density**, **Visual Ergonomics**, **Brand Alignment**, and **Implementation Cost**, then confirm the chosen direction before production engineering.
 
-## 5. Cross-References
-- `/design-init`: Establish full design tokens once archetype is selected.
-- `/frontend-craft-design-engineering`: End-to-end craft design execution.
-- `/image-generate`: Generate visual moodboards or hero mockups.
+## 4. Efficiency, Effectiveness & Creativity
+- **Real Content, Not Lorem Ipsum**: Populate prototypes with realistic domain labels and numbers so density and truncation issues surface immediately.
+- **Token-Swappable Skeleton**: Structure prototypes with CSS custom properties so winning elements can be promoted directly into `/design-init`.
+
+## 5. Verification Gates & Quality Standards
+- **Distinctness Check**: The two prototypes must differ in layout structure and visual hierarchy, not just background color.
+- **User Sign-Off**: Explicit selection of one direction before writing production components.
+
+## 6. Anti-Patterns & Edge Cases
+- **Anti-Pattern — Over-Engineering Prototypes**: Do not wire up full backend APIs or complex state machines during visual exploration.
+- **Edge Case — Multi-Project Workspaces**: If designing multiple sites in one workspace, enforce distinct layout architectures per `multi-project-anti-cloning.md`.

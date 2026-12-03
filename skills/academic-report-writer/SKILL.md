@@ -3,61 +3,37 @@ name: academic-report-writer
 description: Formal technical report writing, academic research papers, mathematical typography (LaTeX), methodology documentation, experimental findings, and publication-ready drafting.
 ---
 
-# Academic Technical Report & Scientific Writing
+# Master Academic Technical Report & Scientific Writing
 
 ## 1. Intended Role & Domain
-- **Primary Domain**: Research, Documentation & Academic Work
-- **Target Roles**: Academic Report Writer, Documentation Engineer, Technical Presentation Designer
-- **Architectural Layer**: Layer 2 (Specialized Technical Skills)
+- **Primary Domain**: Research, Documentation & Academic Publishing
+- **Target Roles**: Academic Report Writer, Research Scientist, Technical Whitepaper Author
+- **Architectural Layer**: Layer 2 (Specialized Technical Writing)
 
-## 2. Activation Conditions
+## 2. Activation Conditions & Exclusions
 - **Direct Triggers**: "academic paper", "technical report", "write research paper", "latex report", "methodology documentation", "scientific paper draft", "experiment findings report".
 - **Contextual Inferences**: Academic paper authoring, technical whitepapers, engineering specifications, experimental documentation.
-- **Chained Predecessors**: `technical-researcher`, `reproducible-data-science`.
-
-## 3. Explicit Exclusions
-- Do NOT use when:
-  - Drafting informal chat messages, social media posts, or marketing newsletters.
+- **Explicit Exclusions**:
+  - Informal chat messages, social media posts, or marketing newsletters.
   - Executing code or software build commands.
 
-## 4. Required Inputs & Context
-- Research findings, experimental data, algorithms, or technical design specifications.
-- Target publication or report format (ACM, IEEE, Springer, Overleaf LaTeX, GitHub Markdown).
-- Mathematical equations or data visualization charts.
+## 3. Real-Time Execution & Research Workflow
 
-## 5. Expected Outputs & Artifacts
-- Publication-ready document (LaTeX source or GFM Markdown) structured with standard IMRaD format (Introduction, Methods, Results, and Discussion).
-- Mathematical notations rendered in proper LaTeX syntax (`$...$` and `$$...$$`).
-- Properly formatted tables and figures with descriptive captions.
-- Integrated bibliography with citation keys.
+### Step 1: Discover Existing Manuscript Assets & Toolchain
+```powershell
+Get-ChildItem -Path . -Include "*.tex","*.bib","paper.md" -Recurse -Depth 3 -ErrorAction SilentlyContinue | Select-Object FullName
+```
+- If compiling LaTeX locally, verify `pdflatex` / `xelatex` / `bibtex` availability.
+- Use `search_web` to verify exact DOIs, arXiv IDs, and BibTeX metadata for every cited work.
 
-## 6. Step-by-Step Operating Procedure
-1. **Abstract & Executive Problem Framing**:
-   - Write a concise 200-word abstract: Problem, Proposed Solution, Methodology, Quantitative Results, and Core Implication.
-2. **Introduction & Related Work Positioning**:
-   - Establish historical context, state-of-the-art limitations, and the specific novel contributions of the work.
-3. **Formal Methodology & Mathematical Specification**:
-   - Detail system architecture, data models, and algorithms with formal notation and pseudocode.
-4. **Experimental Setup & Empirical Results**:
-   - Present quantitative metrics in clear tables and comparative charts.
-   - Accompany numbers with statistical significance (p-values, confidence intervals).
-5. **Discussion, Limitations & Future Work**:
-   - Critically evaluate edge cases, trade-offs, and threats to external validity.
+### Step 2: Structure in IMRaD Format
+1. **Abstract (~200 words)**: Problem, Proposed Solution, Methodology, Quantitative Results, Core Implication.
+2. **Introduction & Related Work**: Historical context, SOTA limitations, explicit novel contributions.
+3. **Formal Methodology & Math**: System architecture, algorithms, and LaTeX notation (`$...$`, `$$...$$`) with every variable defined on first appearance.
+4. **Experimental Setup & Empirical Results**: Quantitative tables, comparative charts, and statistical significance (p-values, confidence intervals).
+5. **Discussion, Limitations & Future Work**: Edge cases, trade-offs, and threats to external validity.
 
-## 7. Repository Inspection & Planning Requirements
-- Non-destructive check of documentation or LaTeX files:
-  ```bash
-  find . -name "*.tex" -o -name "*.bib" -o -name "paper.md" 2>/dev/null
-  ```
-- Preservation rule: Avoid AI buzzwords, vague hyperbole ("groundbreaking", "revolutionary"), and maintain neutral, objective scientific tone.
-
-## 8. Tool & Dependency Requirements
-- LaTeX / Pandoc / Markdown renderer, BibTeX bibliography manager.
-
-## 9. Implementation Guidelines & Best Practices
-- Every figure and table must be explicitly referenced and explained in the running text (e.g., "As demonstrated in Table 2...").
-- Use consistent mathematical symbols: define all variables upon first appearance.
-
+### Step 3: Publication-Grade Table & Citation Formatting
 ```latex
 \begin{table}[h]
 \centering
@@ -75,25 +51,16 @@ INT4 (AWQ) & 4.6 & 16.8 & 6.04 \\
 \end{table}
 ```
 
-## 10. Error Handling & Recovery Procedures
-- Missing citation details: Search Crossref or Google Scholar for official DOI and complete author list before inserting placeholder.
+## 4. Efficiency, Effectiveness & Creativity
+- **Inline Cross-Referencing**: Every figure and table must be explicitly referenced and explained in running prose (e.g., *"As demonstrated in Table 2..."*).
+- **Chained Inputs**: Pair with `technical-researcher` for primary source DOIs and `reproducible-data-science` for verified experimental metrics.
 
-## 11. Security & Privacy Constraints
-- Never include proprietary enterprise secrets, unreleased patient data, or unanonymized user surveys in academic manuscripts.
+## 5. Verification Gates & Quality Standards
+- [ ] Zero AI buzzwords or vague hyperbole (*groundbreaking*, *revolutionary*, *game-changing*); neutral, objective scientific tone.
+- [ ] Zero broken cross-references (`??` in LaTeX output or broken Markdown anchors).
+- [ ] All equations parse cleanly and all variables are defined upon first use.
+- [ ] Zero proprietary enterprise secrets, unreleased patient data, or unanonymized user surveys.
 
-## 12. Verification & Testing Requirements
-- Check for broken cross-references (`??` in LaTeX output or broken markdown anchors).
-- Verify that all equations parse without syntax errors.
-
-## 13. Completion Criteria
-- Document follows rigorous academic structure with complete sections.
-- Tables and figures are referenced and numbered accurately.
-- Quantitative claims are supported by experimental data.
-
-## 14. Relevant Official References
-- IEEE Editorial Style Manual for Authors.
-- The Chicago Manual of Style (17th Edition).
-- ACM Primary Article Templates & Publication Workflow.
-
-## 15. Maintenance & Compatibility Notes
-- Last audited: October 2026. Compatible with LaTeX2e, Overleaf, and GitHub Flavored Markdown.
+## 6. Anti-Patterns & Edge Cases
+- **Placeholder Citations**: Never leave `[CITATION NEEDED]` or fabricated DOIs; verify via `search_web` / Crossref before inserting.
+- **Unexplained Tables**: Never drop a table or figure without interpreting its key takeaways in the body text.

@@ -3,73 +3,51 @@ name: design-colorize
 description: Audit and optimize color palettes, semantic token relationships, dark mode parity, and WCAG contrast. Use when refining branding, adjusting color mood, or fixing low-contrast text.
 ---
 
-# Design Colorize & Palette Architecture
+# Master Design Colorize & Palette Architecture
 
-Harmonize color palettes into an accessible, semantic, tokenized color architecture with first-class dark mode parity and strict WCAG contrast compliance.
+## 1. Intended Role & Domain
+- **Primary Domain**: Color Systems, Semantic Tokenization & WCAG 2.2 Contrast Engineering
+- **Target Roles**: Design Systems Engineer, Frontend Engineer, Brand Designer
+- **Architectural Layer**: CSS Custom Properties, Theme Tokens & Accessibility Contrast Layer
 
-## 1. Intended Role & Activation Criteria
+## 2. Activation Conditions & Exclusions
+- **Direct Triggers**: "fix color contrast", "dark mode parity", "semantic color tokens", "brand palette", "replace raw hex codes".
+- **Contextual Inferences**: Low-contrast text, naive dark mode inversions, or scattered hardcoded hex values across components.
+- **Explicit Exclusions**:
+  - Initial project scaffold -> use `/design-init`.
+  - Typographic scale adjustments -> use `/design-typeset`.
+  - Full UI code compliance audit -> use `/design-audit`.
 
-Use this skill when:
-- Establishing or refining brand color palettes and UI theme colors.
-- Auditing and fixing low-contrast text, borders, and interactive elements.
-- Building dark mode parity with tailored surface elevation rather than naive color inversion.
-- Replacing scattered raw hex codes with a clean semantic token structure.
+## 3. Real-Time Execution & Research Workflow
 
-Do **not** use for:
-- Initial project scaffold -> use `/design-init`
-- Typographic scale adjustments -> use `/design-typeset`
-- Code-level accessibility compliance report -> use `/design-audit`
-
-## 2. Inputs Required
-
-- Existing color declarations (CSS variables, Tailwind colors, theme files).
-- Brand identity or primary seed colors.
-- Target theme modes (light mode, dark mode, high contrast).
-
-## 3. Systematic Color Architecture Workflow
-
-### Step 1 - Curated Palette Discovery
-Query the curated color intelligence database:
+### Step 1 - Curated Palette Discovery & Raw Hex Audit
 ```bash
 python "$HOME/.gemini/config/skills/frontend-ui-ux-intelligence/scripts/search.py" "<keywords>" --domain color
+rg -n "#[0-9a-fA-F]{3,8}" src/ 2>$null
 ```
+Use `search_web` to verify WCAG 2.2 contrast ratios or `oklch()` browser support when tuning brand palettes.
 
-### Step 2 - Three-Tier Token Hierarchy
-1. **Primitive Scales (Global Tints)**:
-   - `blue-50`: `#eff6ff`, ..., `blue-500`: `#3b82f6`, ..., `blue-900`: `#1e3a8a`.
-   - `slate-50`: `#f8fafc`, ..., `slate-900`: `#0f172a`.
-2. **Semantic Tokens (Functional Purpose)**:
-   - `--bg-canvas`: Default page background.
-   - `--bg-surface`: Card and component background.
-   - `--text-primary`: High-contrast body and heading copy.
-   - `--text-secondary`: Supporting context copy.
-   - `--border-subtle`: 1px surface dividers.
-   - `--brand-primary`: Main call-to-action color.
-3. **Component Tokens (Element Specific)**:
-   - `--button-primary-bg: var(--brand-primary)`
+### Step 2 - Three-Tier Semantic Token Architecture
+1. **Primitives**: `slate-50`..`slate-950`, `blue-500`..`blue-900`.
+2. **Semantic Tokens**: `--bg-canvas`, `--bg-surface`, `--text-primary`, `--text-secondary`, `--border-subtle`, `--brand-primary`.
+3. **Component Tokens**: `--button-primary-bg: var(--brand-primary)`.
 
-### Step 3 - Dark Mode Parity Architecture
-Dark mode must be crafted as a distinct aesthetic space:
-- **Avoid Pure Pitch Black (`#000000`)**: Use deep tinted neutrals (e.g., `#090d16` or `#0f172a`) to reduce eye strain and allow room for darker shadows.
-- **Surface Elevation Hierarchy**:
-  - Base Canvas: `hsl(222, 47%, 6%)`
-  - Raised Card (Level 1): `hsl(222, 47%, 10%)`
-  - Hover Surface (Level 2): `hsl(222, 47%, 14%)`
-  - Modal / Overlay (Level 3): `hsl(222, 47%, 18%)`
-- **Desaturate Vibrant Accents**: Reduce color saturation by 10-15% in dark mode to prevent chromatic aberration and visual glare.
+### Step 3 - Dark Mode Parity & WCAG 2.2 Contrast
+- **Avoid Pure Black (`#000000`)**: Use deep tinted neutrals (`#090d16` / `hsl(222, 47%, 6%)`) and step surface lightness upward (`10%`, `14%`, `18%`) for elevation.
+- **Desaturate Accents**: Reduce saturation by `10–15%` in dark mode to prevent visual glare.
+- **Contrast Floor**: Body text `>= 4.5:1` (AA) / `>= 7:1` (AAA); UI borders & icons `>= 3:1`.
 
-### Step 4 - WCAG 2.2 Contrast Verification
-Verify contrast mathematically before finalizing tokens:
-- Primary text against surface: >= 7:1 (AAA) or >= 4.5:1 (AA).
-- Secondary / helper text: >= 4.5:1 (AA).
-- Non-text interactive boundaries and icons: >= 3:1.
+## 4. Efficiency, Effectiveness & Creativity
+- **Grep Raw Hexes**: Quickly locate untokenized colors:
+  ```bash
+  rg -n "#[0-9a-fA-F]{3,8}" src/
+  ```
+- **OKLCH / HSL Manipulation**: Define palettes in `hsl()` or `oklch()` so perceptual lightness stays consistent across hues.
 
-## 4. Verification Output
-- Semantic token CSS snippet ready for insertion.
-- Light and Dark mode side-by-side contrast ledger.
-- Zero raw hex codes remaining in component markup.
+## 5. Verification Gates & Quality Standards
+- **Zero Raw Hexes in Components**: All component styles reference semantic CSS variables or Tailwind theme tokens.
+- **Contrast Ledger**: Both Light and Dark modes pass WCAG 2.2 AA (`>= 4.5:1` text, `>= 3:1` UI).
 
-## 5. Cross-References
-- `/design-init`: Initial design system creation.
-- `/design-audit`: Automated accessibility audits.
-- `/frontend-ui-ux-intelligence`: Product palette search engine.
+## 6. Anti-Patterns & Edge Cases
+- **Anti-Pattern — `filter: invert(1)` Dark Mode**: Never invert the whole page; it ruins images, shadows, and brand hues.
+- **Edge Case — Disabled State Contrast**: While WCAG exempts disabled controls, keep them legible enough to remain recognizable.

@@ -11,100 +11,53 @@ description: Master defensive Application Security (AppSec), OWASP ASVS verifica
 - **Architectural Layer**: Layer 2 (Specialized Technical Security & Defensive Standards)
 - **Supported Invocations**: `/appsec-owasp-audit`, `/secure-coding-review`, `/audit`
 
-## 2. Activation Conditions
-- **Direct Triggers**: "appsec audit", "owasp asvs", "dependency vulnerability scan", "sast analysis", "secure api audit", "cve remediation", "security review", "audit vulnerability", "check OWASP", "scan for secrets", "prevent SQL injection", "XSS audit", "PR security review".
-- **Contextual Inferences**: Pre-production security certification, vulnerability disclosure remediation, PR code reviews touching auth/data sinks, SOC2/ISO 27001 compliance.
+## 2. Activation Conditions & Exclusions
+- **Direct Triggers**: "appsec audit", "owasp asvs", "dependency vulnerability scan", "sast analysis", "secure api audit", "cve remediation", "security review", "scan for secrets", "prevent SQL injection", "XSS audit", "PR security review".
+- **Contextual Inferences**: Pre-production security certification, PR reviews touching auth/data sinks, SOC2/ISO 27001 compliance.
 - **Chained Predecessors**: `repo-audit` or code authoring workflows.
+- **Explicit Exclusions**:
+  - Do NOT use for destructive DoS or attacking external third-party targets without explicit authorization, or purely cosmetic CSS reviews.
 
-## 3. Explicit Exclusions
-- Do NOT use when:
-  - Performing destructive denial-of-service (DoS) or attacking external third-party targets without explicit authorization.
-  - Basic non-security cosmetic CSS/styling reviews.
-
-## 4. Required Inputs & Context
-- Target codebase or specific PR diff, plus dependency lockfiles (`package-lock.json`, `poetry.lock`, `Cargo.lock`, `pom.xml`).
-- Threat model context: public API, internal microservice, client-side application.
-- Security scanner tools (Semgrep, Trivy, Bandit, OSV-Scanner, npm audit).
-
-## 5. Expected Outputs & Artifacts
-1. **Security Audit Ledger**: Identified findings mapped to CWE, OWASP Top 10, and CVSS v3.1 severity scores.
-2. **Defensive Remediation Patches**: Parameterized queries, input sanitization, and timing-safe comparisons.
-3. **Automated SAST & Dependency Pipeline**: CI/CD configuration enforcing vulnerability gates.
-4. **Hardened HTTP Headers & Session Configuration**: CSP, HSTS, secure cookie policies, and CORS.
-
-## 6. Step-by-Step Operating Procedure
+## 3. Real-Time Execution & Research Workflow
 
 ### Step 1: Secret & Credential Discovery
-- Scan codebase for hardcoded API keys, JWT secrets, private keys, or passwords:
+- Scan codebase and recent commits for hardcoded API keys, JWT secrets, or private keys (redact any discovered secrets in outputs):
   ```bash
   rg "AIzaSy|sk-[a-zA-Z0-9]{20,}|AKIA[0-9A-Z]{16}"
   git log -n 5 --diff-filter=A --stat
   ```
-- Preservation rule: Never commit dummy credentials or real test secrets to git repositories. Immediately advise rotation if exposed.
 
-### Step 2: Input Validation & Injection Sinks Analysis
-- Trace untrusted inputs into SQL/NoSQL databases, OS commands, HTML templates, and URL fetches:
+### Step 2: Injection Sinks & Input Validation
+- Trace untrusted inputs into SQL/NoSQL queries, OS commands, HTML templates, and URL fetches:
   ```bash
-  rg "execute\(f[\"']" || rg "rawQuery\("
-  rg "\beval\(" || rg "child_process\.exec\("
+  rg "execute\(f[\"']|rawQuery\("
+  rg "\beval\(|child_process\.exec\("
   ```
-- Enforce strict parameterization (never string interpolation) across all database queries.
+- Enforce parameterized queries everywhere; never concatenate untrusted strings into SQL or shell commands.
 
-### Step 3: Supply Chain & Dependency CVE Scan
-- Audit lockfiles for known transitive vulnerabilities:
+### Step 3: Supply Chain & Live Dependency CVE Scan
+- Audit lockfiles (`package-lock.json`, `poetry.lock`, `Cargo.lock`, `pom.xml`) for known CVEs and check GitHub security advisories:
   ```bash
   npm audit --json 2>/dev/null || pip-audit 2>/dev/null || cargo audit 2>/dev/null || true
+  gh api repos/{owner}/{repo}/dependabot/alerts --jq '.[].security_advisory.summary' 2>/dev/null || true
   ```
-- Pin patched minor versions or implement compensating input validation controls.
+- Use `search_web` to verify newly disclosed CVEs, NVD CVSS scores, and patched minimum versions before recommending upgrades.
 
-### Step 4: Authentication, Authorization & Session Hardening
-- Audit broken object-level authorization (BOLA/IDOR) on all mutating endpoints.
-- Verify password hashing algorithms (Argon2id, bcrypt; reject MD5/SHA1).
-- Audit cookie flags (`HttpOnly`, `Secure`, `SameSite=Strict`) and CSRF protection.
-- Enforce constant-time comparison for sensitive tokens (`crypto.timingSafeEqual`).
+### Step 4: Auth, Session & HTTP Header Hardening
+- Audit BOLA/IDOR on all mutating endpoints, enforce Argon2id/bcrypt for passwords, `HttpOnly; Secure; SameSite=Strict` on cookies, and `crypto.timingSafeEqual` for token comparisons.
+- Enforce strict CSP, HSTS, and `Referrer-Policy` headers (e.g., via `helmet` in Express).
 
-### Step 5: Defense-in-Depth HTTP Headers & API Hardening
-- Enforce strict Content Security Policy (CSP), HTTP Strict Transport Security (HSTS), and X-Content-Type-Options:
+## 4. Efficiency, Effectiveness & Creativity
+- **Sink-First Taint Tracing**: Start at dangerous sinks (`execute`, `eval`, `exec`, `dangerouslySetInnerHTML`) and trace backward to user input rather than reading every file linearly.
+- **Negative Security Tests**: Write automated tests asserting that SQLi, XSS, and unauthorized IDOR payloads are rejected with `400`/`403`.
 
-```typescript
-// Express security headers via Helmet
-import helmet from 'helmet';
+## 5. Verification Gates & Quality Standards
+- **SAST Gate**:
+  ```bash
+  semgrep --config=auto --error src/ || bandit -r src/ -ll || npm audit --audit-level=high
+  ```
+- **Ledger Gate**: Findings mapped to CWE, OWASP Top 10 / ASVS v4.0.3, and CVSS v3.1 severity with concrete remediation patches.
 
-app.use(helmet({
-  contentSecurityPolicy: {
-    directives: {
-      defaultSrc: ["'self'"],
-      scriptSrc: ["'self'"],
-      objectSrc: ["'none'"],
-      upgradeInsecureRequests: [],
-    },
-  },
-  hsts: {
-    maxAge: 31536000,
-    includeSubDomains: true,
-    preload: true,
-  },
-  referrerPolicy: { policy: 'strict-origin-when-cross-origin' }
-}));
-```
-
-## 7. Security & Privacy Constraints
-- **Confidentiality Rule**: Treat vulnerability reports as confidential; never publish unpatched zero-days in public repositories.
-- **Redaction Rule**: Redact all discovered tokens, passwords, and private IPs from output logs.
-
-## 8. Verification & Testing Requirements
-1. **SAST Scanner Verification**:
-   ```bash
-   semgrep --config=auto --error src/ || bandit -r src/ -ll || npm audit --audit-level=high
-   ```
-2. **Automated Negative Test**:
-   - Write security test asserting rejection of malicious payloads (e.g. SQL injection payload, XSS tag injection, unauthorized user ID access).
-
-## 9. Relevant Official References
-- OWASP Application Security Verification Standard (ASVS v4.0.3).
-- OWASP Top 10:2021 & OWASP API Security Top 10:2023.
-- NIST SP 800-53: Security and Privacy Controls for Information Systems.
-- OpenSSF Best Practices for Open Source Security.
-
-## 10. Maintenance & Compatibility Notes
-- Last audited: October 2026. Aligned with OWASP ASVS and modern cloud security architectures.
+## 6. Anti-Patterns & Edge Cases
+- **Logging Secrets**: Printing discovered tokens or private IPs in audit reports—always redact.
+- **Blacklist Validation**: Filtering `"SELECT"` or `"<script>"` instead of using parameterized queries and context-aware output encoding.

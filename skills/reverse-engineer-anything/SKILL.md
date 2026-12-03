@@ -460,3 +460,14 @@ Explain findings in plain language and tie them to returned evidence. When the
 user asks to build something, use normal coding tools and separate observed
 behavior from design choices. Close an opened native session with
 `close_binary` when the investigation is complete.
+
+
+## Real-Time Working Patterns & Verification Gates
+- **Live Docs & APIs (`search_web`)**: Query `search_web` for known binary signatures, Electron ASAR unpacking tools, Ghidra/radare2/jadx CLI flags, or published CVEs for the target artifact version.
+- **Live Environment Probe**:
+  ```powershell
+  Get-Command ghidra, jadx, strings, file, objdump, python -ErrorAction SilentlyContinue
+  ```
+- **Developer Workflow (`gh` / `git`)**: Keep all extracted artifacts, decompiled dumps, and reconstruction notes in an isolated scratch/workspace directory; never commit proprietary binaries to `git`.
+- **Creative Heuristic**: Start with strings, manifest/package metadata, and exported symbol tables before deep disassembly—80% of architecture and feature flags are visible in plaintext metadata.
+- **Concrete Verification Gate**: Every architectural claim or reconstructed behavior cites an exact observed binary offset, symbol name, string, or decompiled file path.

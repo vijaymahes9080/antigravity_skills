@@ -212,3 +212,14 @@ Then synthesize the design system + detailed searches and implement.
 ## Before Delivering App UI
 
 Read `references/pro-rules.md` and run through its canonical Pre-Delivery Checklist. It covers icon/visual-element discipline, interaction feedback, light/dark contrast, safe-area layout, and accessibility — scoped to native/mobile app UI (iOS/Android/React Native/Flutter).
+
+
+## Real-Time Working Patterns & Verification Gates
+- **Live Docs & APIs (`search_web`)**: Use `search_web` to verify current WCAG 2.2 AA/AAA contrast ratios, browser support for CSS features (`@starting-style`, container queries), or framework-specific UI patterns.
+- **Live Environment Probe**:
+  ```powershell
+  Get-Content package.json -Raw | Select-String -Pattern "next|react|vue|svelte|tailwind|flutter"
+  ```
+- **Developer Workflow (`gh` / `git`)**: Persist design decisions in `design-system/<project-slug>/MASTER.md` and commit alongside UI changes; reference design tokens in PR descriptions via `gh pr create`.
+- **Creative Heuristic**: Always run `--design-system` with `--variance`, `--motion`, and `--density` dials tuned to the product's actual usage frequency (e.g., high density for ops dashboards, low density for marketing).
+- **Concrete Verification Gate**: Contrast >= 4.5:1, touch targets >= 44x44px, zero horizontal overflow at 375px/1440px, and `search.py` output verified against `package.json` stack.

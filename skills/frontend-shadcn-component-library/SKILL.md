@@ -293,3 +293,14 @@ npx shadcn@latest view owner/repo/item
 - [customization.md](./customization.md) — Theming, CSS variables, extending components
 - [design-system.md](./design-system.md): DESIGN.md (with or without a preset) to a themed app: style picking, token mapping, radius, fonts, type scale, control heights, showcase traps, verification
 - [design-system-page.md](./design-system-page.md): What goes on a design system page and how: foundations, component tiers, pinned state matrices, contrast pairs, edge cases, do/don't, recipes
+
+
+## Real-Time Working Patterns & Verification Gates
+- **Live Docs & APIs (`search_web`)**: Query `search_web` for latest `shadcn/ui` CLI flags, Tailwind v4 `@theme` token syntax, or Radix/Base UI primitive updates.
+- **Live Environment Probe**:
+  ```powershell
+  Test-Path components.json; Get-Content components.json -ErrorAction SilentlyContinue
+  ```
+- **Developer Workflow (`gh` / `git`)**: Run `npx shadcn@latest add <component> --yes` and inspect `git diff` on `components/ui/` to ensure custom theme tokens aren't overwritten.
+- **Creative Heuristic**: Compose domain-specific wrappers around `components/ui/*` primitives rather than editing the base primitives directly, keeping future `shadcn` upgrades conflict-free.
+- **Concrete Verification Gate**: `components.json` valid, TypeScript (`npx tsc --noEmit`) and build (`npm run build`) pass with zero missing peer dependencies or broken CSS variables.

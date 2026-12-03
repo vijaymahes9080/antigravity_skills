@@ -521,3 +521,14 @@ def evaluate_rag_system(qa_chain, test_cases):
 - **Missing Information**: Ensure documents are properly indexed
 - **Slow Queries**: Optimize vector store, use caching, reduce k
 - **Hallucinations**: Improve grounding prompt, add verification step
+
+
+## Real-Time Working Patterns & Verification Gates
+- **Live Docs & APIs (`search_web`)**: Query `search_web` for latest embedding model benchmarks (MTEB), Qdrant/pgvector/Milvus hybrid-search APIs, or cross-encoder reranker releases.
+- **Live Environment Probe**:
+  ```powershell
+  python -c "import importlib.util; print({p: bool(importlib.util.find_spec(p)) for p in ['llama_index','langchain','qdrant_client','sentence_transformers','ragas']})"
+  ```
+- **Developer Workflow (`gh` / `git`)**: Track chunking parameters, embedding model IDs, and retrieval eval scores in `git` so every RAG change is benchmarked against a golden QA dataset before merging.
+- **Creative Heuristic**: Always run a hybrid BM25 + dense vector baseline with Reciprocal Rank Fusion (RRF) before tuning complex rerankers—it fixes 70% of exact-match/acronym retrieval failures.
+- **Concrete Verification Gate**: Recall@k, MRR, and faithfulness/groundedness metrics meet target thresholds on the golden evaluation set with zero ungrounded hallucinations.

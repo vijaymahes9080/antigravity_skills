@@ -260,3 +260,14 @@ When designing architecture, provide:
 - Code examples for ORM integration and migration scripts
 - Monitoring and alerting recommendations
 - Documentation of trade-offs and alternative approaches considered
+
+
+## Real-Time Working Patterns & Verification Gates
+- **Live Docs & APIs (`search_web`)**: Query `search_web` for the latest PostgreSQL 16/17+, ClickHouse, DynamoDB, or pgvector indexing/partitioning best practices and zero-downtime migration patterns.
+- **Live Environment Probe**:
+  ```powershell
+  Get-ChildItem -Filter "*schema*","*migration*","prisma.schema","alembic.ini" -Recurse -Depth 2 -ErrorAction SilentlyContinue
+  ```
+- **Developer Workflow (`gh` / `git`)**: Use expand-and-contract migrations in separate PRs (`gh pr create`) so backward-compatible schema changes deploy before application code reads new columns.
+- **Creative Heuristic**: Model access patterns and cardinality *before* picking a database engine; run `EXPLAIN (ANALYZE, BUFFERS)` on synthetic 100k-row seed data to catch sequential scans early.
+- **Concrete Verification Gate**: Schema passes migration dry-run, foreign keys/indexes cover all hot query predicates, and zero destructive `DROP`/`ALTER` statements without a rollback plan.

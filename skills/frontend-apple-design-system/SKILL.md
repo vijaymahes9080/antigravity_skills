@@ -288,3 +288,14 @@ Tactical rules that serve these:
 | Translucent chrome | `backdrop-filter` layer | content scrolls under |
 | Type tracking | Size-specific, never fixed | tighten large text (`-0.02em`), body near `0` |
 | Reduced motion | Cross-fade, not slide/spring | `@media (prefers-reduced-motion)` |
+
+
+## Real-Time Working Patterns & Verification Gates
+- **Live Docs & APIs (`search_web`)**: Use `search_web` to verify Apple HIG updates, CSS `backdrop-filter` / `env(safe-area-inset-*)` browser support, and spring physics parameters.
+- **Live Environment Probe**:
+  ```powershell
+  Get-Content package.json -Raw | Select-String -Pattern "motion|framer-motion|vaul|sonner"
+  ```
+- **Developer Workflow (`gh` / `git`)**: Commit optical-sizing, tracking, and translucent surface tokens in a dedicated `tokens.css` or `theme.ts` so reviewers can audit HIG parity in `git diff`.
+- **Creative Heuristic**: Make every gesture-driven sheet or drawer interruptible mid-flight with velocity-preserving springs (`bounce: 0.15–0.25`) so canceling a swipe feels physical, not snapped.
+- **Concrete Verification Gate**: `prefers-reduced-motion` fallback verified, `env(safe-area-inset-bottom)` respected on mobile viewports, and zero layout-thrashing properties animated.

@@ -672,3 +672,14 @@ When reviewing UI code, check for:
 | Framer Motion `x`/`y` props under load     | Use `transform: "translateX()"` for hardware acceleration        |
 | Same enter/exit transition speed           | Make exit faster than enter (e.g., enter 2s, exit 200ms)         |
 | Elements all appear at once                | Add stagger delay (30-80ms between items)                        |
+
+
+## Real-Time Working Patterns & Verification Gates
+- **Live Docs & APIs (`search_web`)**: Query `search_web` for latest CSS `interpolate-size`, `@starting-style`, `popover` API, or `motion.dev` / Base UI / Radix primitive polish patterns.
+- **Live Environment Probe**:
+  ```powershell
+  Get-Content package.json -Raw | Select-String -Pattern "motion|framer-motion|@radix-ui|@base-ui|sonner|vaul"
+  ```
+- **Developer Workflow (`gh` / `git`)**: Isolate micro-interaction and polish commits (`git diff`) from structural refactors so reviewers can verify easing, hit-areas, and focus rings cleanly.
+- **Creative Heuristic**: Test every interactive control with keyboard-only navigation (`Tab`, `Enter`, `Space`, `Escape`) and rapid double-clicks—if an animation restarts from zero or traps focus, fix it immediately.
+- **Concrete Verification Gate**: Hit targets >= 44x44px, `prefers-reduced-motion` respected, zero `transition: all`, and `npm run build` / typecheck passes cleanly.

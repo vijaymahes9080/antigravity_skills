@@ -3,116 +3,64 @@ name: local-llm-integration
 description: Integrate, serve, and benchmark local open-weight language models using Ollama, vLLM, and llama.cpp. Master GGUF quantization, hardware acceleration, streaming responses, and OpenAI-compatible API adapters.
 ---
 
-# Local LLM Integration & Self-Hosted Inference
+# Master Local LLM Integration & Self-Hosted Inference
 
 ## 1. Intended Role & Domain
-- **Primary Domain**: Artificial Intelligence & Infrastructure
+- **Primary Domain**: Artificial Intelligence & Self-Hosted Inference Infrastructure
 - **Target Roles**: Local LLM Integration Engineer, Edge AI Engineer, AI Infrastructure Specialist
 - **Architectural Layer**: Layer 2 (Specialized Technical Skills)
 
-## 2. Activation Conditions
-- **Direct Triggers**: "local llm", "ollama", "vllm", "llama.cpp", "gguf quantization", "offline ai model", "run mistral locally", "run llama 3 locally".
-- **Contextual Inferences**: Air-gapped environments, zero-cloud data privacy mandates, cost-constrained offline inference.
+## 2. Activation Conditions & Exclusions
+- **Direct Triggers**: `"local llm"`, `"ollama"`, `"vllm"`, `"llama.cpp"`, `"gguf quantization"`, `"offline ai model"`, `"run mistral locally"`, `"run llama 3 locally"`.
+- **Contextual Inferences**: Air-gapped environments, zero-cloud data privacy mandates, or cost-constrained offline inference.
 - **Chained Predecessors**: `ai-agent-architect`, `ai-rag-retrieval-engineering`.
+- **Explicit Exclusions**:
+  - Tasks strictly requiring managed proprietary cloud APIs (OpenAI, Gemini, Anthropic) with no local hosting.
+  - Host devices with `< 4GB` available RAM/VRAM unable to load minimal quantized models.
 
-## 3. Explicit Exclusions
-- Do NOT use when:
-  - User strictly specifies managed proprietary cloud APIs (OpenAI, Gemini, Anthropic) without any local hosting requirement.
-  - Client devices lack sufficient RAM/VRAM to load minimal quantized models (< 4GB available).
+## 3. Real-Time Execution & Research Workflow
+1. **Live Model/Engine Docs & Hardware Inspection**:
+   - Use `search_web` to check latest Ollama model tags, vLLM flags, or `llama.cpp` GGUF quantization benchmarks for the target GPU.
+   ```bash
+   nvidia-smi 2>/dev/null || echo "No NVIDIA GPU; checking CPU/Metal"
+   curl -s http://localhost:11434/api/tags || echo "Ollama not running"
+   ```
+2. **VRAM & Quantization Sizing**:
+   - Estimate footprint: `Memory (GB) ≈ Params (B) * Bits_per_weight / 8 * 1.2` (includes KV cache).
+   - Choose `Q4_K_M` for balanced quality/speed, `Q8_0` for near-lossless precision.
+3. **Local Engine Launch**:
+   - Ollama: `ollama run llama3.1:8b`
+   - vLLM: `vllm serve meta-llama/Llama-3.1-8B-Instruct --gpu-memory-utilization 0.9`
+4. **OpenAI-Compatible Client Adapter**:
+   - Point client to `http://localhost:11434/v1` (Ollama) or `http://localhost:8000/v1` (vLLM) with `stream=True` for SSE streaming and `response_format={"type": "json_object"}` when structured output is required.
 
-## 4. Required Inputs & Context
-- Target open-weight model (e.g. Llama 3.1 8B, Mistral 7B, Qwen 2.5, DeepSeek R1).
-- Host hardware specifications: Available RAM, GPU VRAM (NVIDIA CUDA, Apple Metal, or CPU).
-- Local serving framework (Ollama, vLLM, or llama.cpp server).
+```python
+from openai import OpenAI
 
-## 5. Expected Outputs & Artifacts
-- Service orchestration configuration (Docker Compose / Systemd / CLI runner).
-- Client integration adapter adhering to OpenAI-compatible `/v1/chat/completions` API.
-- Performance and latency benchmark report (Tokens per Second, Time to First Token - TTFT).
+client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
+stream = client.chat.completions.create(
+    model="llama3.1:8b",
+    messages=[{"role": "user", "content": "Explain vector indexing concisely."}],
+    temperature=0.2,
+    stream=True,
+)
+for chunk in stream:
+    if chunk.choices[0].delta.content:
+        print(chunk.choices[0].delta.content, end="", flush=True)
+```
 
-## 6. Step-by-Step Operating Procedure
-1. **Hardware & VRAM Budget Calculation**:
-   - Calculate model memory footprint: `Memory (GB) ≈ Parameters (B) * Bits_per_weight / 8 * 1.2` (including KV cache).
-   - Select appropriate quantization: Q4_K_M for balanced quality/speed, Q8_0 or 16-bit for uncompromised precision.
-2. **Local Engine Deployment**:
-   - Launch server via Ollama (`ollama run llama3.1`) or vLLM (`vllm serve meta-llama/Llama-3.1-8B-Instruct --gpu-memory-utilization 0.9`).
-3. **OpenAI-Compatible Client Adapter**:
-   - Point application client to `http://localhost:11434/v1` (Ollama) or `http://localhost:8000/v1` (vLLM).
-4. **Streaming & Structured Output Enforcement**:
-   - Enable Server-Sent Events (SSE) streaming for real-time response rendering.
-   - Enforce JSON schema constraints using grammar-based sampling (`response_format={"type": "json_object"}`).
-5. **Benchmarking & Health Monitoring**:
-   - Measure TTFT and tokens per second using concurrent request benchmarks.
+## 4. Efficiency, Effectiveness & Creativity
+- **Keep-Alive Tuning**: Configure `OLLAMA_KEEP_ALIVE` so frequently called models stay resident in VRAM instead of reloading on every request.
+- **Speculative Decoding / Draft Models**: Pair a small draft model with a larger target model in `llama.cpp`/vLLM to accelerate token generation 1.5–2.5× without changing output distribution.
+- **Air-Gapped Security**: Bind local servers to `127.0.0.1` unless fronted by an authenticated reverse proxy.
 
-## 7. Repository Inspection & Planning Requirements
-- Non-destructive hardware and engine detection:
+## 5. Verification Gates & Quality Standards
+- **Endpoint Health Gate**:
   ```bash
-  # Check GPU
-  nvidia-smi 2>/dev/null || echo "No NVIDIA GPU found; checking CPU/Apple Metal"
-  # Check Ollama service
-  curl -s http://localhost:11434/api/tags || echo "Ollama not running"
+  curl -sf http://localhost:11434/v1/models
   ```
-- Preservation rule: Never download massive multi-gigabyte models without user confirmation and disk space check.
+- **Latency & Throughput Gate**: Measure Time-To-First-Token (TTFT) and Tokens/sec (`tok/s`) across 5–10 prompts to confirm interactive responsiveness.
 
-## 8. Tool & Dependency Requirements
-- Ollama CLI / vLLM / llama.cpp binary, `curl`, Python `openai` SDK or Node.js `openai` client.
-
-## 9. Implementation Guidelines & Best Practices
-- Always set keep-alive parameters properly to prevent constant model reloading overhead:
-  ```python
-  from openai import OpenAI
-
-  # Connect to local Ollama instance via OpenAI SDK
-  client = OpenAI(
-      base_url="http://localhost:11434/v1",
-      api_key="ollama" # required dummy string
-  )
-
-  response = client.chat.completions.create(
-      model="llama3.1:8b",
-      messages=[{"role": "user", "content": "Explain vector indexing concisely."}],
-      temperature=0.2,
-      stream=True
-  )
-
-  for chunk in response:
-      if chunk.choices[0].delta.content:
-          print(chunk.choices[0].delta.content, end="", flush=True)
-  ```
-
-## 10. Error Handling & Recovery Procedures
-- Out of Memory (CUDA OOM): Reduce context length (`num_ctx 2048`), lower quantization level, or offload fewer layers to GPU (`--n-gpu-layers`).
-- Slow token generation: Verify if GPU acceleration is active vs CPU fallback.
-
-## 11. Security & Privacy Constraints
-- Air-gapped privacy guarantee: Bind local server to `127.0.0.1` rather than `0.0.0.0` unless protected by reverse proxy authentication.
-
-## 12. Verification & Testing Requirements
-- Test inference endpoint health:
-  ```bash
-  curl http://localhost:11434/v1/models
-  ```
-- Run automated latency benchmark:
-  ```bash
-  python -c "
-  import time
-  from openai import OpenAI
-  c = OpenAI(base_url='http://localhost:11434/v1', api_key='ollama')
-  t0 = time.time()
-  res = c.chat.completions.create(model='llama3.1:8b', messages=[{'role':'user','content':'Ping'}])
-  print(f'Response: {res.choices[0].message.content} in {time.time()-t0:.2f}s')
-  "
-  ```
-
-## 13. Completion Criteria
-- Model served locally with OpenAI-compatible API endpoint active.
-- Streaming client functions reliably with zero network egress to third parties.
-- Inference latency and throughput documented.
-
-## 14. Relevant Official References
-- Ollama Documentation (github.com/ollama/ollama).
-- vLLM Architecture & PagedAttention (vllm.ai).
-- llama.cpp GitHub Repository (github.com/ggerganov/llama.cpp).
-
-## 15. Maintenance & Compatibility Notes
-- Last audited: October 2026. Compatible with Ollama 0.4+, vLLM 0.6+, and GGUF v3 format.
+## 6. Anti-Patterns & Edge Cases
+- **Anti-Pattern**: Pulling multi-gigabyte models without checking disk space and VRAM budget first.
+- **Edge Case**: CUDA OOM—reduce context length (`num_ctx 2048`), drop quantization (e.g. `Q8_0` → `Q4_K_M`), or offload fewer layers (`--n-gpu-layers`).

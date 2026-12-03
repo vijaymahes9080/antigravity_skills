@@ -3,104 +3,69 @@ name: fastapi-pro
 description: Build high-performance async APIs with FastAPI, SQLAlchemy 2.0 async, and Pydantic V2. Master microservices, WebSockets, background tasks, and OpenAPI 3.1 documentation.
 ---
 
-# FastAPI & Async API Engineering
+# Master FastAPI & Async API Engineering
 
 ## 1. Intended Role & Domain
 - **Primary Domain**: Software Development & Backend Engineering
-- **Target Roles**: Backend and API Developer, Python Developer, Full-Stack Developer
+- **Target Roles**: Backend API Developer, Python Developer, Full-Stack Engineer
 - **Architectural Layer**: Layer 2 (Specialized Technical Skills)
 
-## 2. Activation Conditions
+## 2. Activation Conditions & Exclusions
 - **Direct Triggers**: "fastapi", "async python api", "sqlalchemy async", "pydantic v2", "build rest api in python", "openapi 3.1".
-- **Contextual Inferences**: Repositories containing `fastapi`, `uvicorn`, `pydantic` in `pyproject.toml` or `requirements.txt`.
+- **Contextual Inferences**: Repositories containing `fastapi`, `uvicorn`, `pydantic`, or `sqlalchemy` in `pyproject.toml` or `requirements.txt`.
 - **Chained Predecessors**: `task-decomposition`, `repo-audit`.
+- **Explicit Exclusions**:
+  - Do NOT use for synchronous Django/Flask monolithic template apps or non-Python backends (Node.js, Go, Spring Boot).
 
-## 3. Explicit Exclusions
-- Do NOT use when:
-  - Developing synchronous Django or Flask monolithic template applications.
-  - Non-Python backend frameworks (e.g. Node.js, Go, Spring Boot).
+## 3. Real-Time Execution & Research Workflow
 
-## 4. Required Inputs & Context
-- API endpoints specification or entity models.
-- Database connection configuration (PostgreSQL asyncpg, SQLite aiosqlite).
-- Python environment with Python 3.10+ (preferred 3.12+).
-
-## 5. Expected Outputs & Artifacts
-- Production-grade FastAPI router modules (`APIRouter`).
-- Pydantic V2 request/response schemas with strict validation.
-- Async database models and session dependency injection (`Depends`).
-- Automated pytest integration test suite with `httpx.AsyncClient`.
-
-## 6. Step-by-Step Operating Procedure
-1. **Environment & Dependency Verification**:
-   - Verify Python version and installed packages: `fastapi`, `uvicorn[standard]`, `pydantic>=2.0`, `sqlalchemy>=2.0`.
-2. **Schema Definition (Pydantic V2)**:
-   - Create schemas in `schemas/` with `ConfigDict(from_attributes=True)` for ORM compatibility.
-3. **Database & Session Management**:
-   - Configure async engine (`create_async_engine`) and session factory (`async_sessionmaker`).
-   - Implement `get_db` generator with `async with` context manager.
-4. **Router & Business Logic Implementation**:
-   - Implement handlers in `routers/` using dependency injection for auth, database, and background tasks.
-5. **Testing & OpenAPI Validation**:
-   - Test endpoints with `httpx.AsyncClient` using `lifespan` handler.
-   - Inspect OpenAPI schema at `/docs` or `/openapi.json`.
-
-## 7. Repository Inspection & Planning Requirements
-- Non-destructive dependency check:
+### Step 1: Live Environment & Dependency Verification
+- Verify Python 3.11+, core async stack, and live ASGI server health:
   ```bash
   python -c "import fastapi, pydantic, sqlalchemy; print(fastapi.__version__, pydantic.__version__, sqlalchemy.__version__)"
+  uv pip list --outdated 2>/dev/null || pip list --outdated
   ```
-- Preservation rule: Do not mix synchronous blocking calls (e.g. `requests.get()`, `time.sleep()`) inside `async def` endpoints.
+- Use `search_web` when integrating new FastAPI/Pydantic V2/SQLAlchemy 2.0 features or checking breaking changes in Starlette/Uvicorn releases.
 
-## 8. Tool & Dependency Requirements
-- Python 3.10+, `uvicorn`, `httpx`, `pytest-asyncio`.
+### Step 2: Pydantic V2 Schemas & Validation
+- Define strict request/response models in `schemas/` using `model_config = ConfigDict(from_attributes=True)`.
+- Enforce business rules with `@field_validator` and `@model_validator(mode="after")`.
+- Always specify `response_model=...` on routes to prevent accidental data leakage (e.g., password hashes).
 
-## 9. Implementation Guidelines & Best Practices
-- Never execute blocking I/O in async endpoints. Use `asyncio.to_thread` for legacy synchronous libraries.
-- Use Pydantic's `@field_validator` and `@model_validator(mode='after')` for business rule enforcement.
-- Always return typed responses using `response_model=...` to prevent data leakage.
+### Step 3: Async Database & Lifespan Management
+- Initialize `create_async_engine(..., pool_pre_ping=True)` and `async_sessionmaker` inside FastAPI `lifespan` context manager.
+- Inject `AsyncSession` via `Depends(get_db)` with `async with session_factory() as session:`.
 
+### Step 4: Non-Blocking Routers & Background Tasks
 ```python
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from typing import List
 
 router = APIRouter(prefix="/items", tags=["items"])
 
-@router.get("/", response_model=List[ItemResponse])
-async def list_items(db: AsyncSession = Depends(get_db)):
-    result = await db.execute(select(ItemModel).limit(100))
+@router.get("/", response_model=list[ItemResponse])
+async def list_items(limit: int = 100, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(ItemModel).limit(min(limit, 500)))
     return result.scalars().all()
 ```
 
-## 10. Error Handling & Recovery Procedures
-- `RuntimeError: Task attached to a different loop`: Ensure database engine and sessions are initialized per lifespan/request.
-- Database disconnection: Configure `pool_pre_ping=True` and connection pooling in SQLAlchemy engine.
+## 4. Efficiency, Effectiveness & Creativity
+- **Zero Event-Loop Blocking**: Offload unavoidable synchronous libraries (e.g., legacy PDF/image/CPU-bound calls) via `await asyncio.to_thread(fn, *args)`.
+- **In-Process Async Testing**: Use `httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test")` to test endpoints without spinning up a live Uvicorn server.
 
-## 11. Security & Privacy Constraints
-- Protect sensitive data: Never return password hashes in response models.
-- Enforce CORS policy: Do not use `allow_origins=["*"]` with `allow_credentials=True` in production.
-- Implement rate limiting with `slowapi` or Redis middleware on public routes.
-
-## 12. Verification & Testing Requirements
-- Execute async tests:
+## 5. Verification Gates & Quality Standards
+- **Async Test Gate**:
   ```bash
   pytest tests/ -v -m asyncio
   ```
-- Verify OpenAPI documentation:
+- **OpenAPI 3.1 Schema Gate**:
   ```bash
-  python -c "from main import app; import json; json.dump(app.openapi(), open('openapi.json', 'w'))"
+  python -c "from main import app; import json; print('OpenAPI paths:', len(app.openapi()['paths']))"
   ```
+- **Status Code Gate**: Endpoints return accurate HTTP status codes (`200`, `201`, `400`, `404`, `422`).
 
-## 13. Completion Criteria
-- Endpoints respond with correct HTTP status codes (200, 201, 400, 404, 422).
-- Zero blocking calls in async loop.
-- Pytest suite passes 100%.
-
-## 14. Relevant Official References
-- FastAPI Official Docs (fastapi.tiangolo.com).
-- Pydantic V2 Migration & Documentation (docs.pydantic.dev).
-- SQLAlchemy 2.0 Asyncio Guide (docs.sqlalchemy.org).
-
-## 15. Maintenance & Compatibility Notes
-- Last audited: October 2026. Compatible with FastAPI 0.115+ and Python 3.12/3.13.
+## 6. Anti-Patterns & Edge Cases
+- **Sync I/O in `async def`**: Calling `requests.get()` or `time.sleep()` inside an `async def` route blocks the entire Uvicorn event loop.
+- **`Task attached to a different loop`**: Ensure the SQLAlchemy async engine is created within the active event loop / `lifespan`, not at module import time in a different loop.
+- **CORS Misconfiguration**: Never combine `allow_origins=["*"]` with `allow_credentials=True` in production.

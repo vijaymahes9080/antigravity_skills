@@ -244,3 +244,21 @@ python -m unittest scripts/test_engine.py -v
 * Quality Rubric & Improvement Protocol: [quality_rubric.md](./references/quality_rubric.md)
 * SVG Standards & Security: [svg_guidelines.md](./references/svg_guidelines.md)
 * Practical Workflow Examples: [workflow_examples.md](./examples/workflow_examples.md)
+
+---
+
+## 10. Explicit Exclusions & Anti-Patterns
+- **Do NOT** use for pure UI/CSS layout, charting libraries (use `generative_ui` or `frontend-ui-ux-intelligence`), or video editing (use `video-edit-and-generator`).
+- **Never** install local AI model weights, pip/npm packages, or start persistent background servers.
+- **Never** wrap a raster PNG/JPEG inside an `<svg>` and claim it is a true vector graphic without explicit honesty labeling.
+
+
+## Real-Time Working Patterns & Verification Gates
+- **Live Docs & APIs (`search_web`)**: Query `search_web` for current SVG/WebP/PNG rasterization quirks, Canvas/Sharp/Playwright headless rendering patterns, or hosted inference API limits when needed.
+- **Live Environment Probe**:
+  ```powershell
+  python --version; node -v; Get-Command ffmpeg, magick -ErrorAction SilentlyContinue
+  ```
+- **Developer Workflow (`gh` / `git`)**: Store generated assets in `assets/` or `public/images/` with deterministic filenames; verify binary sizes with `git status` before committing.
+- **Creative Heuristic**: For crisp UI icons, diagrams, and hero illustrations, generate clean semantic SVG first, then rasterize to PNG/WebP at 2x DPI only when bitmap output is explicitly required.
+- **Concrete Verification Gate**: Zero local model/package installations, valid non-zero-byte output file, exact requested dimensions/aspect ratio, and visual inspection via `read_file` on the generated image.

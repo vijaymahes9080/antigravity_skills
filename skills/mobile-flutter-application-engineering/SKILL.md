@@ -321,3 +321,14 @@ Expert Flutter developer specializing in Flutter 3.x+, Dart 3.x, and comprehensi
 - "Create accessible widgets following Material Design 3 guidelines"
 
 Always use null safety with Dart 3 features. Include comprehensive error handling, loading states, and accessibility annotations.
+
+
+## Real-Time Working Patterns & Verification Gates
+- **Live Docs & APIs (`search_web`)**: Query `search_web` for latest Flutter 3.x / Dart 3.x breaking changes, Riverpod 2.x generator syntax, or Impeller shader/rendering notes.
+- **Live Environment Probe**:
+  ```powershell
+  flutter --version; dart --version; adb devices
+  ```
+- **Developer Workflow (`gh` / `git`)**: Run `flutter analyze` and `flutter test` locally before `git commit`; use `gh pr checks` to verify Android/iOS CI builds.
+- **Creative Heuristic**: Profile widget rebuilds with `RepaintBoundary` and `const` constructors early; use `flutter pub outdated` to catch Impeller-incompatible packages before release.
+- **Concrete Verification Gate**: `flutter analyze` returns zero issues, `flutter test` passes 100%, and `flutter build apk --debug` (or target platform) succeeds.

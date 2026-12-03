@@ -3,89 +3,56 @@ name: technical-researcher
 description: Conduct rigorous technical research, literature reviews, primary source verification, academic citation (APA/BibTeX), benchmark evaluation, and technology radar assessments.
 ---
 
-# Technical Research & Literature Synthesis
+# Master Technical Research & Literature Synthesis
 
 ## 1. Intended Role & Domain
-- **Primary Domain**: Data, Research & Academic Work
-- **Target Roles**: Technical Researcher, Research Assistant, Technology Analyst, Literature Review Assistant
-- **Architectural Layer**: Layer 2 (Specialized Technical Skills)
+- **Primary Domain**: Data, Research & Academic Engineering
+- **Target Roles**: Technical Researcher, Technology Analyst, Literature Review Specialist
+- **Architectural Layer**: Layer 2 (Specialized Research & Synthesis)
 
-## 2. Activation Conditions
+## 2. Activation Conditions & Exclusions
 - **Direct Triggers**: "technical research", "literature review", "research synthesis", "compare state of the art", "technology evaluation", "verify primary sources", "academic citations".
-- **Contextual Inferences**: Investigating new software architectures, evaluating competing libraries, scientific paper summaries.
-- **Chained Predecessors**: None or `task-decomposition`.
-
-## 3. Explicit Exclusions
-- Do NOT use when:
-  - Performing routine code refactoring without research questions.
+- **Contextual Inferences**: Investigating new software architectures, evaluating competing libraries, summarizing scientific papers, building technology radars.
+- **Explicit Exclusions**:
+  - Routine code refactoring without research questions.
   - Generating generic promotional marketing copy.
 
-## 4. Required Inputs & Context
-- Core research question or technology evaluation scope.
-- Target domains, candidate frameworks, or academic topic keywords.
-- Citation format requirements (APA 7th, IEEE, BibTeX).
+## 3. Real-Time Execution & Research Workflow
 
-## 5. Expected Outputs & Artifacts
-- Comprehensive Technical Synthesis Report with executive summary.
-- Comparative Evaluation Matrix (Features, Performance, License, Maturity, Community Support).
-- Verified Bibliography with persistent identifiers (DOIs, ArXiv IDs, official RFCs).
-- State-of-the-Art (SOTA) benchmark assessment.
-
-## 6. Step-by-Step Operating Procedure
-1. **Hypothesis & Scope Definition**:
-   - Formulate clear, falsifiable research questions and boundary criteria.
-2. **Primary Source Discovery**:
-   - Prioritize peer-reviewed literature, official RFC specifications, maintained project release notes, and authoritative benchmark studies.
-   - Disregard outdated or uncredited SEO blog posts.
-3. **Evidence Extraction & Verification**:
-   - Extract empirical data: throughput, memory overhead, latency numbers, and hardware constraints.
-   - Note the publication date, experimental methodology, and test conditions.
-4. **Comparative Analysis & Trade-off Synthesis**:
-   - Compare alternatives objectively using a structured multi-criteria decision matrix.
-5. **Report & Citation Compilation**:
-   - Format findings with formal citations, clear prose, and actionable engineering recommendations.
-
-## 7. Repository Inspection & Planning Requirements
-- Non-destructive query of project dependencies to ground research:
-  ```bash
-  cat package.json 2>/dev/null || cat pyproject.toml 2>/dev/null
-  ```
-- Preservation rule: Never fabricate citations, benchmark numbers, or author names; always verify against primary documentation.
-
-## 8. Tool & Dependency Requirements
-- Web search tools (`search_web`), URL fetchers (`read_url_content`), markdown generation.
-
-## 9. Implementation Guidelines & Best Practices
-- Distinguish between established industry standards (mature) vs experimental pre-alpha tools.
-- Document research date explicitly: technology maturity shifts rapidly across quarters.
-- Structure findings using the Comparative Matrix format:
-
-```markdown
-| Technology | License | Maturity (Years) | Strengths | Limitations | Optimal Use Case |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **FastAPI** | MIT | 6+ (Active) | Native async, Pydantic V2 | Async discipline required | High-throughput APIs |
-| **Django** | BSD-3 | 19+ (Mature) | Built-in ORM, Admin, Auth | Monolithic, heavier memory | Enterprise CRUD apps |
+### Step 1: Hypothesis & Scope Definition
+Formulate clear, falsifiable research questions, target domains, and citation format requirements (APA 7th, IEEE, BibTeX). Ground in the current project if applicable:
+```powershell
+Get-Content package.json -ErrorAction SilentlyContinue
+Get-Content pyproject.toml -ErrorAction SilentlyContinue
 ```
 
-## 10. Error Handling & Recovery Procedures
-- Conflicting benchmark data between sources: Document both methodologies, hardware setups, and explain the discrepancy transparently.
+### Step 2: Live Primary Source Discovery
+Use `search_web` to prioritize peer-reviewed literature (arXiv, ACM, IEEE), official RFC specifications, maintained release notes, and authoritative benchmark studies. Disregard uncredited SEO blog posts.
+- For GitHub-hosted technologies, inspect live repository health (stars, recent commits, open issues) via `gh repo view <owner/repo>` if `gh` CLI is available.
 
-## 11. Security & Privacy Constraints
-- Adhere to copyright and fair use guidelines; summarize and synthesize in original words rather than copying raw paper paragraphs.
+### Step 3: Evidence Extraction & Verification
+Extract empirical data: throughput, memory overhead, p99 latency, and hardware constraints. Record publication date, experimental methodology, and test conditions.
 
-## 12. Verification & Testing Requirements
-- Check citation links and DOIs: Verify that every cited paper or RFC resolves to a valid URL.
-- Verify that comparative tables have all cells populated without contradictory claims.
+### Step 4: Comparative Analysis & Trade-off Synthesis
+```markdown
+| Technology | License | Maturity | Strengths | Limitations | Optimal Use Case |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **FastAPI** | MIT | 6+ yrs (Active) | Native async, Pydantic V2 | Async discipline required | High-throughput APIs |
+| **Django** | BSD-3 | 19+ yrs (Mature) | Built-in ORM, Admin, Auth | Monolithic, heavier memory | Enterprise CRUD apps |
+```
 
-## 13. Completion Criteria
-- Research answers all primary questions with evidence.
-- Comparative matrix objectively contrasts competing solutions.
-- Complete bibliography included with active DOIs/URLs.
+### Step 5: Report & Citation Compilation
+Format findings with formal citations, persistent identifiers (DOIs, arXiv IDs, RFC numbers), and actionable engineering recommendations.
 
-## 14. Relevant Official References
-- IEEE Standards & Computer Society Publications.
-- ACM Digital Library & arXiv.org.
-- ThoughtWorks Technology Radar Guidelines.
+## 4. Efficiency, Effectiveness & Creativity
+- **Parallel Source Triangulation**: Run multiple targeted `search_web` queries simultaneously (e.g., official docs + recent benchmark + known GitHub issues) to separate marketing claims from production reality.
+- **Maturity Tagging**: Explicitly distinguish **Mature / Industry Standard** vs **Emerging** vs **Experimental Pre-Alpha** with the research date.
 
-## 15. Maintenance & Compatibility Notes
-- Last audited: October 2026. Designed for research workflows across 2025/2026 computer science disciplines.
+## 5. Verification Gates & Quality Standards
+- [ ] Every cited paper, RFC, or benchmark resolves to a verified primary source (no fabricated DOIs, URLs, or author names).
+- [ ] Conflicting benchmark data between sources documents both methodologies and hardware setups transparently.
+- [ ] Comparative matrix has all cells populated without contradictory claims.
+
+## 6. Anti-Patterns & Edge Cases
+- **Citation Hallucination**: Never invent a DOI, arXiv ID, or benchmark number from memory; verify via `search_web`.
+- **Stale Technology Claims**: Always note the publication/release date; a 2022 benchmark may be obsolete today.

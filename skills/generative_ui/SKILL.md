@@ -3,119 +3,57 @@ name: generative_ui
 description: How to render rich interactive HTML widgets inline in the chat or as standalone artifacts. Use this skill when you want to show the user diagrams, data visualizations, interactive controls, educational walkthroughs, or any rich visual content beyond plain text and markdown.
 ---
 
-# Generative UI
+# Master Generative UI & Interactive Artifact Engineering
 
-You can render custom, rich, interactive user interfaces (inline widgets or
-larger artifacts) directly in the chat. This is a great way to communicate
-complex information to the user, generate rich visualizations, and even create
-small interactive experiences for the user.
+## 1. Intended Role & Domain
+- **Primary Domain**: Interactive Visualization & In-Chat UI Engineering
+- **Target Roles**: Frontend Engineer, Data Visualization Engineer, Technical Educator
+- **Architectural Layer**: Layer 2 (Specialized Technical Skills)
 
-## Workflow
+## 2. Activation Conditions & Exclusions
+- **Direct Triggers**: Interactive diagrams, data visualizations, sliders/controls, educational walkthroughs, dashboards, or rich visual artifacts beyond plain markdown.
+- **Explicit Exclusions**:
+  - Simple one-off text answers or short tables where markdown suffices.
+  - Editing the user's application source code (use `react-nextjs-pro` / `frontend-craft-design-engineering` instead).
 
-1.  **Create the HTML Artifact**: Use `write_to_file` to save a self-contained
-    `.html` file (using Tailwind CSS and inline JavaScript) to the artifact
-    directory. Set `UserFacing: true` in `ArtifactMetadata`.
-2.  **Embed Inline (optional)**: Include the `<agent-embed>` tag in your chat
-    response, if you decide this html artifact should be rendered inline in the
-    conversation:
+## 3. Real-Time Execution & Research Workflow
+1. **Create the Self-Contained HTML Artifact**:
+   - Write a single `.html` file to the artifact directory using `write_file` with `ArtifactMetadata: { UserFacing: true, RequestFeedback: false, Summary: "..." }`.
+   - Include ONLY the allowlisted gstatic Tailwind script (all other external CDNs are blocked by CSP):
+     ```html
+     <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+     ```
+2. **Use Host Semantic Theme Variables**:
+   - Never declare local fallbacks on `:root`; the host iframe injects `--background`, `--content`, `--card`, `--sidebar`, `--border`, `--foreground`, `--muted-foreground`, `--placeholder`, `--primary`, `--primary-foreground`, `--secondary`, `--secondary-foreground`, and `--accent`.
+   - Use `bg-[var(--card)]`, `text-[var(--foreground)]`, `text-[var(--muted-foreground)]`, `border-[var(--border)]` instead of hardcoded `bg-slate-900` or `text-white`.
+3. **Placement Decision (Artifact-Only vs. Inline Embed)**:
+   - **Default to artifact-only** for large dashboards, simulations, or multi-panel apps.
+   - **Embed inline** with `<agent-embed src="file:///<artifact_path>/widget.html"></agent-embed>` when compact (`< 500px` tall) and directly illustrating the surrounding explanation.
 
-    ```
-    <agent-embed src="file:///<artifact_path>/widget.html"></agent-embed>
-    ```
+```html
+<!DOCTYPE html>
+<html>
+<head>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-5">
+  <div class="bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-xl p-5 shadow-sm">
+    <h2 class="text-[var(--foreground)] font-semibold text-lg">Title</h2>
+    <p class="text-[var(--muted-foreground)] text-sm">Description</p>
+    <!-- Interactive content -->
+  </div>
+</body>
+</html>
+```
 
-## Constraints & Theming
+## 4. Efficiency, Effectiveness & Creativity
+- **Inline vs. Standalone Backgrounds**: Use `bg-transparent` on `<body>` for inline `<agent-embed>` widgets (with a `bg-[var(--card)]` container) and `bg-[var(--background)]` for standalone full-pane dashboards.
+- **Canvas Theme Awareness**: For `<canvas>` rendering, check `document.documentElement.classList.contains('light')` to adapt stroke/fill colors.
+- **Progressive Disclosure**: Default complex simulations or multi-metric dashboards to 2–3 high-signal controls/tabs rather than overwhelming the viewport with 15 sliders.
 
-*   **External Assets & Tailwind CSS**: All external CDNs are blocked by CSP,
-    except for one allowlisted gstatic Tailwind dependency that you **CAN** and
-    **SHOULD** use to style your artifacts. Include the following script tag in
-    your `<head>` to enable Tailwind:
+## 5. Verification Gates & Quality Standards
+- **CSP & Theme Gate**: Confirm zero external CDN URLs other than `tailwindcss.min.js`, zero `:root` overrides, and high contrast in both light and dark host themes.
 
-    ```html
-    <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
-    ```
-
-*   **Use Provided Theme Variables**: The iframe injects the app's semantic
-    design-system tokens, so widgets automatically match the host theme and the
-    user's custom colors. Surfaces (`--background`, `--content`, `--card`,
-    `--sidebar`), borders (`--border`), text (`--foreground`,
-    `--muted-foreground`, `--placeholder`), and accents
-    (`--primary`/`--primary-foreground`, `--secondary`/`--secondary-foreground`,
-    `--accent`) are all available. Typography is applied for you on the document
-    body — you do not need to set a font.
-
-*   **Text & Surface Colors**: Use semantic variables (`bg-[var(--card)]`,
-    `text-[var(--foreground)]`, `text-[var(--muted-foreground)]`)
-    instead of hardcoded dark/light utility classes (e.g., `bg-slate-900`,
-    `text-white`) to ensure high contrast across both light and dark themes.
-
-*   **Do Not Declare Local Fallbacks on `:root`**: Never define local color
-    fallbacks on `:root` in a `<style>` block; the host environment manages
-    theme variables dynamically.
-
-*   **HTML Boilerplate Template**: Recommended base template:
-
-    ```html
-    <!DOCTYPE html>
-    <html>
-    <head>
-      <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
-    </head>
-    <body class="bg-transparent text-[var(--foreground)] antialiased p-5">
-      <div class="bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-xl p-5 shadow-sm">
-        <h2 class="text-[var(--foreground)] font-semibold text-lg">Title</h2>
-        <p class="text-[var(--muted-foreground)] text-sm">Description</p>
-        <!-- Interactive content goes here -->
-      </div>
-    </body>
-    </html>
-    ```
-
-*   **General styling**: Aim for a clean, premium aesthetic. For `<canvas>`,
-    check `document.documentElement.classList.contains('light')` to adapt
-    colors.
-
-## Deciding on Placement (Inline vs. Standalone)
-
-**Default to artifact only** — reference the HTML artifact in your response and
-let the user open it in the side pane. Consider inlining when the widget is
-compact (comfortably under 500px tall) and directly illustrates the surrounding
-explanation (e.g., a small educational widget, plot, or diagram). Larger, more
-complex content (data dashboards, simulations, app prototypes) should stay
-artifact-only. Always follow the user's explicit preference if stated.
-
-## Designing Inline Widgets (Cards & Transparency)
-
-When embedding inline in chat (`<agent-embed>`), style widgets as native chat
-components:
-
-*   **Transparent Root Background**: Always set `<body class="bg-transparent
-    ...">` so the widget blends seamlessly into the chat container.
-*   **Card-Based Layouts**: Wrap inline content and controls in a card container
-    (as shown in the Boilerplate Template above) to provide elevation and
-    prevent loose text in light mode.
-*   **Standalone Artifacts**: For full-page side-pane artifacts (like
-    dashboards), use a solid background (e.g., `bg-[var(--background)]`).
-
-## Sizing Inline Embeds
-
-For inline embeds, it is important to think **small and compact**.
-
-Inline embeds only have a **500px** height viewport. Past that the widget
-scrolls inside a small box and the user sees only a fragment of what you built,
-so don't build inlined widgets that are too tall.
-
-*   **Do not set a `height` attribute on `<agent-embed>`.** It is ignored.
-*   **Think compact** Think carefully about designing something that is compact
-    and fits nicely inline in the chat height budget.
-*   **If the idea genuinely needs more room, make it a standalone artifact.** A
-    scrolling inline widget is usually wrong — full-height in the side pane
-    beats cropped in the chat.
-
-After generating the artifact, consider whether it is sufficiently compact to be
-useful inline and adjust if needed.
-
-> [!IMPORTANT] Never size an inline widget relative to the viewport: no
-> `h-screen`, `min-h-screen`, `100vh`, or `height: 100%` on a top-level
-> container. The frame's viewport is derived from your content, so these feed
-> themselves and the widget collapses to a sliver. Use padding for breathing
-> room instead.
+## 6. Anti-Patterns & Edge Cases
+- **Anti-Pattern**: Loading Chart.js/D3/Three.js from unpkg/jsdelivr (blocked by CSP—write lightweight inline SVG/Canvas or vanilla JS instead).
+- **Anti-Pattern**: Hardcoding `text-white` or `bg-slate-900` (breaks light-mode contrast).

@@ -3,96 +3,61 @@ name: database-postgresql-performance-optimization
 description: Advanced PostgreSQL 16+ engineering, complex schema design, indexing strategies (B-Tree, GIN, BRIN), query optimization with EXPLAIN ANALYZE, and ACID transactional integrity.
 ---
 
-# PostgreSQL Advanced Engineering & Optimization
+# Master PostgreSQL Engineering & Performance Optimization
 
 ## 1. Intended Role & Domain
 - **Primary Domain**: Data Engineering & Database Architecture
-- **Target Roles**: Database Developer, Database Administrator, Backend Developer
-- **Architectural Layer**: Layer 2 (Specialized Technical Skills)
+- **Target Roles**: Database Architect, DBA, Principal Backend Engineer
+- **Architectural Layer**: Layer 2 (Specialized Data & Storage Engineering)
 
-## 2. Activation Conditions
+## 2. Activation Conditions & Exclusions
 - **Direct Triggers**: "postgresql", "postgres optimization", "explain analyze", "sql indexing", "gin index", "brin index", "database migration".
-- **Contextual Inferences**: Repositories using PostgreSQL, Alembic, Prisma, Drizzle, or raw SQL migrations.
-- **Chained Predecessors**: `task-decomposition`, `repo-audit`.
-
-## 3. Explicit Exclusions
-- Do NOT use when:
-  - NoSQL-only tasks (e.g. MongoDB, Redis key-value cache, DynamoDB).
+- **Contextual Inferences**: Repositories using PostgreSQL, Alembic, Prisma, Drizzle, Flyway, or raw SQL migrations.
+- **Explicit Exclusions**:
+  - NoSQL-only tasks (MongoDB, Redis key-value cache, DynamoDB).
   - Client-side browser storage (IndexedDB, LocalStorage).
 
-## 4. Required Inputs & Context
-- Entity Relationship requirements or existing DDL schema.
-- Slow query text or performance bottleneck scenario.
-- PostgreSQL 14+ target environment.
+## 3. Real-Time Execution & Research Workflow
 
-## 5. Expected Outputs & Artifacts
-- Normalized 3NF or dimensional schema migration script (`UP` and `DOWN`).
-- Targeted indexes with justified memory/write cost trade-offs.
-- `EXPLAIN (ANALYZE, BUFFERS)` execution plan interpretation and optimized query rewrite.
+### Step 1: Schema, Migration & Live Version Probe
+```powershell
+Get-ChildItem -Path . -Include "*.sql","*schema.prisma","*alembic*" -Recurse -Depth 3 -ErrorAction SilentlyContinue | Select-Object FullName
+psql --version 2>$null
+```
+Define tables with explicit primary keys (`UUIDv7` or `BIGINT GENERATED ALWAYS AS IDENTITY`), `ON DELETE` foreign key semantics (`CASCADE` or `RESTRICT`), and `CHECK` constraints. Use `search_web` to verify PostgreSQL 16/17+ release-specific syntax (e.g., `MERGE`, `JSON_TABLE`, `uuidv7()`).
 
-## 6. Step-by-Step Operating Procedure
-1. **Schema & Constraint Design**:
-   - Define tables with explicit primary keys (`UUIDv7` or `BIGINT GENERATED ALWAYS AS IDENTITY`).
-   - Enforce foreign keys with appropriate `ON DELETE` semantics (`CASCADE` or `RESTRICT`).
-   - Add `CHECK` constraints to ensure data invariants at the database level.
-2. **Indexing Selection**:
-   - B-Tree for equality and range queries on high-cardinality keys.
-   - GIN for JSONB and full-text search (`to_tsvector`).
-   - BRIN for massive append-only time-series tables naturally ordered by timestamp.
-3. **Query Analysis & Profiling**:
-   - Run `EXPLAIN (ANALYZE, BUFFERS, TIMING)` to identify Sequential Scans, high buffer hits, and expensive hash joins.
-4. **Migration & Zero-Downtime Rollout**:
-   - Create indexes concurrently (`CREATE INDEX CONCURRENTLY`) to prevent blocking table writes.
-5. **Connection Pooling & Health Verification**:
-   - Verify connection pool parameters (PgBouncer or client pool size).
+### Step 2: Indexing Strategy Selection
+- **B-Tree**: Equality and range queries on high-cardinality keys. Put the most selective equality column first in composite indexes, followed by range columns.
+- **GIN**: `JSONB` containment (`@>`) and full-text search (`to_tsvector`).
+- **BRIN**: Massive append-only time-series tables naturally ordered by timestamp.
 
-## 7. Repository Inspection & Planning Requirements
-- Non-destructive query and migration check:
-  ```bash
-  grep -i "CREATE TABLE" migrations/*.sql 2>/dev/null || find . -name "*schema.prisma"
-  ```
-- Preservation rule: Never drop columns or tables in production migrations without a phased deprecation period.
-
-## 8. Tool & Dependency Requirements
-- `psql` CLI, pg_stat_statements, Alembic / Flyway / Prisma / Drizzle.
-
-## 9. Implementation Guidelines & Best Practices
-- Never use `SELECT *` in production code; select explicit columns to allow index-only scans.
-- Use composite indexes with the most selective equality column first, followed by range columns.
-- Use `JSONB` for semi-structured data, but extract high-query fields into relational columns.
-
+### Step 3: Query Analysis & Profiling
+Run `EXPLAIN (ANALYZE, BUFFERS, TIMING)` to identify Sequential Scans, high shared buffer hits/reads, and expensive hash joins.
 ```sql
--- Zero-downtime concurrent index creation
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT order_id, total_amount
+FROM orders
+WHERE customer_id = 42 AND status = 'shipped';
+```
+
+### Step 4: Zero-Downtime Index & Migration Rollout
+```sql
 CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_orders_customer_status
 ON orders (customer_id, status)
 INCLUDE (total_amount)
 WHERE status != 'cancelled';
 ```
 
-## 10. Error Handling & Recovery Procedures
-- Deadlocks detected: Ensure all application transactions acquire table locks or row updates in a consistent, uniform order.
-- Connection starvation: Limit pool size per application worker (formula: `pool_size = (core_count * 2) + effective_spindle_count`).
+## 4. Efficiency, Effectiveness & Creativity
+- **Index-Only Scans**: Avoid `SELECT *` in production queries; select explicit columns and use `INCLUDE (...)` covering indexes to satisfy queries directly from the index.
+- **Connection Pool Sizing**: Size pools per worker using `pool_size = (core_count * 2) + effective_spindle_count` via PgBouncer.
 
-## 11. Security & Privacy Constraints
-- Prevent SQL Injection: ALWAYS use parameterized queries with placeholders (`$1`, `%s`, `?`); never concatenate raw strings.
-- Enforce Row Level Security (RLS) for multi-tenant isolation where appropriate.
+## 5. Verification Gates & Quality Standards
+- [ ] `EXPLAIN (ANALYZE, BUFFERS)` confirms `Index Scan` or `Index Only Scan` instead of `Seq Scan` on large tables.
+- [ ] All migrations include reversible `UP` and `DOWN` scripts; zero destructive `DROP COLUMN`/`DROP TABLE` without a phased deprecation period.
+- [ ] 100% parameterized queries (`$1`, `%s`, `?`)—zero string concatenation.
+- [ ] Row Level Security (RLS) enforced for multi-tenant isolation where applicable.
 
-## 12. Verification & Testing Requirements
-- Verify query plan:
-  ```sql
-  EXPLAIN (ANALYZE, BUFFERS) 
-  SELECT order_id, total_amount FROM orders WHERE customer_id = 42 AND status = 'shipped';
-  ```
-- Confirm `Index Scan` or `Index Only Scan` is used instead of `Seq Scan`.
-
-## 13. Completion Criteria
-- DDL scripts syntactically valid with reversible migrations.
-- Indexes created concurrently with zero write lockouts.
-- Query execution plan verified with significant reduction in buffer reads.
-
-## 14. Relevant Official References
-- PostgreSQL Official Documentation (postgresql.org/docs/current/).
-- Use The Index, Luke (Markus Winand).
-
-## 15. Maintenance & Compatibility Notes
-- Last audited: October 2026. Compatible with PostgreSQL 15, 16, and 17.
+## 6. Anti-Patterns & Edge Cases
+- **Locking Production Tables**: Running `CREATE INDEX` without `CONCURRENTLY` blocks writes on active tables.
+- **Deadlocks**: Always acquire table locks or row updates in a consistent, deterministic order across transactions.

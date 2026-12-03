@@ -3,106 +3,64 @@ name: java-modern
 description: Master Java 21+ and Java 25 modern features including Virtual Threads (Project Loom), Pattern Matching, Record patterns, Spring Boot 3.x, and high-throughput backend services.
 ---
 
-# Modern Java (Java 21+) & Spring Boot Engineering
+# Master Modern Java (Java 21+) & Spring Boot Engineering
 
 ## 1. Intended Role & Domain
-- **Primary Domain**: Software Development & Enterprise Backend
-- **Target Roles**: Java Developer, Backend Developer, Enterprise Systems Architect
+- **Primary Domain**: Software Development & Enterprise Backend Engineering
+- **Target Roles**: Java Developer, Backend Architect, High-Throughput Systems Engineer
 - **Architectural Layer**: Layer 2 (Specialized Technical Skills)
 
-## 2. Activation Conditions
-- **Direct Triggers**: "modern java", "java 21", "virtual threads loom", "spring boot 3", "record patterns java", "pattern matching java".
-- **Contextual Inferences**: Repositories containing `pom.xml`, `build.gradle`, `build.gradle.kts` targeting Java 17+.
+## 2. Activation Conditions & Exclusions
+- **Direct Triggers**: "modern java", "java 21", "java 25", "virtual threads loom", "spring boot 3", "record patterns java", "pattern matching java".
+- **Contextual Inferences**: Repositories with `pom.xml`, `build.gradle`, or `build.gradle.kts` targeting Java 17+.
 - **Chained Predecessors**: `task-decomposition`, `repo-audit`.
+- **Explicit Exclusions**:
+  - Do NOT use for legacy Java 6/7/8 codebases with strict restrictions against upgrading language standards, or non-JVM languages.
 
-## 3. Explicit Exclusions
-- Do NOT use when:
-  - Maintaining legacy Java 6/7/8 codebases with strict restrictions against upgrading language standards.
-  - Client-side JavaScript/TypeScript or non-JVM languages.
+## 3. Real-Time Execution & Research Workflow
 
-## 4. Required Inputs & Context
-- JDK 21+ (LTS).
-- Build tool (Maven 3.9+ or Gradle 8+).
-- Application framework descriptor (e.g. `spring-boot-starter-web`).
-
-## 5. Expected Outputs & Artifacts
-- Idiomatic Java 21+ code utilizing Records, Sealed Classes, and Pattern Matching.
-- High-throughput concurrency services configured with Virtual Threads (`Executors.newVirtualThreadPerTaskExecutor()`).
-- Automated JUnit 5 test suite with AssertJ and Mockito.
-
-## 6. Step-by-Step Operating Procedure
-1. **JDK & Toolchain Baseline**:
-   - Verify Java runtime: `java --version` and check `maven.compiler.source` / `targetCompatibility` in build scripts.
-2. **Data Modeling with Records & Sealed Interfaces**:
-   - Replace verbose boilerplate POJOs with immutable `record` components.
-   - Model finite domain states with `sealed interface` and `permits`.
-3. **Concurrency & Virtual Threads**:
-   - Configure Tomcat/Jetty in Spring Boot 3.2+ with `spring.threads.virtual.enabled=true`.
-   - Avoid `synchronized` blocks that pin carrier threads; replace with `ReentrantLock`.
-4. **Pattern Matching & Switch Expressions**:
-   - Utilize exhaustive type matching without brittle `instanceof` casts.
-5. **Testing & Performance Verification**:
-   - Execute JUnit 5 tests and benchmark thread throughput.
-
-## 7. Repository Inspection & Planning Requirements
-- Non-destructive JDK and dependency inspection:
+### Step 1: Live JDK, Build Toolchain & CVE Inspection
+- Verify JDK version, build configuration, and recent dependency changes non-destructively:
   ```bash
   java --version
-  ./mvnw -v || gradle -v
-  grep -A 2 "<java.version>" pom.xml || grep "jvmToolchain" build.gradle.kts
+  ./mvnw -v 2>/dev/null || gradle -v
+  git log -n 3 --oneline -- pom.xml build.gradle*
   ```
-- Preservation rule: Avoid introducing third-party Lombok annotations when native Java records and pattern matching fulfill the requirement.
+- Use `search_web` to check Spring Boot 3.x / Java 21–25 release notes and CVE advisories (e.g., Jackson, Spring Security, Netty) before upgrading dependencies.
 
-## 8. Tool & Dependency Requirements
-- OpenJDK / Eclipse Temurin 21+, Maven or Gradle wrapper, JUnit 5.
+### Step 2: Domain Modeling with Records & Sealed Interfaces
+- Replace boilerplate POJOs with immutable `record`s and finite domain hierarchies with `sealed interface` + exhaustive `switch` pattern matching:
+  ```java
+  public sealed interface OrderState permits Pending, Shipped, Cancelled {}
+  public record Pending(String orderId, double amount) implements OrderState {}
+  public record Shipped(String orderId, String trackingNumber) implements OrderState {}
+  public record Cancelled(String orderId, String reason) implements OrderState {}
 
-## 9. Implementation Guidelines & Best Practices
-- Never pool virtual threads (`newFixedThreadPool` on virtual threads is an anti-pattern). Let them be created and discarded per request.
-- Use Structured Concurrency (`StructuredTaskScope`) for coordinating subtasks in parallel.
+  public String processState(OrderState state) {
+      return switch (state) {
+          case Pending(var id, var amt) -> "Order " + id + " pending: $" + amt;
+          case Shipped(var id, var tracking) -> "Order " + id + " shipped: " + tracking;
+          case Cancelled(var id, var reason) -> "Order " + id + " cancelled: " + reason;
+      };
+  }
+  ```
 
-```java
-public sealed interface OrderState permits Pending, Shipped, Cancelled {}
-public record Pending(String orderId, double amount) implements OrderState {}
-public record Shipped(String orderId, String trackingNumber) implements OrderState {}
-public record Cancelled(String orderId, String reason) implements OrderState {}
+### Step 3: Virtual Threads & Structured Concurrency
+- Enable Virtual Threads in Spring Boot 3.2+ (`spring.threads.virtual.enabled=true`) or via `Executors.newVirtualThreadPerTaskExecutor()`.
+- Use `StructuredTaskScope` for parallel subtask coordination with automatic cancellation on failure.
 
-public class OrderService {
-    public String processState(OrderState state) {
-        return switch (state) {
-            case Pending(var id, var amt) -> "Order " + id + " pending for $" + amt;
-            case Shipped(var id, var tracking) -> "Order " + id + " shipped: " + tracking;
-            case Cancelled(var id, var reason) -> "Order " + id + " cancelled: " + reason;
-        };
-    }
-}
-```
+## 4. Efficiency, Effectiveness & Creativity
+- **Zero-Lombok Modernity**: Prefer native Java `record`s over Lombok `@Data`/`@Value` for immutable DTOs.
+- **Pinning-Free Concurrency**: Replace `synchronized` blocks around blocking I/O with `ReentrantLock` to prevent carrier thread pinning.
 
-## 10. Error Handling & Recovery Procedures
-- Carrier Thread Pinning: If virtual threads freeze during blocking operations, check for `synchronized` statements calling blocking I/O; replace with `java.util.concurrent.locks.ReentrantLock`.
-
-## 11. Security & Privacy Constraints
-- Prevent XML External Entity (XXE) injection in XML parsers (`DocumentBuilderFactory`).
-- Enforce strict parameter validation via Jakarta Validation (`@NotNull`, `@Size`, `@Email`).
-
-## 12. Verification & Testing Requirements
-- Run unit and integration tests:
+## 5. Verification Gates & Quality Standards
+- **Test & Build Gate**:
   ```bash
   ./mvnw test || ./gradlew test
   ```
-- Verify thread configuration:
-  ```bash
-  grep "spring.threads.virtual.enabled=true" src/main/resources/application.properties
-  ```
+- **Pinning Check**: Run with `-Djdk.tracePinnedThreads=full` in staging/tests to confirm zero carrier-thread pinning.
+- **Security Gate**: Enforce Jakarta Validation (`@NotNull`, `@Size`) on DTOs and disable XXE on `DocumentBuilderFactory`.
 
-## 13. Completion Criteria
-- Code leverages Java 21+ features cleanly.
-- Virtual thread configuration active without carrier thread pinning warnings.
-- JUnit 5 test suite passes 100%.
-
-## 14. Relevant Official References
-- JEP 444: Virtual Threads (OpenJDK).
-- JEP 440: Record Patterns & JEP 441: Pattern Matching for switch.
-- Spring Boot 3.2+ Virtual Threads Reference.
-
-## 15. Maintenance & Compatibility Notes
-- Last audited: October 2026. Compatible with Java 21 LTS and Java 25 preview builds.
+## 6. Anti-Patterns & Edge Cases
+- **Pooling Virtual Threads**: Wrapping virtual threads in `Executors.newFixedThreadPool()` defeats Project Loom's lightweight task-per-request model.
+- **`synchronized` + Blocking I/O**: Causes carrier thread pinning in Java 21 (mitigated in Java 24+, but still avoid in Java 21 LTS).

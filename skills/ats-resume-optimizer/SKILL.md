@@ -3,83 +3,75 @@ name: ats-resume-optimizer
 description: Optimize software engineering resumes against target job descriptions for Applicant Tracking Systems (ATS), keyword frequency matching, Google XYZ impact bullet formatting, and structural readability.
 ---
 
-# ATS Resume Optimization & Job Description Analysis
+# Master ATS Resume Optimization & Job Description Analysis
 
 ## 1. Intended Role & Domain
 - **Primary Domain**: Career & Professional Development
-- **Target Roles**: ATS Resume Optimizer, Job Description Analyst, Career Transition Coach
+- **Target Roles**: ATS Resume Optimizer, Job Description Analyst, Technical Career Coach
 - **Architectural Layer**: Layer 2 (Specialized Technical Skills)
 
-## 2. Activation Conditions
+## 2. Activation Conditions & Exclusions
 - **Direct Triggers**: "optimize resume", "ats score", "match job description", "resume review", "tailor resume", "bullet points xyz formula", "ats resume check".
 - **Contextual Inferences**: Candidates preparing job applications, optimizing technical portfolios, analyzing job postings for core competencies.
-- **Chained Predecessors**: None.
+- **Explicit Exclusions**:
+  - Do NOT fabricate candidate experience, invent fake credentials, inflate titles/dates, or insert invisible white-text keyword stuffing.
+  - Do NOT use for reviewing non-career software codebases.
 
-## 3. Explicit Exclusions
-- Do NOT use when:
-  - Falsifying candidate experience, inventing fake credentials, or inserting invisible white-text keyword stuffing.
-  - Reviewing non-career software codebases.
+## 3. Real-Time Execution & Research Workflow
 
-## 4. Required Inputs & Context
-- Existing resume text (Markdown, plain text, or extracted PDF content).
-- Target Job Description (JD) text including responsibilities and requirements.
-- Candidate's genuine background constraints and verified technical accomplishments.
+### Step 1: Live Role & Market Calibration
+- If the target role or company uses specialized domain terminology (e.g., *Platform Engineering*, *Staff ML Systems*, *FinOps*), use `search_web` to verify current industry-standard skill taxonomies and ATS keyword norms for that role.
+- Parse the target JD to extract three tiers:
+  - **Hard Skills & Languages**: e.g., Python, TypeScript, Go, SQL.
+  - **Frameworks & Infrastructure**: e.g., FastAPI, React 19, Kubernetes, Terraform, AWS.
+  - **Architectural & Soft Competencies**: e.g., distributed systems, CI/CD, cross-functional leadership.
 
-## 5. Expected Outputs & Artifacts
-- Job Description Competency Breakdown (Hard Skills, Soft Skills, Tools, Domain Expertise).
-- ATS Keyword Relevance & Gap Analysis Scorecard.
-- Tailored Resume Draft formatted in clean Markdown with quantified impact bullets.
-- Actionable improvement summary explaining specific positioning adjustments.
+### Step 2: Baseline & Gap Analysis
+Compare the candidate's existing resume against the JD keyword ledger:
+- **Matched**: Present in both resume and JD.
+- **Implicit / Under-represented**: Candidate has the experience but used different terminology (e.g., "container orchestration" vs "Kubernetes").
+- **True Gaps**: Unpossessed skills (never fabricate; instead surface adjacent transferable skills).
 
-## 6. Step-by-Step Operating Procedure
-1. **Job Description Keyword & Entity Extraction**:
-   - Parse the target JD to extract high-frequency technical keywords, required frameworks, cloud platforms, and architecture patterns.
-2. **Current Resume Baseline & Gap Analysis**:
-   - Compare candidate's existing experience against the JD keyword ledger.
-   - Categorize gaps: Missing keywords for actual skills possessed vs unpossessed domain experience.
-3. **Google XYZ Bullet Point Transformation**:
-   - Rewrite bullet points using the formula: "Accomplished [X], as measured by [Y], by doing [Z]".
-   - Ensure every bullet begins with a strong active verb (e.g. *Architected, Engineered, Optimized, Reduced, Accelerated*).
-4. **ATS Formatting & Structural Sanitization**:
-   - Eliminate parsing hazards: multi-column tables, graphics, text boxes, and non-standard header names.
-   - Use standard header titles: `Summary`, `Technical Skills`, `Professional Experience`, `Education`, `Projects`.
-5. **Keyword Density & Authenticity Verification**:
-   - Ensure relevant keywords appear organically 2-4 times across experience and skills sections without stuffing.
+### Step 3: Google XYZ Bullet Point Transformation
+Rewrite experience bullets using the Google XYZ formula:
+> *"Accomplished **[X]**, as measured by **[Y]**, by doing **[Z]**."*
+- Start every bullet with a strong active verb (*Architected, Engineered, Optimized, Reduced, Accelerated*).
+- Example: Replace *"Improved API performance"* with *"Reduced API p99 latency by 45% (850ms to 460ms) by implementing Redis read-through caching and composite PostgreSQL indexes."*
 
-## 7. Repository Inspection & Planning Requirements
-- Non-destructive inspection: Read provided resume and JD files.
-- Preservation rule: Never invent employment history, degrees, or years of experience. Authenticity is non-negotiable.
+### Step 4: ATS Formatting & Structural Sanitization
+- Eliminate parsing hazards: multi-column tables, graphics, text boxes, headers/footers with contact info, and non-standard section names.
+- Enforce standard section headers: `Summary`, `Technical Skills`, `Professional Experience`, `Projects`, `Education`.
+- Categorize Technical Skills cleanly:
+  - **Languages**: Python, TypeScript, Go, SQL
+  - **Frameworks & Libraries**: FastAPI, React 19, Next.js, PyTorch
+  - **Cloud & DevOps**: AWS (ECS, S3, IAM), Docker, GitHub Actions, Terraform
+  - **Databases & Tools**: PostgreSQL, Redis, Qdrant, Git, Linux
 
-## 8. Tool & Dependency Requirements
-- Text parser, Markdown formatter, word frequency counter.
+### Step 5: Keyword Density & Authenticity Verification
+Ensure core JD keywords appear organically 2–4 times across `Summary`, `Technical Skills`, and `Professional Experience` without stuffing.
 
-## 9. Implementation Guidelines & Best Practices
-- Quantify impact: Replace vague statements ("Improved API performance") with quantified metrics ("Reduced API p99 latency by 45% (from 850ms to 460ms) by implementing Redis caching and indexing PostgreSQL foreign keys").
-- Standardize the Technical Skills section into categorized tags:
-  - **Languages**: Python, TypeScript, Go, SQL.
-  - **Frameworks & Libraries**: FastAPI, React 19, Next.js, PyTorch.
-  - **Cloud & DevOps**: AWS (ECS, S3, IAM), Docker, GitHub Actions, Terraform.
-  - **Databases & Tools**: PostgreSQL, Redis, Qdrant, Git, Linux.
+## 4. Efficiency, Effectiveness & Creativity
+- **Automated Keyword Coverage Probe**: Run a fast PowerShell check to compute keyword match percentage between `resume.md` and `jd.txt`:
+  ```powershell
+  $resume = Get-Content resume.md -Raw
+  $keywords = @('Python','FastAPI','PostgreSQL','Docker','Kubernetes','CI/CD')
+  $results = $keywords | ForEach-Object {
+    [PSCustomObject]@{ Keyword = $_; Matched = ($resume -match [regex]::Escape($_)) }
+  }
+  $results | Format-Table -AutoSize
+  $coverage = ($results | Where-Object Matched).Count / $keywords.Count * 100
+  Write-Output "Keyword Coverage: $([math]::Round($coverage, 1))%"
+  ```
+- **Transferable Framing**: When a candidate lacks a specific tool (e.g., GCP) but has AWS, frame it as *"Cloud Infrastructure (AWS ECS/S3/IAM; transferable to GCP)"* only if truthful.
 
-## 10. Error Handling & Recovery Procedures
-- Candidate lacks a mandatory requirement: Do not fabricate experience. Instead, highlight adjacent transferable skills (e.g. if GCP is required and candidate has AWS, emphasize deep cloud architecture principles).
+## 5. Verification Gates & Quality Standards
+- [ ] ATS keyword coverage ratio >= 80% of core technical keywords (for genuinely possessed skills).
+- [ ] 100% of experience bullets use active verbs and include quantified metrics (or clear scope/scale).
+- [ ] Every work experience entry contains: Role Title, Company Name, Dates (`Month Year`), and 3–5 impact bullets.
+- [ ] Zero parsing hazards (no tables, images, or multi-column layouts).
+- [ ] Personal contact info (phone, home address) sanitized if saving reports to shared workspaces.
 
-## 11. Security & Privacy Constraints
-- Sanitize personal contact info (phone numbers, physical home addresses) if saving resume reports to public or shared workspaces.
-
-## 12. Verification & Testing Requirements
-- Calculate ATS keyword coverage ratio:
-  - Target: >= 80% coverage of core technical keywords.
-- Verify that every work experience entry contains: Role Title, Company Name, Dates (Month Year), and 3-5 quantified bullet points.
-
-## 13. Completion Criteria
-- Fully optimized resume draft generated in clean, ATS-compliant Markdown.
-- Keyword match report highlights matched vs unaddressed terms.
-- 100% of bullet points contain active verbs and metrics.
-
-## 14. Relevant Official References
-- Google Careers: "Resume Tips: How to write an effective resume".
-- National Association of Colleges and Employers (NACE) Career Readiness Competencies.
-
-## 15. Maintenance & Compatibility Notes
-- Last audited: October 2026. Optimized for modern ATS parsers (Workday, Greenhouse, Lever, Ashby).
+## 6. Anti-Patterns & Edge Cases
+- **Fabrication**: Never invent employment history, degrees, or unpossessed skills.
+- **Keyword Stuffing**: Repeating a keyword 10+ times or hiding white text triggers modern ATS spam filters (Workday, Greenhouse, Lever, Ashby).
+- **Vague Buzzwords**: Avoid *"hard-working team player"* or *"responsible for"*; replace with concrete engineering outcomes.

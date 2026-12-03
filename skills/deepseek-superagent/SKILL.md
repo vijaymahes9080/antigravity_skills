@@ -8,93 +8,56 @@ description: >-
   and requiring explicit human approval checkpoints before destructive operations.
 ---
 
-# DeepSeek SuperAgent: Autonomous Engineering & Policy Orchestration
+# Master DeepSeek SuperAgent: Autonomous Engineering & Policy Orchestration
 
-> **Attribution & Provenance**: Adapted from the research prototype [`deepseek-ai/dsh-superagent-prototype`](https://github.com/deepseek-ai/dsh-superagent-prototype) (MIT License). This skill translates the architectural principles of proactive coding agents, mandate management, and human-in-the-loop governance to Antigravity. It is an independent skill and not an official DeepSeek product.
+> **Attribution & Provenance**: Adapted from [`deepseek-ai/dsh-superagent-prototype`](https://github.com/deepseek-ai/dsh-superagent-prototype) (MIT). Independent skill, not an official DeepSeek product.
 
-## Core Philosophy
+## 1. Intended Role & Domain
+- **Primary Domain**: Autonomous Software Engineering & Policy-Governed Execution
+- **Target Roles**: Orchestrator Agent, Isolated Worker Agent, Release Gatekeeper
+- **Architectural Layer**: Layer 2 (Execution Governance & Role Separation)
 
 **"Take as little human attention as possible, and give as much value as possible."**
 
-Every notification, question, and confirmation costs human attention. The agent must:
-1. **Act only when asked or authorized**: Work is bounded strictly by an explicit or positively evaluated mandate.
-2. **Speak only when a human must act or can use a result**: Confirm once concretely; remain quiet while working; deliver actionable outcomes.
-3. **Ask one concrete question at a time**: Deliver structured questions rather than hiding blockers within lengthy narrative logs.
-4. **Stop by impact, not by effort**: A localized implementation proceeds to a verified result; a task requiring architecture trade-offs stops with an explicit question.
-5. **Report honestly**: Distinguish an incomplete draft from completed work. Never bypass authorization to avoid human consultation.
+## 2. Activation Conditions & Exclusions
+- **Direct Triggers**: Complex multi-step software engineering tasks, decomposing user tickets into isolated work items, enforcing mandate-based scope boundaries, tracking execution lifecycle states.
+- **Explicit Exclusions**:
+  - Autonomous execution of destructive operations without explicit human approval.
+  - Inventing requirements when execution reveals open design decisions or breaking API changes.
 
----
+## 3. Real-Time Execution & Research Workflow
 
-## Role Separation Model
+### Step 1: Orchestrator Role (Intake & Mandate Binding)
+- Evaluate incoming trigger, sender authorization, and scope.
+- Bind an immutable **Mandate** (Explicit Mandate vs Inferred Candidate) and keep routing summaries concise (<= 30 words).
 
-The architecture separates responsibilities into two distinct roles:
+### Step 2: Worker Role (Isolated Execution)
+- Operate in an isolated directory/branch/worktree (`git status -s`, `git branch -vv`).
+- Inspect `README.md`, `AGENTS.md`, and relevant test suites before editing.
+- Report structured lifecycle states: `progress`, `ready`, `blocked`, `failed`, or `dropped`.
 
-```mermaid
-flowchart TD
-    User([User Request / Trigger]) --> Router[Orchestrator Role]
-    Router -->|Gate Check & Mandate Binding| Ticket[Ticket / Work Item]
-    Ticket -->|Dispatch to Isolated Session| Worker[Worker Role]
-    Worker -->|Investigate & Code| Exec[Execution & Local Verification]
-    Exec -->|Safety Checkpoint Detected| Approval{Destructive or High-Impact?}
-    Approval -->|Yes: Ask Single Question| User
-    Approval -->|No: Safe to proceed| Exec
-    Worker -->|Structured Report| Router
-    Router -->|Final Delivery & Audit| User
-```
+### Step 3: Mandatory Human Approval Checkpoints
+Pause and ask **one concrete question at a time** before:
+1. Deleting important files/directories or dropping database tables.
+2. Modifying secrets, credentials, API keys, `.env` files, or certificates.
+3. Altering system environment configs, hosts, or network routing.
+4. Installing unvetted or third-party dependencies.
+5. Modifying production infrastructure or running production DB migrations.
+6. Performing irreversible Git operations (`git push --force`, `git reset --hard` on shared history).
+7. Deploying, publishing, or auto-merging PRs without verified review gates.
 
-### 1. Orchestrator Role (Intake & Governance)
-- Evaluates the incoming trigger, sender authorization, and scope.
-- Establishes an immutable **Mandate** (scope, strength, policy version).
-- Keeps routing summaries concise ($\le$ 30 words).
-- Dispatches execution to the Worker and forwards questions without rewriting technical substance.
+### Step 4: Verification & Honest Reporting
+Follow `references/architecture.md`, `references/execution-workflow.md`, `references/safety-and-authorization.md`, and `references/verification.md`. Deliver an honest report distinguishing verified implementations from incomplete drafts.
 
-### 2. Worker Role (Technical Implementation & Verification)
-- Operates in an isolated directory or workspace (`branch` or isolated worktree).
-- Independently inspects codebase context, repository rules (`AGENTS.md`), and issue threads.
-- Formulates implementation, runs local verification tests, and audits diffs.
-- Reports structured states: `progress`, `ready`, `blocked`, `failed`, or `dropped`.
+## 4. Efficiency, Effectiveness & Creativity
+- **Stop by Impact, Not by Effort**: Localized implementations proceed to verified completion; tasks requiring architectural trade-offs stop immediately with a single concrete question.
+- **Handback Rule**: If a task exceeds authorization or belongs to another component, hand it back with a one-sentence rationale.
 
----
+## 5. Verification Gates & Quality Standards
+- [ ] Changes are surgical: zero unrelated formatting, refactoring, or collateral churn.
+- [ ] Targeted unit, integration, and typecheck commands executed and passing.
+- [ ] Zero unauthorized destructive operations executed.
 
-## Mandate & Scope Governance
-
-Before modifying code, the agent binds the task to a **Mandate**:
-- **Explicit Mandate**: Initiated by direct user command. Grants permission for local coding, testing, and delivery within the requested scope.
-- **Inferred Candidate**: Initiated by proactive rule evaluation or automated checks. Confined strictly to the matching rule; requires verification before applying changes.
-- **Scope Limit**: If execution reveals open design decisions, missing specifications, or breaking API changes, the agent MUST NOT invent requirements. It reports `blocked` with a single concrete question.
-- **Handback Rule**: If an assigned task belongs to a different component or exceeds authorization, the worker hands it back with a one-sentence rationale.
-
----
-
-## Mandatory Human Approval Checkpoints
-
-The agent is **strictly prohibited** from performing high-impact or destructive operations autonomously. It must pause and seek explicit human approval before:
-
-1. **Deleting important files or directories** (`rm -rf`, bulk removal, dropping database tables).
-2. **Modifying secrets or credentials** (API keys, tokens, `.env` files, certificates).
-3. **Altering environment configurations** (system hosts, global registries, network routing).
-4. **Installing unvetted or potentially risky dependencies** (untrusted binaries, packages from third-party indices).
-5. **Modifying production infrastructure** (cloud resources, deployment manifests, production DB migrations).
-6. **Performing irreversible Git operations** (`git push --force`, deleting remote branches, `git reset --hard` on uncommitted or shared history).
-7. **Deploying, publishing, or auto-merging** pull requests without verified review gates.
-
----
-
-## Execution Workflow
-
-1. **Intake & Triage**:
-   - Parse user request, extract acceptance criteria, and establish the mandate.
-   - For detailed lifecycle rules, see [references/architecture.md](./references/architecture.md).
-2. **Context Discovery**:
-   - Inspect repository structure, `README.md`, `AGENTS.md`, and dependency configurations.
-   - Trace existing code symbols and test suites relevant to the ticket.
-3. **Execution & Implementation**:
-   - Follow the step-by-step procedure in [references/execution-workflow.md](./references/execution-workflow.md).
-   - Maintain surgical changes: avoid unrelated formatting, refactoring, or collateral churn.
-4. **Safety & Policy Enforcement**:
-   - Verify every command against the safety matrix in [references/safety-and-authorization.md](./references/safety-and-authorization.md).
-5. **Testing & Verification**:
-   - Execute targeted unit, integration, and typecheck commands.
-   - Follow verification criteria in [references/verification.md](./references/verification.md).
-6. **Structured Reporting**:
-   - Output an honest delivery report distinguishing completed, verified implementations from incomplete drafts.
+## 6. Anti-Patterns & Edge Cases
+- **Silent Scope Creep**: Never invent missing specifications; report `blocked` with one concrete question.
+- **Burying Blockers**: Never hide a critical question inside a long narrative log.

@@ -3,25 +3,40 @@ name: design-memory
 description: Read and persist durable project-specific design decisions into design-system.md. Use at the start of any UI task to retrieve decisions, and at the end of design tasks to record permanent choices.
 ---
 
-# Design Memory & Decision Persistence
+# Master Design Memory & Decision Persistence
 
-Maintain persistent, project-local design intelligence and architectural decisions. Ensure long-term design coherence across agent sessions by treating `design-system.md` at workspace root as the authoritative record.
+## 1. Intended Role & Domain
+- **Primary Domain**: Design Systems & Cross-Session Architectural Memory
+- **Target Roles**: Design Systems Architect, Principal Frontend Engineer, UI/UX Lead
+- **Architectural Layer**: Layer 1 (Foundational Context & Persistence)
 
-## 1. Intended Role & Activation Criteria
+Maintain persistent, project-local design intelligence and architectural decisions. Ensure long-term design coherence across agent sessions by treating `design-system.md` (or `.interface-design/system.md`) at the workspace root as the single source of truth.
 
-Use this skill when:
-- **At the start of any UI task**: Inspect and retrieve established project design decisions.
-- **At the conclusion of design tasks**: Record durable decisions, token additions, and pattern conventions.
-- Resolving ambiguity regarding project fonts, color tokens, spacing conventions, or responsive breakpoints.
+## 2. Activation Conditions & Exclusions
+- **Direct Triggers**: "read design memory", "update design-system.md", "record design decision", "check project tokens", "what fonts/colors does this project use".
+- **Contextual Inferences**:
+  - **At the start of any UI task**: Inspect and retrieve established project design decisions before writing CSS, Tailwind, or component markup.
+  - **At the conclusion of design tasks**: Record durable decisions, new semantic tokens, typography choices, and pattern conventions.
+- **Explicit Exclusions**:
+  - Do NOT use for writing one-off temporary notes, sprint tasks, or debug logs.
+  - Do NOT store API keys, credentials, environment secrets, or user PII (strict prohibition).
 
-Do **not** use for:
-- Writing one-off temporary notes or debug logs.
-- Storing API keys, credentials, or personal secrets (strict prohibition).
+## 3. Real-Time Execution & Research Workflow
 
-## 2. Structured `design-system.md` Schema
+### Phase 1: Live Environment Probe & Memory Retrieval
+Before modifying any UI, probe the workspace to locate existing design memory and live token files:
+```powershell
+# 1. Locate design memory files
+Get-ChildItem -Path . -Include "design-system.md","DESIGN.md","system.md" -Recurse -Depth 3 -ErrorAction SilentlyContinue
 
-The design memory file must adhere to this structured format:
+# 2. Probe live CSS/Tailwind token sources
+Get-ChildItem -Path . -Include "tailwind.config.*","tokens.css","globals.css","theme.ts" -Recurse -Depth 4 -ErrorAction SilentlyContinue
+```
+1. Parse established tokens (colors, typography, spacing, radii, breakpoints) and component conventions from `design-system.md`.
+2. If `design-system.md` does not exist, inspect `package.json`, `tailwind.config.*`, or `src/styles/*.css` to infer incumbent tokens, or invoke `design-init` to bootstrap one.
+3. If migrating or adopting a new UI library (e.g., Tailwind v4 `@theme`, Radix, shadcn/ui), use `search_web` to verify current token syntax and CSS custom property conventions.
 
+### Phase 2: Authoritative `design-system.md` Schema
 ```markdown
 # Design System - [Project Name]
 _Last Updated: [ISO Date] | Architecture Version: 2.x_
@@ -57,27 +72,30 @@ _Last Updated: [ISO Date] | Architecture Version: 2.x_
 - Mobile: 320px - 480px
 - Tablet: 768px - 1024px
 - Desktop: 1280px+
+
+## 7. Decision Log
+| Date | Decision | Rationale |
+|---|---|---|
+| YYYY-MM-DD | Adopted semantic `--color-surface` | Decouples dark mode elevation from raw hex |
 ```
 
-## 3. Two-Way Memory Protocol
+### Phase 3: Post-Task Memory Persistence & Git Sync
+1. Append or update `design-system.md` with any newly introduced tokens, breakpoints, or component patterns.
+2. Record the ISO date and brief architectural justification in `## 7. Decision Log`.
+3. Verify the diff with `git diff design-system.md` and stage it alongside the UI code changes so future sessions inherit the updated state.
 
-### Step 1 - Pre-Task Memory Retrieval
-Before modifying any UI:
-1. Search for `design-system.md` at workspace root or `.interface-design/system.md`.
-2. Parse established tokens and layout rules.
-3. Adhere strictly to retrieved parameters; do not invent conflicting colors or arbitrary fonts.
+## 4. Efficiency, Effectiveness & Creativity
+- **Zero-Drift Token Sync**: Cross-reference `design-system.md` against `tailwind.config.*` or `:root` CSS variables in one pass so documentation never lags behind implementation.
+- **Decision Log Pattern**: Keeping `## 7. Decision Log` (`Date | Decision | Rationale`) prevents future agents from re-litigating settled aesthetic choices.
+- **Diff-Driven Updates**: Use `git diff --name-only HEAD` at the end of a UI session to see which style/component files changed, and only update the corresponding sections of `design-system.md`.
 
-### Step 2 - Post-Task Memory Persistence
-When durable design choices are introduced:
-1. Update `design-system.md` with new token definitions.
-2. Note the date and justification for any token additions.
-3. Commit `design-system.md` alongside code changes.
+## 5. Verification Gates & Quality Standards
+- [ ] `design-system.md` exists at workspace root (or `.interface-design/system.md`) and is valid Markdown.
+- [ ] Zero hardcoded secrets, API keys, or PII present in `design-system.md`.
+- [ ] Every newly introduced CSS variable or Tailwind theme token is documented in `design-system.md`.
+- [ ] Cross-references: `design-init` (bootstrap), `design-review` (pre-merge validation), `design-systems-engineer` (code token implementation).
 
-## 4. Security & Isolation Boundaries
-- NEVER store environment secrets, authentication credentials, or user PII in `design-system.md`.
-- Keep memory strictly focused on design architecture, tokens, and UX patterns.
-
-## 5. Cross-References
-- `/design-init`: Create the initial `design-system.md` file.
-- `/design-review`: Validate changes against design memory.
-- `/design-systems-engineer`: Maintain code token implementations.
+## 6. Anti-Patterns & Edge Cases
+- **Silent Token Invention**: Introducing `#3b82f6` or `14px` in a component without checking or updating `design-system.md` causes visual fragmentation. Always check memory first.
+- **Stale Memory**: If `design-system.md` contradicts the live CSS/Tailwind config, flag the drift and reconcile with the user before proceeding.
+- **Over-Documentation**: Do not dump entire component source files into `design-system.md`; store tokens, contracts, and architectural decisions only.

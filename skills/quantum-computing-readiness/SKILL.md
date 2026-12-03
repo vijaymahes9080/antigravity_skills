@@ -3,126 +3,58 @@ name: quantum-computing-readiness
 description: Post-Quantum Cryptography (PQC) migration, NIST PQC standards (FIPS 203 ML-KEM/Kyber, FIPS 204 ML-DSA/Dilithium, FIPS 205 SLH-DSA/SPHINCS+), cryptographic inventory scanning, hybrid classical-quantum TLS, and harvest-now-decrypt-later defense.
 ---
 
-# Quantum Computing Readiness & Post-Quantum Cryptography (PQC)
+# Master Post-Quantum Cryptography (PQC) Engineering
 
 ## 1. Intended Role & Domain
-- **Primary Domain**: Cybersecurity, Privacy & Gov.
-- **Target Roles**: Post-Quantum Cryptography Specialist, Cryptographic Security Architect, Infrastructure Security Engineer
+- **Primary Domain**: Cybersecurity, Cryptography & Infrastructure Security
+- **Target Roles**: PQC Specialist, Cryptographic Security Architect, Infrastructure Security Engineer
 - **Architectural Layer**: Layer 2 (Specialized Technical Skills)
 
-## 2. Activation Conditions
-- **Direct Triggers**: "post-quantum cryptography", "pqc migration", "fips 203", "fips 204", "fips 205", "ml-kem", "kyber", "ml-dsa", "dilithium", "sphincs+", "hybrid tls", "harvest now decrypt later", "quantum resistance".
-- **Contextual Inferences**: Upgrading cryptographic algorithms before RSA/ECC vulnerability to Shor's algorithm, establishing cryptographic inventory, implementing hybrid key exchange.
+## 2. Activation Conditions & Exclusions
+- **Direct Triggers**: `"post-quantum cryptography"`, `"pqc migration"`, `"fips 203"`, `"fips 204"`, `"fips 205"`, `"ml-kem"`, `"kyber"`, `"ml-dsa"`, `"dilithium"`, `"sphincs+"`, `"hybrid tls"`, `"harvest now decrypt later"`, `"quantum resistance"`.
+- **Contextual Inferences**: Upgrading RSA/ECC before Shor's algorithm risk, building Cryptographic Bills of Materials (CBOM), or configuring hybrid key exchange.
 - **Chained Predecessors**: `appsec-owasp-audit`, `cybersecurity-sast-vulnerability-scan`, `cloud-security-hardening`.
+- **Explicit Exclusions**:
+  - Routine frontend styling or simple CRUD database queries without cryptographic scope.
 
-## 3. Explicit Exclusions
-- Do NOT use when:
-  - Performing routine frontend UI styling without cryptographic implications.
-  - Writing simple web application database queries.
-
-## 4. Required Inputs & Context
-- Cryptographic inventory (TLS certificates, SSH keys, VPN configurations, database encryption at rest).
-- Target systems: API gateways, microservices, secure communication channels.
-- Target standards: NIST Post-Quantum Cryptography Standards (FIPS 203 ML-KEM, FIPS 204 ML-DSA, FIPS 205 SLH-DSA).
-
-## 5. Expected Outputs & Artifacts
-- Cryptographic Bill of Materials (CBOM) inventory identifying quantum-vulnerable algorithms (RSA, ECDSA, ECDH).
-- Hybrid TLS 1.3 configuration (X25519 + ML-KEM-768).
-- Migration roadmap (`pqc_migration_plan.md`) prioritizing high-retention data vulnerable to "Harvest Now, Decrypt Later" (HNDL) attacks.
-- Automated scanning script (`cbom_scanner.py`) asserting quantum-safe crypto agility.
-
-## 6. Step-by-Step Operating Procedure
-1. **Cryptographic Bill of Materials (CBOM) Discovery**:
-   - Scan codebases and infrastructure for vulnerable primitives: RSA keys (< 3072-bit), ECC curves (secp256r1, secp256k1), DH/ECDH.
-2. **Threat Prioritization (Harvest Now, Decrypt Later)**:
-   - Identify data with secrecy lifespans > 5-10 years (health records, financial contracts, government telemetry).
-3. **Hybrid Key Encapsulation (ML-KEM / Kyber)**:
-   - Configure TLS 1.3 endpoints to utilize hybrid key exchange (combining classical X25519 with post-quantum ML-KEM-768).
-4. **Digital Signature Migration (ML-DSA & SLH-DSA)**:
-   - Prepare transition plans for software code signing, PKI root certificates, and document signing to ML-DSA (Dilithium).
-5. **Crypto Agility Architecture**:
-   - Abstract cryptographic operations behind modular interfaces so algorithms can be swapped without rewriting business logic.
-
-## 7. Repository Inspection & Planning Requirements
-- Non-destructive inspection of certificates and cryptographic configurations:
-  ```bash
-  grep -rnE "(RSA|ECDSA|ECDH|secp256k1|crypto/tls|OpenSSL)" . 2>/dev/null
-  ```
-- Preservation rule: Always implement hybrid classical/quantum algorithms during migration to guarantee safety against implementation defects.
-
-## 8. Tool & Dependency Requirements
-- OpenSSL 3.3+ with liboqs (Open Quantum Safe), BoringSSL, Python `oqs` bindings, Go 1.24+ (with native ML-KEM support).
-
-## 9. Implementation Guidelines & Best Practices
-- Python post-quantum hybrid key encapsulation and cryptographic agility wrapper:
+## 3. Real-Time Execution & Research Workflow
+1. **Live Standards Check & Cryptographic Inventory (CBOM) Scan**:
+   - Use `search_web` to verify current NIST PQC standard updates (FIPS 203/204/205), CNSA 2.0 timelines, and OpenSSL/BoringSSL/Go hybrid TLS support.
+   ```bash
+   openssl version
+   grep -rnE "(RSA|ECDSA|ECDH|secp256k1|crypto/tls|OpenSSL)" . 2>/dev/null
+   ```
+   - Catalog all RSA (`< 3072-bit`), ECC (`secp256r1`, `secp256k1`), and DH/ECDH usages.
+2. **HNDL Threat Prioritization**:
+   - Prioritize data with secrecy lifespans `> 5–10 years` (health, financial, government telemetry) against Harvest-Now-Decrypt-Later (HNDL) attacks.
+3. **Hybrid Key Encapsulation (FIPS 203 ML-KEM)**:
+   - Deploy hybrid TLS 1.3 (`X25519MLKEM768`) via OpenSSL 3.3+ (`liboqs`), BoringSSL, or Go 1.24+ so security holds if either classical or PQC has a flaw.
+4. **Digital Signature Migration (FIPS 204 ML-DSA / FIPS 205 SLH-DSA)**:
+   - Abstract signing/verification behind crypto-agile interfaces to swap RSA/ECDSA for ML-DSA without rewriting business logic.
 
 ```python
-from typing import Tuple, Dict
-import os
-import hashlib
+import os, hashlib
 
 class QuantumSafeKEM:
-    # Simulated Cryptographic Agility wrapper for NIST FIPS 203 (ML-KEM-768).
-    # In production environments, binds to liboqs (Open Quantum Safe library).
+    """Crypto-agility wrapper illustrating hybrid X25519 + FIPS 203 (ML-KEM-768)."""
     def __init__(self, algorithm: str = "ML-KEM-768"):
         self.algorithm = algorithm
-        self.classical_supported = "X25519"
+        self.classical = "X25519"
 
-    def generate_hybrid_keypair(self) -> Dict[str, bytes]:
-        # Generate classical seed and quantum seed
-        classical_priv = os.urandom(32)
-        classical_pub = hashlib.sha256(b"classical:" + classical_priv).digest()
-        
-        quantum_priv = os.urandom(64)
-        quantum_pub = hashlib.sha3_256(b"pqc_ml_kem_768:" + quantum_priv).digest()
-        
-        return {
-            "public_key": classical_pub + quantum_pub,
-            "private_key": classical_priv + quantum_priv
-        }
-
-    def encapsulate_shared_secret(self, hybrid_public_key: bytes) -> Tuple[bytes, bytes]:
-        classical_pub = hybrid_public_key[:32]
-        quantum_pub = hybrid_public_key[32:]
-        
-        # Ephemeral shared secret derivation
-        ephemeral = os.urandom(32)
-        ciphertext = hashlib.sha256(b"kem_ciphertext:" + ephemeral + quantum_pub).digest()
-        shared_secret = hashlib.sha3_256(ephemeral + classical_pub).digest()
-        
-        return ciphertext, shared_secret
-
-# Example verification
-if __name__ == "__main__":
-    pqc = QuantumSafeKEM("ML-KEM-768")
-    keys = pqc.generate_hybrid_keypair()
-    ciphertext, secret = pqc.encapsulate_shared_secret(keys["public_key"])
-    print(f"Algorithm: {pqc.algorithm} + {pqc.classical_supported}")
-    print(f"Hybrid Public Key Length: {len(keys['public_key'])} bytes")
-    print(f"Shared Secret Derived: {secret.hex()[:32]}...")
+    def generate_hybrid_keypair(self) -> dict[str, bytes]:
+        c_priv, q_priv = os.urandom(32), os.urandom(64)
+        c_pub = hashlib.sha256(b"classical:" + c_priv).digest()
+        q_pub = hashlib.sha3_256(b"pqc_ml_kem_768:" + q_priv).digest()
+        return {"public_key": c_pub + q_pub, "private_key": c_priv + q_priv}
 ```
 
-## 10. Error Handling & Recovery Procedures
-- Packet fragmentation from larger PQC key sizes: ML-KEM-768 public keys are ~1,184 bytes (vs classical ECC 32 bytes). Ensure MTU sizes and TCP windowing accommodate larger TLS ClientHello packets.
-- Hardware accelerator incompatibility: Ensure software fallbacks are available if AVX-512 or specialized vector extensions are absent.
+## 4. Efficiency, Effectiveness & Creativity
+- **Crypto-Agility Abstraction**: Centralize algorithm selection in config/interfaces so rotating from RSA→Hybrid→Pure PQC is a configuration change, not a codebase rewrite.
+- **Edge-Termination First**: Enable hybrid `X25519MLKEM768` at ingress/CDN/load-balancers first to immediately neutralize Harvest-Now-Decrypt-Later (HNDL) traffic capture while internal services migrate.
 
-## 11. Security & Privacy Constraints
-- Never rely exclusively on pure post-quantum algorithms without classical hybrid pairing until NIST FIPS production hardening matures across all vendors.
+## 5. Verification Gates & Quality Standards
+- **TLS & CBOM Gate**: Verify hybrid group negotiation (`openssl s_client -groups X25519MLKEM768`) and confirm zero uninventoried legacy RSA/ECC keys remain in high-retention pipelines.
 
-## 12. Verification & Testing Requirements
-- Verify TLS handshakes succeed with hybrid `X25519MLKEM768` cipher suites.
-- Cryptographic inventory scanner accurately identifies 100% of legacy RSA/ECC keys in the repository.
-
-## 13. Completion Criteria
-- Complete Cryptographic Bill of Materials (CBOM) generated.
-- Hybrid quantum-classical TLS 1.3 configured on public ingress endpoints.
-- PQC migration roadmap published with risk prioritization.
-
-## 14. Relevant Official References
-- NIST FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism (ML-KEM).
-- NIST FIPS 204: Module-Lattice-Based Digital Signature Algorithm (ML-DSA).
-- NIST FIPS 205: Stateless Hash-Based Digital Signature Algorithm (SLH-DSA).
-- CISA / NSA / NIST Quantum-Readiness Roadmap.
-
-## 15. Maintenance & Compatibility Notes
-- Last audited: October 2026. Compatible with OpenSSL 3.x, liboqs, and IETF hybrid TLS 1.3 draft standards.
+## 6. Anti-Patterns & Edge Cases
+- **Anti-Pattern**: Deploying pure PQC without classical hybrid fallback during early transition (exposes systems to novel PQC implementation bugs).
+- **Edge Case**: Larger PQC key/signature sizes (ML-DSA signatures are ~2.4KB+)—verify MTU, HTTP header limits, and certificate chain buffers.

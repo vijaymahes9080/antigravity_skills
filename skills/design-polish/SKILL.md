@@ -3,78 +3,50 @@ name: design-polish
 description: Apply surgical, high-craft refinements to spacing, borders, alignment, hover states, and micro-interactions without unrelated rewrites. Use when a UI is mostly complete but lacks premium finish.
 ---
 
-# Design Polish & Micro-Craft Refinement
+# Master Design Polish & Micro-Craft Refinement
 
-Elevate digital interfaces from "functional" to "crafted" through high-precision micro-adjustments in spacing, optical alignment, surface depth, interactive states, and transitions.
+## 1. Intended Role & Domain
+- **Primary Domain**: Surgical UI Craft, Optical Alignment & Micro-Interaction Polish
+- **Target Roles**: Design Engineer, Senior Frontend Engineer
+- **Architectural Layer**: Component Styling & Micro-Interaction Layer
 
-## 1. Intended Role & Activation Criteria
+## 2. Activation Conditions & Exclusions
+- **Direct Triggers**: "polish UI", "refine spacing and borders", "add micro-interactions", "make it feel premium".
+- **Contextual Inferences**: A functionally complete UI that feels slightly cramped, flat, or unrefined.
+- **Explicit Exclusions**:
+  - Greenfield scaffolding -> use `/design-init`.
+  - Broad architectural redesign -> use `/frontend-craft-design-engineering`.
+  - Codebase compliance auditing -> use `/design-audit`.
 
-Use this skill when:
-- A user interface is functionally complete but feels unpolished, clumsy, or unfinished.
-- Applying surgical refinements to padding, borders, shadows, and hover animations.
-- Fine-tuning micro-interactions without touching backend business logic or state flow.
+## 3. Real-Time Execution & Research Workflow
 
-Do **not** use for:
-- Greenfield scaffolding -> use `/design-init`
-- Broad architectural redesign -> use `/frontend-craft-design-engineering`
-- Codebase compliance auditing -> use `/design-audit`
+### Step 1 - Spacing Rhythm & Optical Alignment
+- Snap arbitrary values (`13px`, `19px`) to a **4px/8px grid** (`12px`, `20px`).
+- Optically center icons beside text (`translate-y-[-1px]` where font baselines sit low).
+- Ensure outer container padding (`p-6`) exceeds inner element gaps (`gap-3`).
 
-## 2. Inputs Required
+### Step 2 - Surface Depth & Subtle Borders
+- Replace harsh solid borders with alpha channels: `border-black/8 dark:border-white/8`.
+- Use layered shadows + crisp `1px` top inner highlight (`inset 0 1px 0 rgba(255,255,255,0.1)`).
 
-- Target component files or screen markup (TSX, JSX, CSS, HTML).
-- Existing styling context and semantic design tokens.
-- Specific areas needing polish (e.g., card headers, button states, table rows).
+### Step 3 - Tactile Micro-Interactions
+```css
+/* Snappy press feedback & hover lift */
+button:active { transform: scale(0.98); }
+.card { transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms ease; }
+.card:hover { transform: translateY(-2px); }
+```
+- Respect `prefers-reduced-motion: reduce` on all transforms.
 
-## 3. Surgical Polish Taxonomy & Directives
+## 4. Efficiency, Effectiveness & Creativity
+- **Zero Collateral Disruption**: Never rename props, callbacks, `data-testid`s, or alter `useState`/`useEffect` hooks during polish.
+- **Consistent Timing**: Keep color/opacity transitions at `150ms ease-out` and transforms at `180ms`.
 
-### 1. Spacing Rhythm & Optical Alignment
-- **Align to 4px/8px Multipliers**: Eliminate arbitrary padding values (e.g., replace `padding: 13px 19px` with `padding: 12px 20px`).
-- **Optical Vertical Centering**: Adjust icon baselines with `translate-y-[-1px]` or flex alignments so text and icons feel centered to the eye.
-- **Content Padding Hierarchy**: Ensure internal card padding (`p-6`) exceeds nested element spacing (`gap-3`) to maintain clear spatial containers.
+## 5. Verification Gates & Quality Standards
+- **Diff Check**: `git diff --stat` confirms only style/class changes—zero logic or test-selector regressions.
+- **Typecheck & Build**: `npx tsc --noEmit 2>$null; npm run build 2>$null` passes cleanly.
+- **Focus & Hit-Target Check**: `:focus-visible` rings remain unobscured and clickable areas remain `>= 44x44px` on mobile. Use `search_web` if verifying modern CSS properties (e.g., `@starting-style`, `interpolate-size`).
 
-### 2. Surface Depth & Border Definition
-- **Semi-Transparent Borders**: Replace harsh solid borders with subtle alpha channels (`border: 1px solid rgba(255, 255, 255, 0.08)` in dark mode; `rgba(0, 0, 0, 0.08)` in light mode).
-- **Layered Natural Shadows**:
-  ```css
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.05),
-    0 4px 12px rgba(0, 0, 0, 0.08);
-  ```
-- **Crisp Inner Highlights**: Add subtle top border highlights (`box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1)`) on buttons and cards for depth.
-
-### 3. Micro-Interactions & Motion Timing
-- **Duration Rules**:
-  - Color, opacity, background shifts: `150ms ease-out`
-  - Scale and transform interactions: `180ms cubic-bezier(0.16, 1, 0.3, 1)`
-  - Layout expansions and drawer reveals: `250ms - 300ms ease`
-- **Tactile Active Feedback**: Give buttons and cards immediate press feedback:
-  ```css
-  button:active {
-    transform: scale(0.98);
-  }
-  ```
-- **Smooth Hover Lift**:
-  ```css
-  .card {
-    transition: transform 200ms ease, box-shadow 200ms ease;
-  }
-  .card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-  }
-  ```
-
-### 4. Zero Collateral Disruption Rule
-- Never rename component props, callbacks, or `data-testid` test attributes.
-- Preserve all existing state hooks (`useState`, `useReducer`, `useEffect`).
-- Changes must be strictly stylistic and isolated.
-
-## 4. Verification & Diff Delivery
-- Provide clear before/after code diffs highlighting the surgical changes.
-- Verify that interactive click targets continue firing without occlusion.
-- Test keyboard navigation `:focus-visible` states remain prominent.
-
-## 5. Cross-References
-- `/design-critique`: Diagnostic review before polish.
-- `/frontend-interaction-design-polish`: Deep dive into Emil Kowalski micro-interaction patterns.
-- `/design-live`: Verifying polished styles in an active development browser.
+## 6. Anti-Patterns & Edge Cases
+- **Anti-Pattern — Animating Layout Properties**: Never transition `width`, `height`, `top`, or `left`; animate `transform` and `opacity` only.
+- **Edge Case — Touch Devices**: Scope hover-lift effects with `@media (hover: hover)` so mobile taps don't get stuck in hover state.

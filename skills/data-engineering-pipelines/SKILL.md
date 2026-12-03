@@ -3,62 +3,36 @@ name: data-engineering-pipelines
 description: Scalable data pipeline architecture, dbt transformations, Apache Iceberg & Delta Lake open table formats, Spark, Flink streaming, Kafka event buses, data contracts, and data mesh governance.
 ---
 
-# Data Engineering, Lakehouses & Streaming Pipelines
+# Master Data Engineering & Lakehouse Pipelines
 
 ## 1. Intended Role & Domain
 - **Primary Domain**: Backend, APIs & Data Platforms
 - **Target Roles**: Senior Data Engineer, Analytics Engineer, Data Platform Architect
 - **Architectural Layer**: Layer 2 (Specialized Technical Skills)
 
-## 2. Activation Conditions
-- **Direct Triggers**: "data pipeline", "dbt transformation", "apache iceberg", "delta lake", "spark streaming", "flink pipeline", "kafka event stream", "data contract", "data mesh", "lakehouse architecture".
-- **Contextual Inferences**: Building batch or real-time ETL/ELT pipelines, designing medallion lakehouse architectures (Bronze/Silver/Gold), implementing schema governance across data producers and consumers.
+## 2. Activation Conditions & Exclusions
+- **Direct Triggers**: `"data pipeline"`, `"dbt transformation"`, `"apache iceberg"`, `"delta lake"`, `"spark streaming"`, `"flink pipeline"`, `"kafka event stream"`, `"data contract"`, `"data mesh"`, `"lakehouse architecture"`.
+- **Contextual Inferences**: Batch/streaming ETL/ELT, Medallion lakehouses (Bronze/Silver/Gold), schema governance.
 - **Chained Predecessors**: `data-architecture-system-design`, `reproducible-data-science`, `database-postgresql-performance-optimization`.
+- **Explicit Exclusions**:
+  - Single-DB OLTP CRUD operations → use `fastapi-pro` or `database-postgresql-performance-optimization`.
+  - Ad-hoc exploratory notebooks → use `reproducible-data-science`.
 
-## 3. Explicit Exclusions
-- Do NOT use when:
-  - Performing basic CRUD operations on a single transactional database -> use `/fastapi-pro` or `/database-postgresql-performance-optimization`.
-  - Simple ad-hoc Jupyter notebook exploratory analysis -> use `/reproducible-data-science`.
-
-## 4. Required Inputs & Context
-- Source data feeds (Postgres CDC, Kafka events, REST webhooks, S3/GCS raw logs).
-- Processing engine (Apache Spark, PySpark, DuckDB, Flink, dbt-core).
-- Target storage & table format (Apache Iceberg, Delta Lake, Snowflake, BigQuery, ClickHouse).
-- SLA requirements (batch hourly/daily vs real-time sub-second streaming).
-
-## 5. Expected Outputs & Artifacts
-- Medallion architecture transformations (`models/bronze/`, `models/silver/`, `models/gold/` in dbt).
-- Data contract specifications (`schema.yaml` with Great Expectations or Pydantic validation).
-- Streaming pipeline scripts (`kafka_stream_processor.py` or PySpark jobs).
-- CI/CD automated pipeline verification harness with zero-breakage schema evolution.
-
-## 6. Step-by-Step Operating Procedure
-1. **Medallion Lakehouse Architecture**:
-   - Bronze: Raw immutable ingestion logs with metadata (`_ingested_at`, `_source_file`).
-   - Silver: Cleaned, deduplicated, schema-validated, normalized dimension and fact tables.
-   - Gold: High-performance business aggregates, metrics mart, and feature store tables.
-2. **Open Table Format Configuration**:
-   - Configure Apache Iceberg or Delta Lake table properties: compaction policies, Z-Order clustering, time-travel retention (e.g. 7 days).
-3. **Data Contract & Schema Governance**:
-   - Enforce schema contracts at producer boundaries (JSON Schema / Protobuf / Avro) to prevent downstream breaking changes.
-4. **dbt Transformation & Lineage**:
-   - Write modular SQL models with explicit dependency DAGs (`ref()` and `source()`).
-   - Add data quality tests: `not_null`, `unique`, `relationships`, and custom freshness tests.
-5. **Streaming & CDC Ingestion**:
-   - Build exactly-once or at-least-once streaming consumers with checkpointing and dead-letter queues (DLQ).
-
-## 7. Repository Inspection & Planning Requirements
-- Non-destructive inspection of data models and pipeline definitions:
-  ```bash
-  find . -name "dbt_project.yml" -o -name "*iceberg*" -o -name "*pipeline*.py" 2>/dev/null
-  ```
-- Preservation rule: Never delete raw Bronze partition data; maintain deterministic auditability.
-
-## 8. Tool & Dependency Requirements
-- dbt 1.8+, Apache Iceberg / Delta Lake, PySpark / DuckDB, Apache Kafka, Pydantic V2, Great Expectations.
-
-## 9. Implementation Guidelines & Best Practices
-- Production-grade dbt Silver transformation model with schema tests and Iceberg optimization:
+## 3. Real-Time Execution & Research Workflow
+1. **Live Docs & Pipeline/Model Inspection**:
+   - Use `search_web` to verify latest dbt-core/dbt-adapters syntax, Apache Iceberg table properties, or Spark/Flink connector compatibility.
+   ```bash
+   find . -name "dbt_project.yml" -o -name "*iceberg*" -o -name "*pipeline*.py" 2>/dev/null
+   dbt --version 2>/dev/null || echo "dbt not installed"
+   ```
+2. **Medallion Lakehouse Design**:
+   - **Bronze**: Immutable raw ingestion with `_ingested_at`, `_source_file` (never delete raw Bronze partitions).
+   - **Silver**: Deduplicated, schema-validated, normalized tables (Iceberg/Delta Lake with compaction & Z-Order clustering).
+   - **Gold**: Business aggregates, metrics marts, and feature stores.
+3. **Data Contracts & Schema Governance**:
+   - Enforce producer-boundary contracts (JSON Schema / Protobuf / Avro / Pydantic) and route malformed events to a Dead-Letter Queue (DLQ).
+4. **Incremental dbt Transformations**:
+   - Use `ref()`/`source()`, `incremental_strategy='merge'`, and `not_null`, `unique`, `relationships`, and freshness tests.
 
 ```sql
 {{ config(
@@ -74,53 +48,29 @@ WITH raw_source AS (
         CAST(json_extract_scalar(raw_payload, '$.id') AS VARCHAR) AS transaction_id,
         CAST(json_extract_scalar(raw_payload, '$.customer_id') AS VARCHAR) AS customer_id,
         CAST(json_extract_scalar(raw_payload, '$.amount') AS DECIMAL(12, 2)) AS amount,
-        CAST(json_extract_scalar(raw_payload, '$.currency') AS VARCHAR) AS currency,
         FROM_ISO8601_TIMESTAMP(json_extract_scalar(raw_payload, '$.timestamp')) AS transaction_timestamp,
         _ingested_at
     FROM {{ source('bronze', 'raw_transactions') }}
     {% if is_incremental() %}
     WHERE _ingested_at > (SELECT MAX(_ingested_at) FROM {{ this }})
     {% endif %}
-),
-
-validated AS (
-    SELECT
-        transaction_id,
-        customer_id,
-        amount,
-        UPPER(currency) AS currency,
-        transaction_timestamp,
-        DATE(transaction_timestamp) AS transaction_date,
-        _ingested_at
-    FROM raw_source
-    WHERE transaction_id IS NOT NULL
-      AND amount > 0
 )
-
-SELECT * FROM validated
+SELECT transaction_id, customer_id, amount, DATE(transaction_timestamp) AS transaction_date, _ingested_at
+FROM raw_source
+WHERE transaction_id IS NOT NULL AND amount > 0
 ```
 
-## 10. Error Handling & Recovery Procedures
-- Upstream schema drift: Implement dead-letter routing for malformed payloads rather than failing the entire batch.
-- Out-of-memory in Spark transformations: Optimize partition sizing (aim for 128MB-256MB per partition); avoid full shuffles and Cartesian joins.
+## 4. Efficiency, Effectiveness & Creativity
+- **Partition Pruning & Clustering**: Partition by event date and cluster by high-cardinality join keys (`customer_id`) to cut Iceberg/Delta scan costs by 80%+.
+- **Slim CI / State-Based Builds**: Run `dbt build --select state:modified+ --defer --state ./prod-manifest` in PRs to test only modified models and their downstream dependents against production state.
 
-## 11. Security & Privacy Constraints
-- Mask PII columns (emails, phone numbers, credit cards) at the Silver tier using cryptographic hashing or tokenization.
-- Implement column-level and row-level access control on Gold analytical tables.
+## 5. Verification Gates & Quality Standards
+- **dbt & Contract Gate**:
+  ```bash
+  dbt compile && dbt test --select state:modified+
+  ```
+  Verify zero schema-contract breaks and 100% passing `not_null`/`unique` tests.
 
-## 12. Verification & Testing Requirements
-- Run dbt test suite (`dbt test`) to verify primary keys, foreign keys, and zero null regressions.
-- Verify pipeline idempotency: running the same pipeline twice on identical input produces identical downstream state.
-
-## 13. Completion Criteria
-- Pipeline completes with 100% data freshness compliance.
-- Lineage DAG documented and visible in catalog.
-- Zero silent data corruption or schema contract violations.
-
-## 14. Relevant Official References
-- Fundamentals of Data Engineering (Reis & Housley).
-- Apache Iceberg Specification (Apache Software Foundation).
-- Data Mesh: Delivering Data-Driven Value at Scale (Zhamak Dehghani).
-
-## 15. Maintenance & Compatibility Notes
-- Last audited: October 2026. Compatible with Apache Iceberg 1.6+, DuckDB 1.1+, and dbt-core 1.8+.
+## 6. Anti-Patterns & Edge Cases
+- **Anti-Pattern**: Mutating or deleting raw Bronze data (destroys replayability and auditability).
+- **Edge Case**: Late-arriving streaming events—use watermarked event-time windows and idempotent `MERGE` upserts.

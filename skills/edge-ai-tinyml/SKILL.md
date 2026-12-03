@@ -3,111 +3,92 @@ name: edge-ai-tinyml
 description: Deploy machine learning models on resource-constrained microcontrollers and edge devices using TinyML, TensorFlow Lite Micro, INT8 post-training quantization, and CMSIS-NN hardware acceleration.
 ---
 
-# Edge AI & TinyML Model Deployment
+# Master Edge AI & TinyML Engineering
 
 ## 1. Intended Role & Domain
-- **Primary Domain**: Embedded Systems & Artificial Intelligence
-- **Target Roles**: Edge AI Engineer, Embedded Systems Engineer, IoT Specialist
+- **Primary Domain**: Embedded Systems & Edge Artificial Intelligence
+- **Target Roles**: Edge AI Engineer, Embedded Systems Engineer, IoT ML Specialist
 - **Architectural Layer**: Layer 2 (Specialized Technical Skills)
 
-## 2. Activation Conditions
-- **Direct Triggers**: "edge ai", "tinyml", "tensorflow lite micro", "tflite micro", "int8 quantization", "cmsis-nn", "microcontroller ml", "edge impulse".
-- **Contextual Inferences**: Running keyword spotting, anomaly detection, or sensor classification on microcontrollers with < 512KB RAM.
+## 2. Activation Conditions & Exclusions
+- **Direct Triggers**: `"edge ai"`, `"tinyml"`, `"tensorflow lite micro"`, `"tflite micro"`, `"int8 quantization"`, `"cmsis-nn"`, `"microcontroller ml"`, `"edge impulse"`.
+- **Contextual Inferences**: Keyword spotting, anomaly detection, or sensor classification on MCUs with `< 512KB` SRAM.
 - **Chained Predecessors**: `embedded-firmware-c`, `task-decomposition`.
+- **Explicit Exclusions**:
+  - Multi-billion parameter LLM serving on cloud GPUs.
+  - Standard desktop/server deep learning training without embedded memory/flash constraints.
 
-## 3. Explicit Exclusions
-- Do NOT use when:
-  - Running multi-billion parameter LLMs on cloud clusters.
-  - Standard desktop deep learning training without embedded deployment constraints.
-
-## 4. Required Inputs & Context
-- Pre-trained neural network (Keras, PyTorch, or ONNX).
-- Representative calibration dataset for quantization.
-- Target hardware specs: Flash size (ROM), SRAM buffer limits (e.g. 64KB - 256KB), CPU clock speed.
-
-## 5. Expected Outputs & Artifacts
-- Quantized TFLite flatbuffer (`model_int8.tflite`).
-- Generated C byte array (`model_data.h`).
-- Embedded inference runner allocating static tensor arena.
-- Latency and RAM benchmark report.
-
-## 6. Step-by-Step Operating Procedure
-1. **Model Pruning & Architecture Optimization**:
-   - Limit operations to supported TinyML kernels (DepthwiseConv2D, FullyConnected, Pooling, Softmax).
-2. **Post-Training Full Integer Quantization (INT8)**:
-   - Quantize float32 weights and activations to int8 using a representative dataset generator.
-   - Enforce pure integer operations: `converter.target_spec.supported_ops = [tf.lite.OpsSet.TFLITE_BUILTINS_INT8]`.
-3. **C Header Generation**:
-   - Convert binary `.tflite` into C byte array using `xxd -i model_int8.tflite > model_data.h`.
-4. **Static Tensor Arena Allocation**:
-   - Allocate fixed memory buffer in embedded C++ (`uint8_t tensor_arena[ARENA_SIZE]`).
-   - Profile arena size using `tflite::MicroInterpreter`.
-5. **Hardware Acceleration (CMSIS-NN)**:
-   - Enable ARM CMSIS-NN SIMD optimizations in compilation flags (`-DARM_MATH_DSP -DCMSIS_NN`).
-
-## 7. Repository Inspection & Planning Requirements
-- Non-destructive inspection of model converter and toolchain:
-  ```bash
-  python -c "import tensorflow as tf; print('TF version:', tf.__version__)" 2>/dev/null || echo "TensorFlow not installed"
-  ```
-- Preservation rule: Never allocate tensor arenas dynamically from the heap; allocate in static BSS segment.
-
-## 8. Tool & Dependency Requirements
-- TensorFlow 2.x / TFLite Micro, Python 3.10+, GNU Arm Embedded Toolchain (`arm-none-eabi-gcc`), xxd.
-
-## 9. Implementation Guidelines & Best Practices
-- Verify model accuracy retention after quantization: degradation between Float32 and INT8 should be < 2%.
-- Keep tensor arena small by reusing memory across non-overlapping layer activations.
+## 3. Real-Time Execution & Research Workflow
+1. **Live Docs & Toolchain/Constraint Inspection**:
+   - Use `search_web` to check latest TFLite Micro (`tflite-micro`) supported kernel ops and CMSIS-NN release notes for the target Cortex-M core.
+   ```bash
+   python -c "import tensorflow as tf; print('TF:', tf.__version__)"
+   arm-none-eabi-gcc --version
+   ```
+   - Record target MCU Flash (ROM), SRAM budget (e.g., 64KB–256KB), and clock speed.
+2. **Model Architecture Pruning**:
+   - Restrict layers to TinyML-supported kernels (`DepthwiseConv2D`, `Conv2D`, `FullyConnected`, `MaxPool2D`, `Softmax`). Replace unsupported ops (e.g. `LeakyReLU`) with `ReLU`.
+3. **Full Integer Quantization (INT8)**:
+   - Calibrate with a representative dataset generator and enforce pure integer ops:
+     ```python
+     converter = tf.lite.TFLiteConverter.from_saved_model("saved_model")
+     converter.optimizations = [tf.lite.Optimize.DEFAULT]
+     converter.representative_dataset = representative_data_gen
+     converter.target_spec.supported_ops = [tf.lite.OpsSet.TFLITE_BUILTINS_INT8]
+     converter.inference_input_type = tf.int8
+     converter.inference_output_type = tf.int8
+     tflite_int8 = converter.convert()
+     ```
+4. **C Header Generation & Static Arena Allocation**:
+   - Convert flatbuffer to C array: `xxd -i model_int8.tflite > model_data.h`.
+   - Allocate static BSS tensor arena (`alignas(16) uint8_t tensor_arena[kTensorArenaSize];`)—never use `malloc`/`new`.
+5. **CMSIS-NN Hardware Acceleration**:
+   - Compile with `-DARM_MATH_DSP -DCMSIS_NN` to enable SIMD acceleration on Cortex-M4/M7/M33.
 
 ```cpp
-#include "tensorflow/lite/micro/all_ops_resolver.h"
+#include "tensorflow/lite/micro/micro_mutable_op_resolver.h"
 #include "tensorflow/lite/micro/micro_interpreter.h"
 #include "model_data.h"
 
-constexpr int kTensorArenaSize = 40 * 1024; // 40KB
+constexpr int kTensorArenaSize = 40 * 1024;
 alignas(16) uint8_t tensor_arena[kTensorArenaSize];
 
-void RunInference() {
+TfLiteStatus RunInference(const int8_t* sensor_in, int8_t* scores_out, size_t out_len) {
     const tflite::Model* model = tflite::GetModel(g_model_data);
-    tflite::AllOpsResolver resolver;
+    tflite::MicroMutableOpResolver<4> resolver;
+    resolver.AddDepthwiseConv2D();
+    resolver.AddFullyConnected();
+    resolver.AddSoftmax();
+    resolver.AddReshape();
+
     tflite::MicroInterpreter interpreter(model, resolver, tensor_arena, kTensorArenaSize);
-    
-    TfLiteStatus status = interpreter.AllocateTensors();
-    if (status != kTfLiteOk) return;
+    if (interpreter.AllocateTensors() != kTfLiteOk) return kTfLiteError;
 
     TfLiteTensor* input = interpreter.input(0);
-    // Populate input->data.int8 with sensor samples...
-    
-    interpreter.Invoke();
-    
+    memcpy(input->data.int8, sensor_in, input->bytes);
+    if (interpreter.Invoke() != kTfLiteOk) return kTfLiteError;
+
     TfLiteTensor* output = interpreter.output(0);
-    // Read output->data.int8 classification scores...
+    memcpy(scores_out, output->data.int8, out_len);
+    return kTfLiteOk;
 }
 ```
 
-## 10. Error Handling & Recovery Procedures
-- `AllocateTensors() failed`: Tensor arena is too small; increase `kTensorArenaSize` in 4KB increments until allocation succeeds.
-- Unsupported operator: Replace exotic activation or layer with standard supported equivalents (e.g. replace LeakyReLU with standard ReLU).
+## 4. Efficiency, Effectiveness & Creativity
+- **Selective Op Resolver**: Use `MicroMutableOpResolver<N>` instead of `AllOpsResolver` to strip unused kernels and save 50–150KB of Flash.
+- **Early-Exit / Cascade Gating**: Run a tiny `< 5KB` wake-word or threshold detector continuously on low-power sleep, waking the larger classifier only on trigger events to extend battery life 5–10×.
+- **On-Device Privacy**: Process raw microphone/accelerometer/camera feeds strictly in-memory on the MCU; transmit only compact classification events.
 
-## 11. Security & Privacy Constraints
-- Edge privacy advantage: Sensor data is processed entirely on-device; never transmit raw microphone or image feeds over unencrypted networks.
-
-## 12. Verification & Testing Requirements
-- Verify model file size:
+## 5. Verification Gates & Quality Standards
+- **Quantization Accuracy Gate**: Compare Float32 vs. INT8 accuracy on the validation set; degradation must be `< 2%`.
+- **Binary & Arena Gate**:
   ```bash
   ls -lh model_int8.tflite
+  arm-none-eabi-size firmware.elf
   ```
-- Run unit test comparing Python float32 inference with embedded INT8 output on test samples.
+  Verify `AllocateTensors()` succeeds and `interpreter.arena_used_bytes() <= kTensorArenaSize`.
 
-## 13. Completion Criteria
-- Model successfully converted to INT8 with C array generated.
-- Model fits within target microcontroller Flash (< 200KB) and SRAM (< 64KB).
-- Tensor allocation and inference pass cleanly.
-
-## 14. Relevant Official References
-- TensorFlow Lite for Microcontrollers (tensorflow.org/lite/microcontrollers).
-- ARM CMSIS-NN Neural Network Library for Cortex-M.
-- Pete Warden & Daniel Situnayake: "TinyML: Machine Learning with TensorFlow Lite on Arduino and Ultra-Low-Power Microcontrollers".
-
-## 15. Maintenance & Compatibility Notes
-- Last audited: October 2026. Compatible with TFLite Micro 2.16+ and CMSIS 6.0+.
+## 6. Anti-Patterns & Edge Cases
+- **Anti-Pattern**: Using `AllOpsResolver` in production firmware (bloats Flash).
+- **Anti-Pattern**: Dynamic heap allocation for `tensor_arena` (causes fragmentation/hardfaults).
+- **Edge Case**: `AllocateTensors()` fails—increase `kTensorArenaSize` in 4KB increments or inspect `arena_used_bytes()` during host-side TFLite Micro simulation.

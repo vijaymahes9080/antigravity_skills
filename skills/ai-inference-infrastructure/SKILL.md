@@ -3,137 +3,67 @@ name: ai-inference-infrastructure
 description: High-throughput low-latency GPU inference serving, continuous batching, PagedAttention, KV-cache optimization, TensorRT-LLM, vLLM cluster deployment, quantization (FP8/AWQ), and inference latency SLOs.
 ---
 
-# AI Inference Infrastructure & High-Performance Serving
+# Master AI Inference Infrastructure & High-Performance Serving
 
 ## 1. Intended Role & Domain
-- **Primary Domain**: AI Infrastructure & Safety
-- **Target Roles**: AI Infrastructure Engineer, ML Systems Architect, High-Performance Inference Specialist
+- **Primary Domain**: AI Infrastructure, GPU Serving & Latency Optimization
+- **Target Roles**: AI Infrastructure Engineer, ML Systems Architect, Inference Specialist
 - **Architectural Layer**: Layer 2 (Specialized Technical Skills)
 
-## 2. Activation Conditions
-- **Direct Triggers**: "gpu inference", "vllm deployment", "tensorrt-llm", "kv cache optimization", "continuous batching", "pagedattention", "inference latency slo", "fp8 quantization", "awq inference", "model serving cluster".
-- **Contextual Inferences**: Deploying high-throughput LLM backends to Kubernetes/bare-metal, optimizing time-to-first-token (TTFT) and inter-token latency (ITL).
-- **Chained Predecessors**: `local-llm-integration`, `docker-containerization`, `site-reliability-sre`.
+## 2. Activation Conditions & Exclusions
+- **Direct Triggers**: `"gpu inference"`, `"vllm deployment"`, `"tensorrt-llm"`, `"kv cache optimization"`, `"continuous batching"`, `"pagedattention"`, `"inference latency slo"`, `"fp8 quantization"`, `"awq inference"`, `"model serving cluster"`.
+- **Contextual Inferences**: Deploying production LLM backends on Kubernetes/bare-metal, optimizing TTFT (<200ms) and ITL (<20ms), or sizing multi-GPU tensor parallelism.
+- **Explicit Exclusions**:
+  - Lightweight local CPU/dev inference -> use `local-llm-integration`.
+  - Frontend chat UI -> use `react-nextjs-pro`.
 
-## 3. Explicit Exclusions
-- Do NOT use when:
-  - Running lightweight local CPU inference for small one-off dev tasks -> use `/local-llm-integration`.
-  - Designing web UI chat widgets -> use `/react-nextjs-pro`.
+## 3. Real-Time Execution & Research Workflow
+1. **Inspect Existing Inference Configs & Hardware**:
+   ```bash
+   nvidia-smi --query-gpu=name,memory.total,compute_cap --format=csv,noheader 2>/dev/null || echo "No local GPU"
+   find . -maxdepth 4 \( -name "*vllm*" -o -name "*tensorrt*" -o -name "*inference*.py" \) 2>/dev/null
+   ```
+2. **Select Precision & Size KV-Cache**:
+   - Choose FP16/BF16, FP8 (W8A8 on `sm_89`/`sm_90`), or INT4-AWQ.
+   - Formula: `KV_Cache = 2 * n_layers * n_heads * head_dim * bytes * max_seq_len * batch_size`.
+3. **Configure Parallelism & Chunked Prefill**:
+   - Set `--tensor-parallel-size N` to match single-node GPU count; enable `--enable-chunked-prefill` so long prompts don't starve active token generation.
+4. **Deploy Production Manifest (`vllm-deployment.yaml`)**:
+   ```yaml
+   apiVersion: apps/v1
+   kind: Deployment
+   metadata:
+     name: vllm-llama3-serving
+   spec:
+     replicas: 2
+     selector:
+       matchLabels: { app: vllm-llama3 }
+     template:
+       metadata:
+         labels: { app: vllm-llama3 }
+       spec:
+         containers:
+         - name: vllm-server
+           image: vllm/vllm-openai:v0.6.3
+           args: ["--model", "meta-llama/Meta-Llama-3.1-70B-Instruct", "--tensor-parallel-size", "4", "--max-model-len", "8192", "--gpu-memory-utilization", "0.92", "--enable-chunked-prefill", "--port", "8000"]
+           resources:
+             limits: { nvidia.com/gpu: "4", memory: "128Gi", cpu: "16" }
+           readinessProbe:
+             httpGet: { path: /health, port: 8000 }
+             initialDelaySeconds: 60
+   ```
+5. **Instrument Prometheus SLOs**:
+   - Scrape `vllm:num_requests_waiting`, `vllm:gpu_cache_usage_factor`, and `vllm:time_to_first_token_seconds`.
 
-## 4. Required Inputs & Context
-- Target model architecture (Llama 3.x, Mistral, DeepSeek, Qwen).
-- Hardware topography (NVIDIA H100, A100, L40S, AMD MI300X, or Apple Silicon).
-- SLA / SLO targets: TTFT < 200ms, ITL < 20ms, Target Concurrency (req/sec).
-- Serving engine preference (vLLM, TensorRT-LLM, TGI).
+## 4. Efficiency, Effectiveness & Creativity
+- **PagedAttention Tuning**: Set `--gpu-memory-utilization 0.90–0.92` to maximize KV-cache blocks without OOMing.
+- **mTLS & Read-Only Weights**: Mount model weights from a read-only PVC and gate `/v1/chat/completions` behind API tokens or mTLS.
+- **Live Engine & Flag Check**: Use `search_web` to verify latest vLLM / TensorRT-LLM flags and supported quantization kernels (`fp8`, `awq`, `marlin`) for the target GPU architecture (`sm_89`, `sm_90`) before generating manifests.
 
-## 5. Expected Outputs & Artifacts
-- Production Docker compose or Kubernetes manifests (`vllm-deployment.yaml`) with GPU resource allocations.
-- Optimized engine configuration (tensor parallelism, pipeline parallelism, max model length, GPU memory utilization).
-- Benchmarking harness (`benchmark_throughput.py`) reporting TTFT, ITL, and tokens/sec/GPU.
-- Prometheus exporter metrics configuration for inference health monitoring.
+## 5. Verification Gates & Quality Standards
+- `/health` readiness probe returns `200 OK`; `/v1/chat/completions` verified under concurrent load.
+- P95 TTFT < 250ms and GPU utilization > 80% under target concurrency.
 
-## 6. Step-by-Step Operating Procedure
-1. **Model & Precision Selection**:
-   - Determine target quantization format (FP16, BF16, FP8 W8A8, or INT4-AWQ) balancing perplexity against VRAM budget.
-2. **GPU Memory & KV-Cache Sizing**:
-   - Calculate static model weight memory + KV-cache allocation:
-     `KV_Cache_Size = 2 * n_layers * n_heads * head_dim * precision_bytes * max_seq_len * batch_size`
-   - Set `gpu_memory_utilization: 0.90` with PagedAttention to eliminate memory fragmentation.
-3. **Engine Configuration & Parallelism**:
-   - Set Tensor Parallelism (`tp=N`) matching single-node GPU count; Pipeline Parallelism (`pp=N`) across multi-node InfiniBand networks.
-4. **Continuous Batching & Chunked Prefill**:
-   - Enable chunked prefill to prevent large prompt context from starving token generation in concurrent requests.
-5. **Observability & Health SLOs**:
-   - Expose metrics: `vllm:num_requests_waiting`, `vllm:gpu_cache_usage_factor`, `vllm:time_to_first_token_seconds`.
-
-## 7. Repository Inspection & Planning Requirements
-- Non-destructive inspection of existing inference configurations:
-  ```bash
-  find . -name "*vllm*" -o -name "*tensorrt*" -o -name "*inference*.py" 2>/dev/null
-  ```
-- Hardware validation: Confirm compute capability (`sm_80`, `sm_89`, `sm_90`) before choosing FP8/BF16 kernels.
-
-## 8. Tool & Dependency Requirements
-- NVIDIA Container Toolkit, CUDA 12.4+, vLLM >= 0.6.0, TensorRT-LLM, PyTorch 2.4+.
-
-## 9. Implementation Guidelines & Best Practices
-- Production Kubernetes deployment manifest for vLLM with high-throughput continuous batching:
-
-```yaml
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: vllm-llama3-serving
-  labels:
-    app: vllm-llama3
-spec:
-  replicas: 2
-  selector:
-    matchLabels:
-      app: vllm-llama3
-  template:
-    metadata:
-      labels:
-        app: vllm-llama3
-    spec:
-      containers:
-      - name: vllm-server
-        image: vllm/vllm-openai:v0.6.3
-        args:
-        - "--model"
-        - "meta-llama/Meta-Llama-3.1-70B-Instruct"
-        - "--tensor-parallel-size"
-        - "4"
-        - "--max-model-len"
-        - "8192"
-        - "--gpu-memory-utilization"
-        - "0.92"
-        - "--enable-chunked-prefill"
-        - "--kv-cache-dtype"
-        - "auto"
-        - "--port"
-        - "8000"
-        resources:
-          limits:
-            nvidia.com/gpu: "4"
-            memory: "128Gi"
-            cpu: "16"
-          requests:
-            nvidia.com/gpu: "4"
-            memory: "64Gi"
-            cpu: "8"
-        ports:
-        - containerPort: 8000
-        readinessProbe:
-          httpGet:
-            path: /health
-            port: 8000
-          initialDelaySeconds: 60
-          periodSeconds: 10
-```
-
-## 10. Error Handling & Recovery Procedures
-- CUDA Out of Memory (OOM) during prefill: Lower `max_num_batched_tokens` and reduce `gpu_memory_utilization` to `0.88`.
-- KV Cache exhaustion: Verify request queueing alerts; scale out replicas horizontally via Horizontal Pod Autoscaler (HPA).
-
-## 11. Security & Privacy Constraints
-- Never expose raw inference endpoints without mTLS or API token authentication.
-- Secure model weights stored in local PVC cache with restricted read-only permissions.
-
-## 12. Verification & Testing Requirements
-- Benchmark TTFT < 250ms at 95th percentile under concurrent load.
-- Zero unexpected engine crashes during long-context (8k+ tokens) requests.
-- GPU utilization remains > 80% under standard request volume.
-
-## 13. Completion Criteria
-- Serving engine successfully initialized and passing `/health` checks.
-- OpenAI-compatible `/v1/chat/completions` API endpoint verified.
-- Prometheus telemetry dashboard operational.
-
-## 14. Relevant Official References
-- vLLM Architecture & PagedAttention Whitepaper (Kwon et al.).
-- NVIDIA TensorRT-LLM Documentation.
-- FasterTransformer / FlashAttention 3 Kernel Specifications.
-
-## 15. Maintenance & Compatibility Notes
-- Last audited: October 2026. Compatible with CUDA 12.x, Triton, and Ampere/Hopper/Blackwell GPU architectures.
+## 6. Anti-Patterns & Edge Cases
+- **CUDA OOM During Prefill**: Lower `--max-num-batched-tokens` and reduce `--gpu-memory-utilization` to `0.88`.
+- **KV-Cache Exhaustion**: Alert on `vllm:num_requests_waiting > 0` and autoscale replicas via HPA.

@@ -3,61 +3,40 @@ name: computer-vision-engineer
 description: Computer vision engineering with OpenCV, PyTorch Vision, YOLOv8/v11, ONNX Runtime inference, real-time object detection, segmentation, and edge device optimization.
 ---
 
-# Computer Vision & Real-Time Object Detection
+# Master Computer Vision Engineering
 
 ## 1. Intended Role & Domain
-- **Primary Domain**: Artificial Intelligence & Computer Vision
+- **Primary Domain**: Artificial Intelligence, Computer Vision & Real-Time Video Processing
 - **Target Roles**: Computer Vision Engineer, Edge AI Engineer, Robotics Software Developer
 - **Architectural Layer**: Layer 2 (Specialized Technical Skills)
 
-## 2. Activation Conditions
-- **Direct Triggers**: "computer vision", "opencv", "yolo object detection", "image segmentation", "onnx vision inference", "real-time video processing".
-- **Contextual Inferences**: Repositories containing `cv2`, `torchvision`, `ultralytics`, image/video processing pipelines.
+## 2. Activation Conditions & Exclusions
+- **Direct Triggers**: `"computer vision"`, `"opencv"`, `"yolo"`, `"object detection"`, `"image segmentation"`, `"onnx vision"`, `"real-time video processing"`.
+- **Contextual Inferences**: Repositories containing `cv2`, `torchvision`, `ultralytics`, `onnxruntime`, or image/video inference pipelines.
 - **Chained Predecessors**: `task-decomposition`.
+- **Explicit Exclusions**:
+  - Purely natural language text or audio waveform pipelines without image/video inputs.
+  - Basic CSS/HTML image styling or responsive web layout tasks.
 
-## 3. Explicit Exclusions
-- Do NOT use when:
-  - Working purely with natural language text or audio waveforms without image or video inputs.
-  - Basic CSS styling for web images.
-
-## 4. Required Inputs & Context
-- Image or video stream input source.
-- Model architecture (YOLOv8/v11, MobileNet, Segment Anything Model - SAM, ResNet).
-- Inference target: GPU (CUDA/TensorRT), CPU (ONNX Runtime), or Edge device (Raspberry Pi/Jetson).
-
-## 5. Expected Outputs & Artifacts
-- Preprocessing and augmentation pipeline (normalization, color space conversion, letterboxing).
-- Batched inference runner with Non-Maximum Suppression (NMS).
-- Exported ONNX / TensorRT engine model artifact for production deployment.
-- Annotated output generator with bounding boxes, confidence scores, and class labels.
-
-## 6. Step-by-Step Operating Procedure
-1. **Input Preprocessing & Letterboxing**:
-   - Maintain aspect ratio by letterboxing images with zero/gray padding to model input dimensions (e.g. 640x640).
-   - Convert BGR (OpenCV default) to RGB and normalize pixel intensities to `[0.0, 1.0]`.
-2. **Model Loading & Hardware Optimization**:
-   - Load pre-trained or fine-tuned weights using PyTorch or ONNX Runtime with hardware execution providers (`CUDAExecutionProvider`, `CPUExecutionProvider`).
-3. **Forward Pass & Post-Processing**:
-   - Run inference and extract raw output tensors.
-   - Apply Non-Maximum Suppression (NMS) with configurable IoU threshold (e.g. 0.45) and confidence threshold (e.g. 0.5) to eliminate duplicate detections.
-4. **Coordinate Scaling & Annotation**:
-   - Rescale bounding boxes back to the original source resolution coordinates.
-5. **Validation & FPS Benchmarking**:
-   - Benchmark inference speed and ensure FPS target (e.g. >= 30 FPS for real-time video).
-
-## 7. Repository Inspection & Planning Requirements
-- Check vision packages:
-  ```bash
-  python -c "import cv2, onnxruntime; print('OpenCV:', cv2.__version__, 'ONNX:', onnxruntime.__version__)" 2>/dev/null || echo "Vision libs not installed"
-  ```
-- Preservation rule: Avoid memory leaks in video loops; always release video capture objects (`cap.release()`).
-
-## 8. Tool & Dependency Requirements
-- Python 3.10+, OpenCV (`opencv-python-headless`), `onnxruntime`, `numpy`, `torchvision` or `ultralytics`.
-
-## 9. Implementation Guidelines & Best Practices
-- Avoid dynamic resizing allocations in the inner video loop; allocate buffer arrays once.
-- Always use `opencv-python-headless` in server/container environments to avoid missing X11/GUI display library errors.
+## 3. Real-Time Execution & Research Workflow
+1. **Live Docs & Environment/Hardware Inspection**:
+   - Use `search_web` to verify latest `ultralytics`, `onnxruntime`, or TensorRT APIs and known CUDA/cuDNN compatibility matrices before pinning versions.
+   ```bash
+   python -c "import cv2, onnxruntime as ort; print('OpenCV:', cv2.__version__, 'ORT:', ort.__version__, 'Providers:', ort.get_available_providers())"
+   nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader 2>/dev/null || echo "CPU-only"
+   ```
+   - Use `opencv-python-headless` in server/container environments to avoid X11/GUI dependency failures.
+2. **Aspect-Preserving Preprocessing (Letterboxing)**:
+   - Resize with letterboxing (pad with `114` gray) to model input dimensions (e.g. `640x640`), convert BGR→RGB, normalize `[0.0, 1.0]`, and transpose `HWC -> CHW`.
+   - Pre-allocate reusable NumPy buffers outside the inner video loop to eliminate per-frame heap allocations.
+3. **Model Loading & Hardware Execution**:
+   - Initialize ONNX Runtime with ordered execution providers (`['CUDAExecutionProvider', 'CPUExecutionProvider']`) and fallback handling.
+   - For TensorRT/edge targets, export with FP16/INT8 calibration (`yolo export model=yolov8n.pt format=onnx imgsz=640 half=True`).
+4. **Post-Processing & Coordinate Rescaling**:
+   - Apply Non-Maximum Suppression (NMS) with configurable `conf_thres` (e.g. `0.5`) and `iou_thres` (e.g. `0.45`).
+   - Invert letterbox padding and scale bounding boxes back to original source resolution.
+5. **Resource & Stream Lifecycle**:
+   - Always wrap `cv2.VideoCapture` in `try...finally: cap.release()` and validate `ret and frame is not None` before processing.
 
 ```python
 import cv2
@@ -65,49 +44,35 @@ import numpy as np
 import onnxruntime as ort
 
 class VisionDetector:
-    def __init__(self, onnx_model_path: str):
-        self.session = ort.InferenceSession(onnx_model_path, providers=['CUDAExecutionProvider', 'CPUExecutionProvider'])
+    def __init__(self, onnx_model_path: str, input_size: tuple[int, int] = (640, 640)):
+        providers = ['CUDAExecutionProvider', 'CPUExecutionProvider']
+        self.session = ort.InferenceSession(onnx_model_path, providers=providers)
         self.input_name = self.session.get_inputs()[0].name
-        self.input_shape = self.session.get_inputs()[0].shape
+        self.input_size = input_size
 
     def preprocess(self, frame: np.ndarray) -> np.ndarray:
-        # Resize, BGR to RGB, transpose HWC -> CHW, normalize
-        resized = cv2.resize(frame, (640, 640))
+        if frame is None or frame.size == 0:
+            raise ValueError("Empty or corrupt input frame")
+        resized = cv2.resize(frame, self.input_size, interpolation=cv2.INTER_LINEAR)
         rgb = cv2.cvtColor(resized, cv2.COLOR_BGR2RGB)
         tensor = rgb.astype(np.float32) / 255.0
         return np.expand_dims(np.transpose(tensor, (2, 0, 1)), axis=0)
 ```
 
-## 10. Error Handling & Recovery Procedures
-- Missing GPU execution provider: Wrap ONNX Runtime provider initialization in a try-catch and fall back gracefully to `CPUExecutionProvider`.
-- Corrupt image input: Validate `img is not None` before preprocessing to avoid OpenCV C++ assertions.
+## 4. Efficiency, Effectiveness & Creativity
+- **Zero-Copy & Batching**: Batch multi-camera frames into `(B, 3, H, W)` tensors when running on GPU to maximize CUDA occupancy.
+- **Threaded Capture**: Decouple `cap.read()` into a dedicated producer thread with a bounded `queue.Queue(maxsize=2)` (dropping stale frames) so inference never stalls on I/O.
+- **ROI & Motion Gating**: Run heavy detectors only on cropped Regions of Interest (ROIs) or frames where lightweight frame-differencing exceeds a motion threshold—cutting GPU compute by 3–10× on static cameras.
+- **Privacy-by-Design**: For biometric/PII streams (faces, license plates), apply irreversible Gaussian/pixelation blur in-memory before any disk write or network transmission.
 
-## 11. Security & Privacy Constraints
-- Protect biometric data: Ensure facial recognition or license plate data complies with local privacy regulations (GDPR, CCPA); blur sensitive areas when required.
-
-## 12. Verification & Testing Requirements
-- Test inference on sample validation image:
+## 5. Verification Gates & Quality Standards
+- **Preprocess & Shape Gate**:
   ```bash
-  python -c "
-  import numpy as np
-  from detector import VisionDetector
-  det = VisionDetector('model.onnx')
-  dummy = np.zeros((480, 640, 3), dtype=np.uint8)
-  out = det.preprocess(dummy)
-  assert out.shape == (1, 3, 640, 640)
-  print('Preprocess test PASSED')
-  "
+  python -c "import numpy as np; from detector import VisionDetector; d = VisionDetector('model.onnx'); out = d.preprocess(np.zeros((480, 640, 3), dtype=np.uint8)); assert out.shape == (1, 3, 640, 640); print('PASSED')"
   ```
+- **Latency & FPS Benchmark**: Measure P95 per-frame inference time (`time.perf_counter()`) over 100 warmup + 500 timed frames; verify target FPS (e.g., `>= 30 FPS` for real-time).
 
-## 13. Completion Criteria
-- Model runs inference successfully on static images and video streams.
-- NMS filtering produces accurate single bounding boxes per entity.
-- Latency meets defined threshold.
-
-## 14. Relevant Official References
-- OpenCV Documentation (docs.opencv.org).
-- ONNX Runtime Inference API (onnxruntime.ai).
-- Ultralytics YOLOv8/v11 Architecture.
-
-## 15. Maintenance & Compatibility Notes
-- Last audited: October 2026. Compatible with ONNX IR v9+ and OpenCV 4.10+.
+## 6. Anti-Patterns & Edge Cases
+- **Anti-Pattern**: Calling `cv2.resize` without `img is not None` check (triggers opaque C++ assertions).
+- **Anti-Pattern**: Unbounded frame queues causing OOM under slow inference.
+- **Edge Case**: Missing GPU provider in container—catch `ort.OrtException` or check `ort.get_available_providers()` and fall back cleanly to `CPUExecutionProvider`.

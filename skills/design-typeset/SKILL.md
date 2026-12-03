@@ -3,72 +3,55 @@ name: design-typeset
 description: Review and enhance typography - font pairings, text hierarchy, scale ratios, line length, leading, and multilingual support. Use when improving reading ergonomics, fixing typographic inconsistencies, or establishing a new type system.
 ---
 
-# Design Typeset & Typographic Engineering
+# Master Design Typeset & Typographic Engineering
 
-Review, calibrate, and elevate typography across user interfaces. Establish legible font pairings, modular scale ratios, comfortable reading line lengths, and multilingual script support.
+## 1. Intended Role & Domain
+- **Primary Domain**: Typography Architecture, Reading Ergonomics & Multilingual Script Support
+- **Target Roles**: Design Engineer, Frontend Architect, Editorial UI Designer
+- **Architectural Layer**: Typographic Scale, Font Loading & CSS Text Rendering Layer
 
-## 1. Intended Role & Activation Criteria
+## 2. Activation Conditions & Exclusions
+- **Direct Triggers**: "fix typography", "font pairing", "type scale", "improve readability", "multilingual fonts", "Indic/CJK/Arabic typography".
+- **Contextual Inferences**: Cramped text blocks, inconsistent heading hierarchy, FOIT/FOUT font flicker, or clipped non-Latin vowel markers.
+- **Explicit Exclusions**:
+  - Full design system initialization -> use `/design-init`.
+  - Color contrast remediation alone -> use `/design-colorize`.
+  - Component spacing polish -> use `/design-polish`.
 
-Use this skill when:
-- Establishing or refactoring the typography system for a digital product.
-- Resolving font rendering issues, awkward line-heights, or cramped text blocks.
-- Optimizing reading ergonomics (measure, leading, kerning, contrast).
-- Implementing multilingual or non-Latin script typography (Indic, Arabic, CJK).
+## 3. Real-Time Execution & Research Workflow
 
-Do **not** use for:
-- Full design system initialization -> use `/design-init`
-- Color contrast remediation alone -> use `/design-colorize`
-- Component-level spacing polish -> use `/design-polish`
-
-## 2. Inputs Required
-
-- Current typography definitions (CSS, Tailwind font family configuration, Google Fonts imports).
-- Primary language and internationalization requirements.
-- Target reading medium (dense desktop dashboard, mobile reader, marketing hero).
-
-## 3. Typographic Engineering Protocol
-
-### Step 1 - Modular Scale Architecture
-Adopt a mathematical ratio suited for the product archetype:
-- **Major Second (1.125)**: Ideal for dense data tables, developer consoles, and enterprise dashboards.
-- **Minor Third (1.200)**: Clean balance for SaaS applications and general product interfaces.
-- **Major Third (1.250)**: Expressive hierarchy for editorial content and marketing landing pages.
-- **Perfect Fourth (1.333)**: Dramatic contrast for media-heavy, high-impact hero layouts.
-
-### Step 2 - Font Pairing Discovery
-Query the curated typography database:
+### Step 1 - Query Curated Font Pairing Intelligence & Audit Existing Fonts
 ```bash
 python "$HOME/.gemini/config/skills/frontend-ui-ux-intelligence/scripts/search.py" "<product-keywords>" --domain typography
+rg -n "font-family|@font-face|fonts.googleapis.com" src/ 2>$null
 ```
-Recommended Archetypes:
-- **Technical & Modern**: Inter (Body) + JetBrains Mono (Code/Metrics)
-- **Editorial & Authoritative**: Newsreader / Playfair Display (Headings) + Inter (Body)
-- **Neutral & Contemporary**: Plus Jakarta Sans / Outfit (Headings) + DM Sans (Body)
+Use `search_web` to verify variable font weights or Google Fonts CSS2 API parameters (`&display=swap`).
 
-### Step 3 - Reading Ergonomics Calibration
-- **Measure (Line Length)**: Maintain 45 to 75 characters per line (optimal ~65 characters) for paragraph text (`max-w-prose` or `max-width: 65ch`).
-- **Leading (Line Height)**:
-  - Display / Hero (36px+): `line-height: 1.1 - 1.2`
-  - Subheadings (20px - 32px): `line-height: 1.25 - 1.35`
-  - Body Text (14px - 18px): `line-height: 1.5 - 1.6`
-  - Data Tables & Code: `line-height: 1.35 - 1.45`
-- **Tracking (Letter Spacing)**:
-  - Tighten large headings: `letter-spacing: -0.02em to -0.03em`.
-  - Loosen small uppercase caps: `letter-spacing: 0.05em to 0.1em`.
+### Step 2 - Modular Scale & Ergonomics Calibration
+Select a scale ratio suited to the product:
+- **Major Second (`1.125`)**: Dense data tables, dev consoles, enterprise dashboards.
+- **Minor Third (`1.200`)**: Balanced SaaS apps and product interfaces.
+- **Major Third (`1.250`) / Perfect Fourth (`1.333`)**: Editorial & marketing heroes.
 
-### Step 4 - Multilingual & Non-Latin Font Fallbacks
-- Ensure font stack defines comprehensive fallbacks:
-  ```css
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans Tamil', 'Noto Sans', sans-serif;
-  ```
-- For Indic scripts (e.g. Tamil), increase line-height by at least 15% (`line-height: 1.7`) to prevent clipping of upper and lower vowel markers.
+Apply reading ergonomics:
+- **Measure**: `45ch–75ch` (`max-width: 65ch`) for body copy.
+- **Leading**: Display `1.1–1.2`, Subheadings `1.25–1.35`, Body `1.5–1.6`, Tables/Code `1.35–1.45`.
+- **Tracking & Wrapping**: `-0.02em` on large headings; `text-wrap: balance` on headings, `text-wrap: pretty` on paragraphs.
 
-## 4. Verification & Testing
-- Inspect text rendering across Chrome, Safari, and Firefox.
-- Confirm `font-display: swap` is applied to avoid invisible text during font loading (FOIT).
-- Verify headings wrap without orphan words using CSS `text-wrap: balance` or `text-wrap: pretty`.
+### Step 3 - Multilingual & Non-Latin Fallbacks
+```css
+font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans Tamil', 'Noto Sans', sans-serif;
+```
+For Indic scripts (e.g., Tamil), increase `line-height` by ~15% (`1.7`) to prevent clipping upper/lower vowel markers.
 
-## 5. Cross-References
-- `/design-init`: Complete design token setup.
-- `/design-audit`: WCAG contrast ratio validation.
-- `/frontend-ui-ux-intelligence`: Font pairing library.
+## 4. Efficiency, Effectiveness & Creativity
+- **Variable Fonts + `font-display: swap`**: Load a single variable font file to cover weights `400–700` while preventing invisible text (FOIT).
+- **Tabular Numerals**: Apply `font-variant-numeric: tabular-nums` on dashboards, prices, and timers so digits never jitter.
+
+## 5. Verification Gates & Quality Standards
+- **Zero FOIT**: `font-display: swap` verified in `@font-face` or Google Fonts URL (`&display=swap`).
+- **Orphan & Overflow Check**: Headings wrap cleanly without single-word orphans or horizontal overflow on `375px` mobile.
+
+## 6. Anti-Patterns & Edge Cases
+- **Anti-Pattern — Too Many Font Families**: Never exceed 2 distinct families (plus 1 monospace if needed for code/metrics).
+- **Edge Case — Tight `line-height` on Multi-Line Headings**: Never use `line-height: 1.0` on wrapped headings with descenders (`g`, `y`, `p`).

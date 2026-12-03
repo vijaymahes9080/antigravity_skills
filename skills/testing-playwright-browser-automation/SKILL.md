@@ -210,3 +210,14 @@ with sync_playwright() as p:
   - `element_discovery.py` - Discovering buttons, links, and inputs on a page
   - `static_html_automation.py` - Using file:// URLs for local HTML
   - `console_logging.py` - Capturing console logs during automation
+
+
+## Real-Time Working Patterns & Verification Gates
+- **Live Docs & APIs (`search_web`)**: Query `search_web` for the latest Playwright release notes, locator APIs (`getByRole`, `locator.filter`), or WebDriver BiDi changes before writing complex selectors.
+- **Live Environment Probe**:
+  ```powershell
+  npx playwright --version; node -v; git status --short
+  ```
+- **Developer Workflow (`gh` / `git`)**: Run `npx playwright test --project=chromium --reporter=list` locally before `git commit`; inspect CI failure traces via `gh run view --log-failed`.
+- **Creative Heuristic**: Use `page.route('**/api/**', ...)` to record-and-replay deterministic HAR/JSON fixtures so E2E suites run offline in <5s without backend flakiness.
+- **Concrete Verification Gate**: Zero `waitForTimeout` calls, 100% role/label-based locators, and `npx playwright test` exits `0` with trace-on-first-retry enabled.

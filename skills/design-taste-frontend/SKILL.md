@@ -1204,3 +1204,14 @@ But that is **web glassmorphism / frosted-glass approximation**, not official Ap
 ---
 
 **End of appendices.** Install commands above are reality anchors. The Apple Liquid Glass skeleton is a labeled approximation, not an Apple-issued package. For canonical docs per design system, consult the system's official docs (links in Section 2 plus Appendix B).
+
+
+## Real-Time Working Patterns & Verification Gates
+- **Live Docs & APIs (`search_web`)**: Query `search_web` for live font pairings, CSS `clamp()` fluid typography scales, or modern WebGL/Canvas/Tailwind v4 layout patterns.
+- **Live Environment Probe**:
+  ```powershell
+  Get-Content package.json -Raw | Select-String -Pattern "next|react|astro|tailwindcss|lucide-react"
+  ```
+- **Developer Workflow (`gh` / `git`)**: Audit existing routes and tokens before editing; keep layout, typography, and color token changes cleanly separated in `git diff`.
+- **Creative Heuristic**: Run the "squint test" on screenshots at 375px and 1440px—if two sections look like generic SaaS templates or lack a clear focal hierarchy, redesign the grid and typographic scale.
+- **Concrete Verification Gate**: Passes the strict pre-flight check, zero horizontal overflow across mobile/desktop viewports, contrast >= 4.5:1, and `npm run build` succeeds with zero errors.

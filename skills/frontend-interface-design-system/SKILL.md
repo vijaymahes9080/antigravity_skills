@@ -318,3 +318,14 @@ Always offer to save: "Want me to save these patterns for future sessions?" If y
 - `/interface-design:design-deslop` — fast, diff-scoped pass that strips visual slop from a branch
 
 If a user asks for design status, audit, or pattern extraction in natural language: read `.interface-design/system.md` and summarize it, check UI files against it for drift, or scan for repeated spacing/radius/color/component values and propose a system.md — perform the equivalent inline.
+
+
+## Real-Time Working Patterns & Verification Gates
+- **Live Docs & APIs (`search_web`)**: Use `search_web` to verify WCAG 2.2 contrast/focus-not-obscured rules, CSS Grid subgrid support, or Tailwind v4 utility changes.
+- **Live Environment Probe**:
+  ```powershell
+  Get-ChildItem -Filter "DESIGN.md","design-system.md","tailwind.config.*" -Recurse -Depth 2 -ErrorAction SilentlyContinue
+  ```
+- **Developer Workflow (`gh` / `git`)**: Keep design tokens in a single source-of-truth file and review `git diff` to ensure zero raw hex values leak into component files.
+- **Creative Heuristic**: Design the empty, loading, error, and overflow states *before* the happy-path state—product UIs live or die by their edge states.
+- **Concrete Verification Gate**: All interactive states (hover, focus-visible, disabled, error) implemented, semantic tokens used throughout, and `npm run build` / typecheck passes.

@@ -239,3 +239,14 @@ Incorporate physics-based, ergonomic motion that aids understanding without caus
        }
      }
      ```
+
+
+## Real-Time Working Patterns & Verification Gates
+- **Live Docs & APIs (`search_web`)**: Query `search_web` for latest `motion.dev` (Framer Motion) spring/layout APIs or CSS `@starting-style` / `linear()` easing browser support before choosing a tool.
+- **Live Environment Probe**:
+  ```powershell
+  Get-Content package.json -Raw | Select-String -Pattern "motion|framer-motion|gsap"
+  ```
+- **Developer Workflow (`gh` / `git`)**: Keep animation tokens in CSS custom properties (`--ease-out`, `--ease-drawer`) so `git diff` clearly shows token reuse rather than hardcoded magic numbers.
+- **Creative Heuristic**: Test every new animation at 6x CPU slowdown in Chrome DevTools; if it drops frames, switch from `x`/`y` shorthands to full `transform` strings or CSS off-main-thread animations.
+- **Concrete Verification Gate**: Passes all 13 items in the `Never Ship` table, includes `@media (prefers-reduced-motion: reduce)` and `@media (hover: hover) and (pointer: fine)`, and stays under 300ms for UI transitions.
