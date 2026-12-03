@@ -8,7 +8,7 @@ on:
 
 jobs:
   validate:
-    name: Verify 90 Skills Integrity
+    name: Verify 91 Skills Integrity
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
@@ -27,7 +27,7 @@ jobs:
           skills_dir = 'skills'
           dirs = [d for d in os.listdir(skills_dir) if os.path.isdir(os.path.join(skills_dir, d))]
           print(f'Total skills found: {len(dirs)}')
-          assert len(dirs) == 90, f'Expected 90 skills, found {len(dirs)}'
+          assert len(dirs) == 91, f'Expected 91 skills, found {len(dirs)}'
 
           for d in dirs:
               skill_md = os.path.join(skills_dir, d, 'SKILL.md')
@@ -42,8 +42,8 @@ jobs:
               manifest = json.load(f)
           tot = manifest['totalSkills']
           sk_len = len(manifest['skills'])
-          assert tot == 90, f'Manifest totalSkills mismatch: {tot}'
-          assert sk_len == 90, f'Manifest skills array length mismatch: {sk_len}'
+          assert tot == 91, f'Manifest totalSkills mismatch: {tot}'
+          assert sk_len == 91, f'Manifest skills array length mismatch: {sk_len}'
 
-          print('All 90 skills passed validation perfectly!')
+          print('All 91 skills passed validation perfectly!')
           "

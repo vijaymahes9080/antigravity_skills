@@ -1,12 +1,22 @@
 {
-    "generatedAt": "2026-10-28T07:12:46Z",
+    "generatedAt": "2026-12-03T00:48:00Z",
     "version": "2.2.0-master",
     "architectureHorizon": "2026-2040",
-    "totalSkills": 90,
+    "totalSkills": 91,
     "canonicalSkills": 84,
     "aliasesCount": 6,
     "categoriesCount": 14,
     "skills": [
+        {
+            "name": "3d",
+            "displayName": "3d",
+            "status": "Active Specialist",
+            "description": "Autonomous 3D Creative Engineering Intelligence for designing, generating, programming, simulating, and deploying 3D visual experiences across Three.js, WebGL 2, WebGPU, React Three Fiber, Blender, GLSL/WGSL shaders, Rapier/Cannon physics, optical illusions, procedural geometry, AI 3D asset pipelines, and real-time digital twins.",
+            "source": "user-config",
+            "category": "Frontend, UI/UX & Creative",
+            "fileCount": 17,
+            "totalBytes": 50917
+        },
         {
             "name": "academic-report-writer",
             "displayName": "academic-report-writer",
@@ -338,24 +348,14 @@
             "category": "Cloud, DevOps & Platform Engineering"
         },
         {
-            "name": "document-maker-all-format",
-            "displayName": "document-maker-all-format",
+            "name": "document-maker",
+            "displayName": "document-maker",
             "status": "Active Specialist",
-            "description": "Design, generate, edit, render, validate, and export professional PDFs, DOCX documents, PPTX presentations, XLSX spreadsheets, RTF files, and other supported document formats with flexible layouts and consistent visual quality.",
-            "fileCount": 10,
-            "totalBytes": 96567,
+            "description": "Master autonomous document production studio for DOCX, PPTX, XLSX, PDF, RTF, HTML, SVG, and Markdown.",
             "source": "user-config",
-            "category": "Research, Docs & Communication"
-        },
-        {
-            "name": "document-maker-any-format",
-            "displayName": "document-maker-any-format",
-            "status": "Master Skill",
-            "description": "Professional autonomous document production system capable of understanding a user's topic, designing original professional layouts, generating real editable files (DOCX, PPTX, XLSX, PDF, ODT, RTF, HTML, SVG, Markdown), rendering previews, visually inspecting appearance, correcting defects via automatic repair loops, and delivering verified publication-ready outputs.",
-            "fileCount": 43,
-            "totalBytes": 428025,
-            "source": "user-config",
-            "category": "Research, Docs & Communication"
+            "category": "Research, Docs & Communication",
+            "fileCount": 27,
+            "totalBytes": 175342
         },
         {
             "name": "edge-ai-tinyml",
@@ -876,6 +876,16 @@
             "totalBytes": 10721,
             "source": "user-config",
             "category": "Testing, Debugging & Quality"
+        },
+        {
+            "name": "video-edit-and-generator",
+            "displayName": "video-edit-and-generator",
+            "status": "Active Specialist",
+            "description": "Unified multi-agent video production, editing, AI video generation, motion graphics, 3D VFX, audio engineering, and automated quality-control skill.",
+            "source": "user-config",
+            "category": "Frontend, UI/UX & Creative",
+            "fileCount": 29,
+            "totalBytes": 75681
         },
         {
             "name": "web-accessibility-wcag",

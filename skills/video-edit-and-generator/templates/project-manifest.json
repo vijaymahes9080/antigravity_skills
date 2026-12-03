@@ -1,0 +1,83 @@
+{
+  "manifest_version": "1.0.0",
+  "revision": 1,
+  "project_name": "sample-video-project",
+  "objective": "Describe the video goal, target audience, and key message.",
+  "style_preset": "educational-explainer",
+  "aspect_ratio": "16:9",
+  "resolution": {
+    "width": 1920,
+    "height": 1080
+  },
+  "fps": 30,
+  "duration_sec": 30.0,
+  "brand_tokens": {
+    "primary_color": "#2563EB",
+    "background_color": "#0F172A",
+    "text_color": "#F8FAFC",
+    "heading_font": "Inter",
+    "body_font": "Inter"
+  },
+  "scenes": [
+    {
+      "scene_id": "SCN-001",
+      "title": "Hook / Title Intro",
+      "start_sec": 0.0,
+      "end_sec": 5.0,
+      "engine": "remotion",
+      "shot_type": "motion-title",
+      "narration": "Opening hook narration.",
+      "visual_prompt": "Clean dark slate background with bold kinetic title.",
+      "asset_path": "",
+      "transition_out": "crossfade-0.5s"
+    }
+  ],
+  "audio_tracks": [
+    {
+      "track_id": "AUD-VO-001",
+      "role": "voiceover",
+      "path": "",
+      "start_sec": 0.0,
+      "gain_db": 0.0
+    },
+    {
+      "track_id": "AUD-BGM-001",
+      "role": "background_music",
+      "path": "",
+      "start_sec": 0.0,
+      "gain_db": -18.0,
+      "duck_under_vo": true
+    }
+  ],
+  "subtitles": {
+    "enabled": true,
+    "format": "srt",
+    "path": "",
+    "burn_in": false,
+    "safe_zone": "16:9-title-safe"
+  },
+  "render_settings": {
+    "output_path": "outputs/final_master.mp4",
+    "video_codec": "h264",
+    "audio_codec": "aac",
+    "pixel_format": "yuv420p",
+    "crf": 18,
+    "audio_bitrate": "192k",
+    "target_lufs": -14.0,
+    "target_true_peak_db": -1.0
+  },
+  "platform_exports": [
+    {
+      "platform": "youtube",
+      "aspect_ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "output_path": "outputs/youtube_1080p.mp4"
+    }
+  ],
+  "qa_results": {
+    "status": "PENDING",
+    "report_path": "reports/video_quality_report.md",
+    "checked_at": ""
+  }
+}
