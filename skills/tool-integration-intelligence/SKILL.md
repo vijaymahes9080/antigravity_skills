@@ -1,5 +1,5 @@
 ---
-name: maji-tool-integration-intelligence
+name: tool-integration-intelligence
 description: >-
   Principal-level tool integration, MCP configuration, API architecture, authentication,
   least-privilege access control, cross-tool orchestration, and integration troubleshooting.
