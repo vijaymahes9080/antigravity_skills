@@ -57,3 +57,9 @@ Choose the mode from the requested surface (not the product):
 ## 6. Anti-Patterns & Edge Cases
 - **Splitting the Difference on Redesigns**: Never polish a discarded look; commit to the replacement visual world.
 - **Infinite Polish Loops**: Stop after the bounded confirmation pass.
+
+## Consolidated Capabilities (Master UI/UX & Design System)
+This Master skill unifies:
+- **Design System & Tokens**: Token initialization (`design-init`), persistent design memory (`design-memory`), semantic color & dark-mode parity (`design-colorize`), and typographic scale/pairings (`design-typeset`).
+- **Aesthetic Direction & Prototyping**: Anti-slop landing/product UI (`design-taste-frontend`), minimalist editorial & bento grids (`frontend-minimalist-ui-design`), Apple-style physical spring motion (`frontend-apple-design-system`), and multi-direction prototyping (`design-prototype`).
+- **Interaction & Polish**: Micro-interactions, `150ms–250ms` ease-out transitions, optical alignment (`design-polish`, `frontend-interaction-design-polish`), and intentional animation architecture (`frontend-ui-animation-design`).

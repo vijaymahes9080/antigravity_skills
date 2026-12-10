@@ -61,3 +61,10 @@ description: Exhaustive UI code audit covering WCAG accessibility, responsive re
 - **Div-Soup Clickables**: `<div onClick={...}>` breaks keyboard navigation and screen readers.
 - **Missing Empty/Error States**: Auditing only the happy path leaves production tables broken on 0-row or 500-error responses.
 - **Offline Guideline Failure**: If `vercel-labs/web-interface-guidelines` is unreachable, do not block—run local checks and note offline status.
+
+## Consolidated Capabilities (Master UI Audit & QA)
+This Master skill unifies:
+- **Ergonomic & Visual Critique**: Visual hierarchy, spacing rhythm, cognitive load, and anti-pattern detection (`design-critique`).
+- **Live DOM & Responsive Inspection**: Zero-console-error checks, computed style inspection, and `375px`/`1440px` viewport verification (`design-live`).
+- **Worst-Case Edge-Case Stress Testing**: 1-char names, 80-char unbreakable strings, zero-item states, `99,999+` counts, RTL/non-Latin text, and overflow/truncation gates (`frontend-ui-edge-case-testing`).
+- **Pre-Merge & Guidelines Gate**: WCAG 2.2 AA/AAA, Web Interface Guidelines, and design-system token compliance (`design-review`, `design-test`, `frontend-web-interface-guidelines`).
