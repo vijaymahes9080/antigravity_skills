@@ -30,9 +30,18 @@ description: >-
   - Use `search_web` for fast-moving APIs, latest library versions, CVEs, or GitHub developer workflows when local context is insufficient.
 - **Discover**: Scan workspace (`.agents/skills/` or `.agent/skills/`), global (`~/.gemini/config/skills/`), and built-in skills.
 
-### Step 2: `/plan`, Task Splitting & Automatic Skill Assignment
+### Step 2: `/plan`, `/goal` & Plan-State-Aware Skill Assignment
+- **Auto-Escalate `/plan` & `/goal`**:
+  - **Recommend `/plan`**: When a task spans 3+ files, architectural changes, or irreversible refactors, structure an implementation plan before mutating state.
+  - **Recommend `/goal`**: When a task is long-running, multi-phase, or requires exhaustive end-to-end verification.
+- **Plan-State-Aware Skill Routing**: Select and load skills dynamically based on the **current `/plan` state** (deferring downstream skills until the plan reaches their state):
+  - `State 1: Discovery & Research` → `repo-audit`, `technical-researcher`, `maji-engineering-intelligence`
+  - `State 2: Planning & Architecture` → `task-decomposition`, `architecture-system-design-review`, `data-architecture-system-design`, `ai-production`
+  - `State 3: Execution (Build)` → Domain specialists (`fastapi-pro`, `react-nextjs-pro`, `frontend-craft-design-engineering`, `ai-agent-architect`, etc.)
+  - `State 4: Verification & Audit` → `design-audit`, `appsec-owasp-audit`, `testing-unit-test-generation`, `testing-playwright-browser-automation`
+  - `State 5: Release & Delivery` → `git-release-prep`, `devops-ci-cd-github`, `permissioned-github`
+- **Dynamic Phase Transitions & Recovery**: On plan failure or re-plan, automatically re-route to `root-cause-debugging` or `task-decomposition`.
 - **Collect & Decompose**: Break any multi-part request into atomic, dependency-ordered sub-tasks (`T1`, `T2`, `T3`...) with explicit inputs, outputs, and verification commands.
-- **Auto-Assign Skills per Sub-Task**: Map each sub-task to the single best specialist skill (using 1 skill when 1 suffices; multiple only when domains are genuinely distinct).
 - **Hybrid Parallel + Sequential Execution**:
   - **Parallel Fan-Out (`invoke_subagent`)**: Run independent sub-tasks (e.g., research, audits, non-overlapping file edits) concurrently, passing each subagent its assigned skill path.
   - **Sequential Phases**: Enforce strict dependency order for state-mutating edits:
@@ -65,6 +74,7 @@ description: >-
 
 ## 5. Verification Gates & Quality Standards
 - **Ground Truth Gate**: Every selected skill name exists in the active skill index.
+- **Plan-State Alignment Gate**: Every active `/plan` phase has an explicitly assigned skill, and inactive-phase skills are not pre-loaded into context.
 - **Coverage Gate**: All user requirements are mapped to at least one selected skill with zero orphaned deliverables.
 - **Reference Integrity**:
   - [references/selection-taxonomy.md](./references/selection-taxonomy.md) — 22-domain classification taxonomy.
