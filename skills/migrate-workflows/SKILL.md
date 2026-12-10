@@ -46,3 +46,10 @@ description: Automatically migrate legacy workflows to modern skills across glob
 - **Destructive Deletion**: Never `rm` / `Remove-Item` legacy workflow files; always rename to `.md.bak`.
 - **Path Separator Mismatch**: Always display Windows paths with `\` on Windows and `/` on POSIX.
 - **Clean State**: If no legacy workflows exist, report that global and workspace configs are already clean and exit.
+
+## Master-Level Verification Gates
+- **Frontmatter & Trigger Gate**: Every migrated `SKILL.md` must have valid YAML frontmatter (`name:` matching its folder, concise `description:`).
+- **Safe Archive Gate**: Legacy workflow files are archived rather than deleted until the migrated skill is verified.
+
+## Anti-Patterns to Avoid
+- **Duplicate Triggers**: Leaving both the legacy workflow and the new skill active with overlapping names or triggers.

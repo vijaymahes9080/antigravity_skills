@@ -49,3 +49,10 @@ Render a Mermaid `flowchart LR` showing stage dependencies and parallelizable tr
 ## 6. Anti-Patterns & Edge Cases
 - **Anti-Pattern — Vague Milestones**: Never write "Stage 2: Implement backend" without naming the exact modules, endpoints, and tests.
 - **Edge Case — Circular Dependencies**: Extract shared types/interfaces into a lower foundation module before implementing consumers.
+
+## Master-Level Verification Gates
+- **Atomicity & Dependency Gate**: Each decomposed task must have a clear input, output, verification command, and explicit upstream dependencies.
+- **Scope-Isolation Gate**: Tasks should minimize overlapping file edits so they can be executed and tested independently.
+
+## Anti-Patterns to Avoid
+- **Vague Subtasks**: Creating steps like "implement backend" without specifying files, interfaces, or acceptance criteria.

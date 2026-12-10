@@ -45,3 +45,10 @@ metadata:
 ## 6. Anti-Patterns & Edge Cases
 - **Bikeshedding**: Do not block PRs on formatting/naming nits when automated linters/formatters should handle them.
 - **Rubber-Stamping**: Never approve database migrations or auth changes without checking rollback safety and authorization boundaries.
+
+## Master-Level Verification Gates
+- **Correctness & Edge-Case Gate**: Verify null/empty handling, concurrency safety, error propagation, and boundary conditions.
+- **Security & Performance Gate**: Check for injection risks, missing authZ checks, N+1 queries, and unbounded loops/allocations.
+
+## Anti-Patterns to Avoid
+- **Nitpick-Only Reviews**: Focusing on formatting/style while missing architectural, security, or data-loss bugs.

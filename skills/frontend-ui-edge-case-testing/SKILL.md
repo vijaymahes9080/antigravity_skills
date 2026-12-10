@@ -37,3 +37,10 @@ description: Try to break a piece of UI by feeding it worst-case data — long n
 ## 6. Anti-Patterns & Edge Cases
 - **Nonsense Data**: `"aaaa..."` gets dismissed by designers; always use plausible real-world data.
 - **Fixing Before Reporting**: Truncate vs. wrap is a design decision—report all breaks first unless `+ fix` was requested.
+
+## Master-Level Verification Gates
+- **Worst-Case Data Gate**: Test with 1-character names, 80-character unbreakable strings/emails, zero-item empty states, 99,999+ counts, RTL/non-Latin text, and missing optional fields.
+- **Overflow & Truncation Gate**: Confirm `min-w-0`, `truncate` / `line-clamp`, and `break-words` prevent horizontal scrollbars or overlapping elements.
+
+## Anti-Patterns to Avoid
+- **Happy-Path-Only Testing**: Designing cards and tables solely around 2-word English names and 3-item lists.

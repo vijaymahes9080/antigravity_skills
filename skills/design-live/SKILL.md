@@ -51,3 +51,10 @@ git status --short
 ## 6. Anti-Patterns & Edge Cases
 - **Anti-Pattern — Blind `z-index: 99999`**: Always diagnose the stacking context root rather than escalating `z-index` values.
 - **Edge Case — SSR Hydration Mismatch**: If layout flickers on load, check for `window`/`localStorage` reads during initial render.
+
+## Master-Level Verification Gates
+- **Zero-Console-Error Gate**: Confirm no runtime errors, hydration mismatches, or failed network requests in the live browser console.
+- **Responsive & Interactive Gate**: Verify layout stability (CLS), focus states, and interactive transitions across mobile (`375px`) and desktop (`1440px`) viewports.
+
+## Anti-Patterns to Avoid
+- **Blind CSS Edits**: Guessing layout fixes without inspecting computed styles and bounding boxes in the live DOM.

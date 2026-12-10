@@ -51,3 +51,11 @@ Use `search_web` to verify WCAG 2.2 contrast ratios or `oklch()` browser support
 ## 6. Anti-Patterns & Edge Cases
 - **Anti-Pattern — `filter: invert(1)` Dark Mode**: Never invert the whole page; it ruins images, shadows, and brand hues.
 - **Edge Case — Disabled State Contrast**: While WCAG exempts disabled controls, keep them legible enough to remain recognizable.
+
+## Master-Level Verification Gates
+- **WCAG Contrast Gate**: Verify ≥ 4.5:1 for normal text and ≥ 3:1 for large text/UI components across both light and dark themes.
+- **Semantic Token Parity Gate**: Ensure all surface, border, text, and status colors map to semantic CSS custom properties rather than hardcoded hex values.
+
+## Anti-Patterns to Avoid
+- **Inverted Dark Mode**: Pure `#000000` backgrounds with `#FFFFFF` text causing halation; use elevated dark surfaces (`#0B0F17`–`#161B22`).
+- **Color-Only State**: Communicating errors or status solely via red/green without icons or text labels.

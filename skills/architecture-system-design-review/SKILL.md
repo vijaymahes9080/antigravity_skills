@@ -45,3 +45,12 @@ metadata:
 ## 6. Anti-Patterns & Edge Cases
 - **Distributed Monolith**: Splitting services without independent deployability or data isolation.
 - **Over-Engineering**: Introducing Kafka/CQRS/service-mesh for low-throughput CRUD where a modular monolith suffices.
+
+## Master-Level Verification Gates
+- **Boundary & Coupling Gate**: Confirm clear separation between domain logic, infrastructure adapters, and delivery layers with zero circular dependencies.
+- **Failure-Mode & Blast-Radius Gate**: Verify every external dependency has explicit timeouts, retries with jitter, circuit breakers, and graceful degradation paths.
+- **Scalability & Data-Ownership Gate**: Ensure each service/module owns its state, with no shared mutable database tables across bounded contexts.
+
+## Anti-Patterns to Flag
+- **Distributed Monolith**: Microservices that share a database or require synchronous lockstep deployments.
+- **Premature Abstraction**: Introducing event buses or CQRS where a modular monolith with clean interfaces suffices.

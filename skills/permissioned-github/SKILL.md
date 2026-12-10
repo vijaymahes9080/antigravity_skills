@@ -52,3 +52,10 @@ description: Guidelines for interacting with GitHub and request permissions from
 ## 6. Anti-Patterns & Edge Cases
 - **Piping `gh` Output**: `gh pr list | grep ...` fails in this environment—run `gh` directly.
 - **Populating Unused Fields**: Keep `resource_json` lean; omit `pr`/`issue` when not applicable.
+
+## Master-Level Verification Gates
+- **Least-Privilege Gate**: Request only the minimum GitHub scopes/permissions required for the task (read-only before write).
+- **Destructive-Action Gate**: Require explicit user confirmation before force-pushing, deleting branches/tags, or modifying repository settings.
+
+## Anti-Patterns to Avoid
+- **Blind Force-Push**: Running `git push --force` or overwriting shared history without explicit approval.

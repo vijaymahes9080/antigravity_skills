@@ -44,3 +44,11 @@ description: Initialize and define an intentional visual direction for the activ
 ## 6. Anti-Patterns & Edge Cases
 - **Anti-Pattern**: Hardcoding hex values in components instead of referencing CSS custom properties.
 - **Edge Case**: Legacy codebase with inline styles—introduce `tokens.css` at root and migrate high-traffic primitives (Button, Card, Input) first.
+
+## Master-Level Verification Gates
+- **Token Foundation Gate**: Confirm `design-system.md` or token files define typography scale, spacing rhythm, color semantics, and border radii before component work begins.
+- **Aesthetic Differentiation Gate**: Ensure the chosen direction avoids generic default templates and establishes a clear visual hierarchy.
+
+## Anti-Patterns to Avoid
+- **Unanchored Styling**: Writing ad-hoc Tailwind/CSS values before establishing shared design tokens.
+- **Over-Tokenization**: Creating hundreds of unused tokens instead of a focused, composable scale.

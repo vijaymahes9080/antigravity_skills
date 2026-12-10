@@ -50,3 +50,10 @@ button:active { transform: scale(0.98); }
 ## 6. Anti-Patterns & Edge Cases
 - **Anti-Pattern — Animating Layout Properties**: Never transition `width`, `height`, `top`, or `left`; animate `transform` and `opacity` only.
 - **Edge Case — Touch Devices**: Scope hover-lift effects with `@media (hover: hover)` so mobile taps don't get stuck in hover state.
+
+## Master-Level Verification Gates
+- **Optical Alignment Gate**: Verify icon-to-text baselines, consistent padding rhythms, and crisp 1px border/divider contrast.
+- **Micro-Interaction Gate**: Confirm hover, active, focus-visible, and disabled states are implemented with `150ms–250ms` ease-out transitions.
+
+## Anti-Patterns to Avoid
+- **Scope Creep**: Refactoring underlying business logic or rewriting entire layouts when only surgical visual polish is requested.

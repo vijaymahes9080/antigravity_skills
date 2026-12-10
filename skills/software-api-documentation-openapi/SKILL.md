@@ -47,3 +47,10 @@ metadata:
 ## 6. Anti-Patterns & Edge Cases
 - **Spec Drift**: Hand-editing docs separately from code/spec without CI validation causes stale examples.
 - **Missing Error Schemas**: Documenting only `200 OK` leaves integrators guessing on `400`/`401`/`429` payloads.
+
+## Master-Level Verification Gates
+- **OpenAPI 3.1 Schema Gate**: Validate the generated spec with zero schema errors, complete request/response examples, and explicit error codes (`400`, `401`, `403`, `404`, `429`, `500`).
+- **Auth & Versioning Gate**: Document authentication schemes (`Bearer`, `APIKey`, `OAuth2`) and API versioning strategy clearly.
+
+## Anti-Patterns to Avoid
+- **Stale Docs**: Documenting endpoints or payloads that diverge from the actual backend route handlers.

@@ -47,3 +47,10 @@ Draft a compact token plan:
 - **Anti-Pattern — Numbered Markers (`01 / 02 / 03`) on Non-Sequential Content**: Only number items that are genuinely a sequence or timeline.
 - **Anti-Pattern — Single-Word Headline Accents**: Avoid italicizing or recoloring one random word in every headline as a crutch.
 - **Edge Case — Missing Client Content**: Write realistic, domain-specific copy instead of Lorem Ipsum.
+
+## Master-Level Verification Gates
+- **Intentionality Gate**: Every typographic pairing, spacing step, and surface elevation must serve a clear visual hierarchy.
+- **Anti-Slop Gate**: Eliminate generic purple/blue gradients, unstyled default cards, and uniform bento grids without content-driven rhythm.
+
+## Anti-Patterns to Avoid
+- **Template Defaults**: Shipping stock component library defaults without adapting typography, spacing, or surface contrast to the brand.

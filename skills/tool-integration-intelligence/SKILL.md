@@ -51,3 +51,10 @@ Route only to relevant categories (see `references/integration-domain-catalog.md
 - `references/tool-access-risk-matrix.md` — 11-class capability inventory & Level 0–5 approval gates.
 - `references/integration-testing-protocol.md` — Safe connection/functional tests & performance optimization.
 - `references/troubleshooting-handbook.md` — Root-cause diagnosis for auth, schema, network, and MCP failures.
+
+## Master-Level Verification Gates
+- **Auth & Least-Privilege Gate**: Verify API keys/tokens use environment variables or secret managers, never hardcoded in source or MCP configs.
+- **Idempotency & Error-Handling Gate**: Confirm retries, timeouts, and structured error handling are in place for external API/MCP calls.
+
+## Anti-Patterns to Avoid
+- **Over-Privileged Tokens**: Using admin/wildcard credentials when read-only or scoped tokens suffice.

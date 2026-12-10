@@ -47,3 +47,10 @@ Score each prototype on **Information Density**, **Visual Ergonomics**, **Brand 
 ## 6. Anti-Patterns & Edge Cases
 - **Anti-Pattern — Over-Engineering Prototypes**: Do not wire up full backend APIs or complex state machines during visual exploration.
 - **Edge Case — Multi-Project Workspaces**: If designing multiple sites in one workspace, enforce distinct layout architectures per `multi-project-anti-cloning.md`.
+
+## Master-Level Verification Gates
+- **Distinct Direction Gate**: Ensure each prototype explores a genuinely different layout architecture, information density, and visual mood.
+- **Decision Criteria Gate**: Present clear trade-offs (ergonomics, scanability, implementation cost) so the user can select a direction with confidence.
+
+## Anti-Patterns to Avoid
+- **Cosmetic Clones**: Generating three prototypes that only swap accent colors while keeping the exact same layout.
