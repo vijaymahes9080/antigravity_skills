@@ -71,6 +71,14 @@ Detect availability before use; never assume a tool is installed:
 | Speech transcription & timestamps | **Whisper-compatible** | Existing `.srt`/`.vtt` |
 | AI scene generation | **Available Video Model** | Prompt-only deliverable |
 
+### Companion Skill Interoperability (Current Environment)
+When complementary skills are installed in the active environment, route specialized sub-tasks rather than duplicating effort:
+- `gemini-omni-flash-api` / `gemini-api-dev` / `gemini-api-cli` — Gemini-native video understanding, generative video editing, text/image-to-video, and TTS.
+- `video-edit-and-generator` — Multi-agent video production pipelines and automated QC.
+- `image-generate` — Keyframe, storyboard panel, and reference character/asset generation.
+- `3d` — Three.js, WebGL/WebGPU, and Blender 3D motion graphics.
+- `generative_ui` — Interactive HTML storyboard, timeline, or shot-list previews.
+
 ---
 
 ## 5. Core Capability Modules
