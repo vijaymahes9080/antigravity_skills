@@ -39,7 +39,7 @@ description: >-
   - `State 2: Planning & Architecture` → `task-decomposition`, `architecture-system-design-review`, `data-architecture-system-design`, `ai-production`
   - `State 3: Execution (Build)` → Domain specialists (`fastapi-pro`, `react-nextjs-pro`, `frontend-craft-design-engineering`, `ai-agent-architect`, etc.)
   - `State 4: Verification & Audit` → `design-audit`, `appsec-owasp-audit`, `testing-unit-test-generation`, `testing-playwright-browser-automation`
-  - `State 5: Release & Delivery` → `git-release-prep`, `devops-ci-cd-github`, `permissioned-github`
+  - `State 5: Release & Delivery` → `git-release-prep`, `devops-ci-cd-github`, `software-code-review-quality`
 - **Dynamic Phase Transitions & Recovery**: On plan failure or re-plan, automatically re-route to `root-cause-debugging` or `task-decomposition`.
 - **Collect & Decompose**: Break any multi-part request into atomic, dependency-ordered sub-tasks (`T1`, `T2`, `T3`...) with explicit inputs, outputs, and verification commands.
 - **Hybrid Parallel + Sequential Execution**:
@@ -64,7 +64,23 @@ description: >-
   **Validation:** [x] Acceptance criteria & tests verified.
   ```
 
-## 4. Efficiency, Effectiveness & Creativity
+## 4. Current Skill Routing Matrix (Active Index)
+Use this domain map to select the exact specialist skill(s) without guessing:
+- **Architecture, Planning & Meta**: `architecture-system-design-review`, `task-decomposition`, `deepseek-superagent`, `google-elephant-goldfish`, `harness-engineering`, `repo-audit`, `software-code-review-quality`, `run-workflow`, `automation`
+- **Backend, APIs & Languages**: `fastapi-pro`, `node-typescript-pro`, `python-pro`, `java-modern`, `modern-cpp`, `software-api-documentation-openapi`, `mcp-server-developer`, `mcp-app-development`
+- **Frontend, UI & 3D**: `react-nextjs-pro`, `frontend-shadcn-component-library`, `frontend-craft-design-engineering`, `modern-web-guidance`, `generative_ui`, `3d`, `design-audit`, `web-accessibility-wcag`
+- **AI, Agents & Gemini API**: `ai-agent-architect`, `ai-production`, `ai-rag-retrieval-engineering`, `ai-evaluation-safety`, `ai-inference-infrastructure`, `local-llm-integration`, `multi-agent-orchestration`, `computer-vision-engineer`, `edge-ai-tinyml`, `explainable-ai-xai`, `gemini-api-dev`, `gemini-api-cli`, `gemini-live-api-dev`, `gemini-omni-flash-api`, `genie-4-live-world`
+- **Data & Databases**: `data-architecture-system-design`, `data-engineering-pipelines`, `database-postgresql-performance-optimization`, `reproducible-data-science`
+- **Cloud, DevOps & SRE**: `docker-containerization`, `devops-ci-cd-github`, `platform-engineering`, `site-reliability-sre`, `finops-cloud-cost-engineering`, `cloud-security-hardening`
+- **Security & Privacy**: `appsec-owasp-audit`, `cybersecurity-sast-vulnerability-scan`, `privacy-engineering`, `quantum-computing-readiness`, `firebase-security-rules-auditor`
+- **Testing, Debugging & Chrome DevTools**: `testing-unit-test-generation`, `testing-playwright-browser-automation`, `root-cause-debugging`, `chrome-devtools`, `a11y-debugging`, `cookie-debugging`, `debug-optimize-lcp`, `memory-leak-debugging`, `inspect-in-devtools`, `troubleshooting`
+- **Firebase & Google Platforms**: `firebase-basics`, `firebase-auth-basics`, `firebase-firestore`, `firestore-rules-creation`, `firebase-hosting-basics`, `firebase-app-hosting-basics`, `firebase-data-connect`, `firebase-ai-logic-basics`, `firebase-crashlytics`, `firebase-remote-config-basics`, `extension-to-functions-codebase`, `xcode-project-setup`, `google-maps-platform`
+- **Mobile & Android**: `android-cli`, `android-device-hub`, `compose-preview`, `mobile-flutter-application-engineering`
+- **Robotics & MuJoCo**: `mujoco-playground`, `mujoco-playground-rl`, `mujoco-audit`, `mujoco-rendering`, `mujoco-showcase-shot`, `mujoco-studio-sidecar`, `mujoco-studio`, `sim2real-gauntlet`, `sim2real-iteration`, `pick-and-place`, `motion-planning`, `visual-servoing`, `rgb-object-localization`, `workspace-calibration`, `so101-bringup`, `i2rt-yam-bringup`, `i2rt-yam-ik`, `fr3-duo-control`, `blender-creation`, `iteration`
+- **Documents, Media & Writing**: `document-maker`, `academic-report-writer`, `writing-humanizer-prose-polish`, `image-generate`, `video-edit-and-generator`, `ats-resume-optimizer`, `github-portfolio-analyst`, `tech-interview-coach`
+- **Antigravity & Customizations**: `antigravity-guide`, `agy-customizations`, `plugin`, `conversations`, `migrate-agent-settings`, `migrate-workflows`, `ui-plugin-navigation`, `chrome-extensions`
+
+## 5. Efficiency, Effectiveness & Creativity
 - **Specialist Over Generalist**: Always prefer deep domain specialists (e.g., `database-postgresql-performance-optimization`) over generic advice.
 - **Flagship Meta-Skill Routing**:
   - Route deep technical research, 16-point analysis, research-to-project conversion, or 2-hour daily learning to `maji-engineering-intelligence`.
@@ -72,7 +88,7 @@ description: >-
 - **GitHub & CLI Leverage**: Prefer `gh`, `git`, `rg`, and native test runners over manual file-by-file inspection.
 - **Clarification Threshold**: If a requirement is materially ambiguous and blocks execution, ask strictly one concise question; otherwise proceed autonomously.
 
-## 5. Verification Gates & Quality Standards
+## 6. Verification Gates & Quality Standards
 - **Ground Truth Gate**: Every selected skill name exists in the active skill index.
 - **Plan-State Alignment Gate**: Every active `/plan` phase has an explicitly assigned skill, and inactive-phase skills are not pre-loaded into context.
 - **Coverage Gate**: All user requirements are mapped to at least one selected skill with zero orphaned deliverables.
@@ -81,7 +97,7 @@ description: >-
   - [references/orchestration-workflow.md](./references/orchestration-workflow.md) — Multi-skill conflict resolution.
   - [references/verification.md](./references/verification.md) — Multi-skill validation checklist.
 
-## 6. Anti-Patterns & Edge Cases
+## 7. Anti-Patterns & Edge Cases
 - **Keyword-Hit Over-Selection**: Loading 6 skills because the prompt mentioned 6 buzzwords, bloating context and causing conflicting instructions.
 - **Sequential Bottlenecking**: Running independent read-only audits sequentially when parallel `invoke_subagent` calls would finish 5x faster.
 - **Asking the User to Pick**: Asking *"Which skill should I use?"* instead of selecting autonomously.
