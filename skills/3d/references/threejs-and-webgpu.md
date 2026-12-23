@@ -1,43 +1,57 @@
-# Three.js, React Three Fiber & WebGPU
+# Three.js, React Three Fiber v9 & WebGPU / TSL
 
-## 1. Three.js & R3F Best Practices
+## 1. React 19 + React Three Fiber (R3F) v9 Best Practices
+
+### Architecture & Strict Mode Safety
+- **Factory `extend`**: Avoid global JSX catalog bloat in R3F v9 — use `const Controls = extend(OrbitControls)` so custom classes are typed and collision-free.
+- **Strict Mode Double-Mount**: React 19 mounts/unmounts components twice in dev. Ensure loaders, custom GPU resources, and event listeners clean up cleanly on unmount.
+- **External Loader Instances**: Reuse pre-configured `GLTFLoader` / `KTX2Loader` instances with `useLoader` for pooling and consistent decoder setup.
 
 ### Render Loop Discipline
-- Mutate `mesh.current.position`, `rotation`, and uniforms directly inside `useFrame((state, delta) => { ... })`.
-- Clamp `delta` (`Math.min(delta, 0.1)`) so tab-switching does not cause physics or animation spikes.
-- Never call `setState` inside `useFrame` — update refs or transient store subscriptions instead.
+- **Never call `setState` inside `useFrame`** — mutate refs directly or use transient store subscriptions.
+- Clamp `delta` (`Math.min(delta, 0.1)`) so tab-switching never causes animation or physics spikes.
+- **Demand-Driven Rendering**: For product viewers, configurators, and mostly-static scenes, use `<Canvas frameloop="demand">` and call `invalidate()` on `OrbitControls` `change` or imperative updates to slash mobile battery drain.
+- **Memoize Expensive Resources**: Wrap procedural geometries/materials in `useMemo` and avoid recreating them inside render bodies.
 
 ### Camera & Controls
-- Clamp `OrbitControls`: set `minDistance`, `maxDistance`, `maxPolarAngle` (e.g., `Math.PI / 2 - 0.05` to prevent clipping under the floor), and `enableDamping`.
-- For smooth camera preset transitions, damp `camera.position` and `controls.target` toward target `Vector3`s using frame-rate-independent damping (`THREE.MathUtils.damp(current, target, lambda, delta)`).
+- Clamp `OrbitControls`: set `minDistance`, `maxDistance`, `maxPolarAngle` (`Math.PI / 2 - 0.05` to avoid floor clipping), and `enableDamping`.
+- Use frame-rate-independent damping (`THREE.MathUtils.damp(current, target, lambda, delta)`) for smooth camera presets.
 
 ### Asset Loading Pipeline
-- Use `GLTFLoader` + `DRACOLoader` + `KTX2Loader` for production `.glb` assets.
-- Always wrap async loaders in `<Suspense fallback={<LoadingState />}>` and an Error Boundary with a clean recovery UI.
-- Configure `renderer.outputColorSpace = THREE.SRGBColorSpace` and `renderer.toneMapping = THREE.ACESFilmicToneMapping` (with `toneMappingExposure` tuned around `1.0`–`1.2`).
+- Use `GLTFLoader` + `DRACOLoader` + `MeshoptDecoder` + `KTX2Loader` for production `.glb` assets.
+- Wrap async loaders in `<Suspense fallback={<LoadingState />}>` and an Error Boundary with a recovery action.
+- Configure `outputColorSpace = THREE.SRGBColorSpace` and `toneMapping = THREE.ACESFilmicToneMapping` (exposure `1.0`–`1.2`).
 
 ---
 
-## 2. WebGPU & TSL (Three Shading Language)
+## 2. WebGPU (`WebGPURenderer`) & TSL (Three.js Shading Language)
 
-### When to Use WebGPU
-- High-count particle simulations (>50,000 particles via compute shaders).
-- Complex post-processing or instanced compute culling.
-- Modern desktop/Chrome/Edge targets with an automatic WebGL 2 fallback.
+### Why TSL Replaces Legacy GLSL Hacks
+TSL compiles a **single type-safe JS/TS node graph** natively to **WGSL** (WebGPU) and **GLSL** (WebGL 2 fallback). Avoid legacy `material.onBeforeCompile()` string injection.
 
-### WebGPURenderer Pattern
 ```ts
-import * as THREE from 'three/webgpu';
+import { WebGPURenderer, MeshStandardNodeMaterial } from 'three/webgpu';
+import { color, uv, sin, time, uniform, positionLocal } from 'three/tsl';
 
-const renderer = new THREE.WebGPURenderer({ antialias: true, powerPreference: 'high-performance' });
-await renderer.init(); // Required async initialization before first render
+const renderer = new WebGPURenderer({ antialias: true, powerPreference: 'high-performance' });
+await renderer.init(); // Mandatory async init before first render or GPU readback
+
+const uAmp = uniform(0.15);
+const material = new MeshStandardNodeMaterial();
+material.colorNode = color(0x38bdf8);
+material.positionNode = positionLocal.add(sin(time.add(uv().x.mul(6.28))).mul(uAmp));
 ```
-- **Shader Compatibility**: Raw GLSL `ShaderMaterial` does not run natively on WebGPU. Use **TSL** (`three/tsl`) node materials (`MeshStandardNodeMaterial`, `Fn(...)`, `uniform(...)`, `uv()`, `time`) so shaders compile to both WGSL (WebGPU) and GLSL (WebGL 2 fallback).
-- **Compute Shaders**: Use `storage(attribute, 'vec3', count)` and `renderer.computeAsync(computeNode)` only when `renderer.backend.isWebGPUBackend` is true, or provide a CPU/instanced fallback for WebGL 2.
+
+### Compute Shaders & Post-Processing
+- **Compute Shaders**: Use `StorageBufferNode` (`storage(attribute, 'vec3', count)`) with consistent workgroup sizes (e.g., `[64, 1, 1]` or `[16, 16, 1]`) and `renderer.computeAsync(computeNode)` for >50k particles or GPU procedural deformation. Guard with WebGL 2 fallback when WebGPU is unavailable.
+- **Native TSL Post-Processing**: Chain bloom, depth of field, and color grading via Three.js node-based post-processing so effects stay portable across WebGPU and WebGL 2.
+- **Modular Shader Functions**: Decompose reusable effects into pure TypeScript functions returning TSL nodes.
 
 ---
 
 ## 3. Common Pitfalls to Avoid
-- **Z-fighting**: Never place coplanar decals/floors at identical `y`; offset by `0.002`–`0.01` or use `polygonOffset`.
-- **Shadow acne & peter-panning**: Tune `light.shadow.bias` (`-0.0005`) and `normalBias` (`0.02`), and tighten the directional shadow camera frustum (`left/right/top/bottom`) to the visible hero area.
-- **Blurry retina canvas**: Set `dpr={[1, 2]}` (or adaptive DPR) rather than unbounded `window.devicePixelRatio`.
+- **Mixing Raw GLSL Snippets in TSL**: Breaks WGSL compilation — stick to native TSL math/flow nodes.
+- **Z-fighting**: Offset coplanar decals/floors by `0.002`–`0.01` or use `polygonOffset`.
+- **Shadow acne & peter-panning**: Tune `light.shadow.bias` (`-0.0005`), `normalBias` (`0.02`), and tighten shadow frustum bounds.
+- **Blurry retina canvas**: Use `dpr={[1, 2]}` (or adaptive DPR via Drei `<PerformanceMonitor>`).
+- **Heavy Drei Overlays on Masses**: Components like `<Edges>` or `<Outlines>` clone geometries per mesh and multiply draw calls — use a single full-screen post-processing pass instead.

@@ -1,26 +1,34 @@
-# Blender & Procedural 3D Generation
+# Blender, Geometry Nodes, `bpy` & MCP Automation Pipeline
 
 ## 1. Blender Technical Artist Workflow
 
 ### Headless / Scripted Blender (`bpy`)
-When automating Blender asset generation or rendering:
 - Verify `blender --version` on the host before invoking `bpy` scripts; never assume Blender is installed.
 - Apply transforms (`bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)`) before exporting so web engines receive unit scale (`1.0`).
-- Use **Cycles** (GPU/CPU) for photorealistic offline renders and **EEVEE** for fast look-dev.
-- Export web-ready assets as **glTF 2.0 (`.glb`)** with:
-  - `+Y` Up enabled
-  - Draco mesh compression enabled (when target app includes `DRACOLoader`)
-  - Normals & tangents exported, unused materials/meshes purged (`bpy.ops.outliner.orphans_purge()`).
+- Use **Cycles** for photorealistic offline renders and **EEVEE** for fast look-dev.
+- Export web-ready assets as **glTF 2.0 (`.glb`)** with `+Y` Up, normals/tangents exported, unused orphans purged (`bpy.ops.outliner.orphans_purge()`).
+- **Portfolio Breakdown Export**: For hero models and isometric dioramas, render or export matching **Final PBR**, **Clay**, and **Wireframe** passes so web portfolios can offer an interactive breakdown toggle.
 
-### Geometry Nodes & Parametric Modeling
-- Expose top-level node group inputs (width, height, seed, bevel radius, density) so variations are non-destructive.
-- Realize instances before exporting to `.glb` (`Realize Instances` node) or export instanced transforms as JSON for `InstancedMesh` in Three.js.
+### Geometry Nodes & Parametric Modeling (`bpy` / `nodebpy`)
+- Expose top-level node group inputs (width, height, seed, bevel radius, scatter density) so variations stay non-destructive.
+- Use concise node-builder wrappers (e.g., `nodebpy`) when generating complex Geometry Node graphs programmatically to avoid raw `bpy` verbosity and version drift.
+- Realize instances before exporting to `.glb` (`Realize Instances`), or export instance transform JSON for `InstancedMesh` in Three.js.
 
 ---
 
-## 2. Deterministic Procedural Generation (TypeScript / GLSL)
+## 2. Blender MCP Agentic Automation Loop
 
-Always use a **seedable PRNG** (never `Math.random()`) so scenes are reproducible across reloads and tests:
+When a Blender MCP server is available in the environment:
+1. **Architecture**: MCP client (`stdio`) → Blender MCP server → TCP socket add-on (or headless CLI subprocess) → running Blender `bpy` / `BMesh` runtime.
+2. **Runtime API Querying**: Inspect the *installed* Blender version's exact enums, arguments, and socket types before writing node/modifier code to eliminate version hallucinations.
+3. **Closed-Loop Self-Verification**: Execute `bpy` script → read traceback/console logs → capture viewport snapshot or bounding-box metrics → fix & re-run iteratively.
+4. **Security Hygiene**: Because MCP executes arbitrary local Python inside Blender, run untrusted scripts only in isolated workspaces/VMs.
+
+---
+
+## 3. Deterministic Procedural Generation (TypeScript / GLSL)
+
+Always use a **seedable PRNG** (never `Math.random()`) so scenes are reproducible across reloads and visual QA:
 
 ```ts
 export function createSeededRng(seed: number): () => number {
@@ -35,7 +43,7 @@ export function createSeededRng(seed: number): () => number {
 ```
 
 ### Procedural Patterns by Domain
-- **Cities & Buildings**: Grid or Voronoi parcel subdivision -> deterministic lot extrusion -> `InstancedMesh` per material archetype (glass tower, podium, streetlamp, road tile) -> vertex-color or instance-attribute variation (`setColorAt`).
-- **Terrain & Landscapes**: Layered Simplex/FBM noise on a subdivided `PlaneGeometry` -> compute vertex normals (`geometry.computeVertexNormals()`) -> slope/elevation-based triplanar or vertex-color shading.
-- **Parametric Surfaces & Abstract Art**: Evaluate mathematical equations $(x(u,v), y(u,v), z(u,v))$ (torus knots, Möbius strips, superellipsoids, Lorenz attractors) into typed `Float32Array` `BufferAttribute`s with analytical or finite-difference normals.
-- **3D Typography**: `TextGeometry` with bevels + `FontLoader` (typeface.json) or MSDF text (`troika-three-text`) for crisp, low-poly UI labels in 3D space.
+- **Cities & Isometric Dioramas**: Grid or Voronoi parcel subdivision → deterministic lot extrusion → `InstancedMesh` per material archetype → instance color/attribute variation.
+- **Terrain & Landscapes**: Layered Simplex/FBM noise on subdivided `PlaneGeometry` → `computeVertexNormals()` → slope/elevation-based triplanar or vertex-color shading.
+- **Parametric Surfaces & Abstract Art**: Evaluate $(x(u,v), y(u,v), z(u,v))$ (torus knots, Möbius strips, superellipsoids, Lorenz attractors) into typed `Float32Array` `BufferAttribute`s.
+- **3D Typography**: `TextGeometry` with bevels or crisp MSDF text (`troika-three-text`) for low-poly 3D UI labels.

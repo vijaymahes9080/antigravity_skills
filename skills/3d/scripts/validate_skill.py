@@ -10,6 +10,8 @@ from pathlib import Path
 REQUIRED_REFERENCES = [
     "rendering-architecture.md",
     "threejs-and-webgpu.md",
+    "gaussian-splatting-and-spatial-web.md",
+    "3d-portfolio-and-storytelling.md",
     "blender-and-procedural-3d.md",
     "optical-illusion-laboratory.md",
     "shaders-materials-lighting.md",
