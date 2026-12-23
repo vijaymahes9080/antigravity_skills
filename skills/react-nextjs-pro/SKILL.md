@@ -78,3 +78,8 @@ export default async function DashboardPage() {
 ## 6. Anti-Patterns & Edge Cases
 - **Anti-Pattern**: Importing database clients or non-`NEXT_PUBLIC_` env vars into `'use client'` components.
 - **Edge Case**: `Hydration failed` mismatch—never render `Date.now()`, `Math.random()`, or `window.innerWidth` during the initial SSR pass; defer to `useEffect` or pass deterministic props from the server.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Server-First Mental Model**: Push data fetching, secrets, and heavy dependencies to React Server Components; keep `'use client'` islands small and interactive.
+- **Predictable State & Streaming**: Use Suspense boundaries for progressive streaming, server actions with strict input validation/authz, and optimistic updates with clean rollback.
+- **Core Web Vitals Discipline**: Budget JS bundles ruthlessly, prioritize LCP media, eliminate CLS with reserved dimensions, and guard against unnecessary client waterfalls.

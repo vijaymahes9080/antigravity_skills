@@ -271,3 +271,8 @@ When designing architecture, provide:
 - **Developer Workflow (`gh` / `git`)**: Use expand-and-contract migrations in separate PRs (`gh pr create`) so backward-compatible schema changes deploy before application code reads new columns.
 - **Creative Heuristic**: Model access patterns and cardinality *before* picking a database engine; run `EXPLAIN (ANALYZE, BUFFERS)` on synthetic 100k-row seed data to catch sequential scans early.
 - **Concrete Verification Gate**: Schema passes migration dry-run, foreign keys/indexes cover all hot query predicates, and zero destructive `DROP`/`ALTER` statements without a rollback plan.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Access Patterns Drive Schema**: Model data around real read/write ratios, cardinality, and consistency boundaries—never force-fit time-series, graph, and OLTP workloads into one awkward store.
+- **Zero-Downtime Evolution**: Master the expand-and-contract migration pattern (dual-write → backfill → switch reads → drop legacy) so schemas evolve safely under live traffic.
+- **Longevity Through Open Formats**: Prefer open, interoperable storage standards (Parquet/Iceberg/PostgreSQL) that outlive proprietary vendor hype.

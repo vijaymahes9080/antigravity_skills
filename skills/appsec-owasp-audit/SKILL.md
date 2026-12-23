@@ -61,3 +61,8 @@ description: Master defensive Application Security (AppSec), OWASP ASVS verifica
 ## 6. Anti-Patterns & Edge Cases
 - **Logging Secrets**: Printing discovered tokens or private IPs in audit reports—always redact.
 - **Blacklist Validation**: Filtering `"SELECT"` or `"<script>"` instead of using parameterized queries and context-aware output encoding.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Assume Breach, Design Least Privilege**: Enforce authorization/ownership on *every* server endpoint and query (never trust client IDs, hidden buttons, or JWT claims without verification).
+- **Input/Output Discipline**: Parameterized queries, context-aware output encoding, strict SSRF/path-traversal allowlists, CSRF/SameSite hygiene, and CSP hardening.
+- **Supply-Chain & Secret Hygiene**: Scan dependencies, pin lockfiles, rotate leaked keys immediately, and validate fixes with concrete exploit/regression tests.

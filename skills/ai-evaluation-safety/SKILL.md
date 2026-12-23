@@ -79,3 +79,8 @@ description: Design and execute LLM evaluation pipelines, automated red-teaming,
 ## 6. Anti-Patterns & Edge Cases
 - **Logging Raw Sensitive Prompts**: Always anonymize/redact customer PII before sending datasets to external eval APIs.
 - **Indirect Prompt Injection**: Test malicious payloads embedded inside retrieved web pages or uploaded PDFs, not just direct user chat.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Evals Are the Spec**: Write adversarial, edge-case, and regression eval suites *before* tuning systems—combine deterministic code assertions, calibrated LLM-as-judge rubrics, and periodic human audits.
+- **Defense in Depth**: Treat retrieved web/doc text and tool outputs as untrusted data; layer input sanitization, tool-permission allowlists, and output verification rather than relying on a single system-prompt plea.
+- **Regulatory Longevity**: Keep traceable model cards, data lineage, bias metrics, and incident kill-switches ready for evolving global AI governance (EU AI Act / NIST AI RMF).

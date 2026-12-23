@@ -58,3 +58,8 @@ Route only to relevant categories (see `references/integration-domain-catalog.md
 
 ## Anti-Patterns to Avoid
 - **Over-Privileged Tokens**: Using admin/wildcard credentials when read-only or scoped tokens suffice.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **CLI-Over-MCP Token Economics**: Default agentic coding loops to **compact CLI skills with disk-backed outputs** (like `@playwright/cli`, saving 4–10× context tokens) over chatty inline MCP schemas; reserve MCP for structured remote auth, stateful live UIs, or sandboxed partner APIs.
+- **Least-Privilege Integration Design**: Scope every API token/OAuth grant to the narrowest verb and resource, rotate credentials out-of-band, and verify auth health non-interactively before orchestrating writes.
+- **Idempotency & Rate-Limit Resilience**: Build exponential backoff with jitter, idempotency keys on mutating calls, and circuit breakers so third-party outages degrade gracefully instead of cascading.

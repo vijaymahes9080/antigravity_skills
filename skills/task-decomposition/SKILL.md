@@ -56,3 +56,8 @@ Render a Mermaid `flowchart LR` showing stage dependencies and parallelizable tr
 
 ## Anti-Patterns to Avoid
 - **Vague Subtasks**: Creating steps like "implement backend" without specifying files, interfaces, or acceptance criteria.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Vertical, Verifiable Slices**: Break epics into atomic units that each produce a testable outcome and concrete verification command—avoid giant horizontal "refactor everything" steps.
+- **Dependency Truth**: Map critical paths explicitly so independent work fans out in parallel while state-mutating steps remain cleanly ordered.
+- **Exit Criteria Upfront**: Define "done" *before* writing code to prevent scope creep and endless polishing loops.

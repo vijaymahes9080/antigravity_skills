@@ -73,7 +73,7 @@ Use this domain map to select the exact specialist skill(s) without guessing:
 - **Data & Databases**: `data-architecture-system-design`, `data-engineering-pipelines`, `database-postgresql-performance-optimization`, `reproducible-data-science`
 - **Cloud, DevOps & SRE**: `docker-containerization`, `devops-ci-cd-github`, `platform-engineering`, `site-reliability-sre`, `finops-cloud-cost-engineering`, `cloud-security-hardening`
 - **Security & Privacy**: `appsec-owasp-audit`, `cybersecurity-sast-vulnerability-scan`, `privacy-engineering`, `quantum-computing-readiness`, `firebase-security-rules-auditor`
-- **Testing, Debugging & Chrome DevTools**: `testing-unit-test-generation`, `testing-playwright-browser-automation`, `root-cause-debugging`, `chrome-devtools`, `a11y-debugging`, `cookie-debugging`, `debug-optimize-lcp`, `memory-leak-debugging`, `inspect-in-devtools`, `troubleshooting`
+- **Testing, Debugging & Chrome DevTools**: `playwright-cli`, `testing-unit-test-generation`, `testing-playwright-browser-automation`, `root-cause-debugging`, `chrome-devtools`, `a11y-debugging`, `cookie-debugging`, `debug-optimize-lcp`, `memory-leak-debugging`, `inspect-in-devtools`, `troubleshooting`
 - **Firebase & Google Platforms**: `firebase-basics`, `firebase-auth-basics`, `firebase-firestore`, `firestore-rules-creation`, `firebase-hosting-basics`, `firebase-app-hosting-basics`, `firebase-data-connect`, `firebase-ai-logic-basics`, `firebase-crashlytics`, `firebase-remote-config-basics`, `extension-to-functions-codebase`, `xcode-project-setup`, `google-maps-platform`
 - **Mobile & Android**: `android-cli`, `android-device-hub`, `compose-preview`, `mobile-flutter-application-engineering`
 - **Robotics & MuJoCo**: `mujoco-playground`, `mujoco-playground-rl`, `mujoco-audit`, `mujoco-rendering`, `mujoco-showcase-shot`, `mujoco-studio-sidecar`, `mujoco-studio`, `sim2real-gauntlet`, `sim2real-iteration`, `pick-and-place`, `motion-planning`, `visual-servoing`, `rgb-object-localization`, `workspace-calibration`, `so101-bringup`, `i2rt-yam-bringup`, `i2rt-yam-ik`, `fr3-duo-control`, `blender-creation`, `iteration`
@@ -101,3 +101,9 @@ Use this domain map to select the exact specialist skill(s) without guessing:
 - **Keyword-Hit Over-Selection**: Loading 6 skills because the prompt mentioned 6 buzzwords, bloating context and causing conflicting instructions.
 - **Sequential Bottlenecking**: Running independent read-only audits sequentially when parallel `invoke_subagent` calls would finish 5x faster.
 - **Asking the User to Pick**: Asking *"Which skill should I use?"* instead of selecting autonomously.
+- **Token-Heavy Browser MCP Defaults**: Routing long coding-agent browser loops to MCP inline snapshots when `playwright-cli` (disk-based YAML snapshots) saves 4–10× context tokens; reserve MCP for short human-supervised visual debugging and `.spec.ts` suites for zero-token CI.
+
+## 8. 30-Year Veteran Mastery & 2026–2040 Evergreen Invariants
+- **Context as Scarce RAM**: Treat the context window like L1 cache—load only the active phase's `SKILL.md`, offload large outputs to disk/artifacts, and prefer CLI/skill tools with compact schemas over bloated inline RPCs.
+- **Deterministic Graduation**: Every creative exploration (browser flow, prompt experiment, manual check) should graduate into a reusable deterministic gate (`.spec.ts`, validator script, CI check) so future runs cost zero tokens.
+- **Zero-Duplication Ownership**: Before adding instructions to any skill, check the routing matrix above; link/hand off instead of copy-pasting rules across skills.

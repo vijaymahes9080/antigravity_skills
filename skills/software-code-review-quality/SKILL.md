@@ -52,3 +52,8 @@ metadata:
 
 ## Anti-Patterns to Avoid
 - **Nitpick-Only Reviews**: Focusing on formatting/style while missing architectural, security, or data-loss bugs.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Review for Leverage**: Catch correctness bugs, security holes, concurrency hazards, missing edge cases, and over-engineering—leave formatting bikesheds to automated linters.
+- **Smallest Safe Change**: Praise clean deletions and simple designs; flag unnecessary abstractions, speculative hooks, and leaky boundaries.
+- **Constructive Precision**: State *what breaks, why it matters, and a concrete fix*—respectful, direct, and grounded in code evidence.

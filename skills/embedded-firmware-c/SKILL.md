@@ -72,3 +72,8 @@ description: Embedded C and firmware engineering for ARM Cortex-M microcontrolle
 - **Missing `volatile`**: Compiler optimizes away polling loops on hardware status registers.
 - **HardFault Debugging**: Inspect `LR`, `MSP`/`PSP`, and `CFSR` (Configurable Fault Status Register) to isolate unaligned access, bus faults, or stack overflows.
 - **Production Security**: Verify ECDSA P-256 firmware signatures in Secure Boot and disable JTAG/SWD in production option bytes.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Determinism Over Cleverness**: Avoid unbounded heap allocation in real-time loops, keep ISRs ultra-short (defer work to FreeRTOS tasks/queues), and treat volatile/memory barriers with surgical precision.
+- **Hardware-First Defensive Design**: Configure watchdogs, brown-out detection, CRC-protected storage, and fail-safe bootloaders with atomic A/B rollback for field reliability.
+- **Host-Testable Core**: Decouple hardware registers behind thin HAL interfaces so protocol/state-machine logic runs under unit tests on desktop CI.

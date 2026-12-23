@@ -304,3 +304,8 @@ npx shadcn@latest view owner/repo/item
 - **Developer Workflow (`gh` / `git`)**: Run `npx shadcn@latest add <component> --yes` and inspect `git diff` on `components/ui/` to ensure custom theme tokens aren't overwritten.
 - **Creative Heuristic**: Compose domain-specific wrappers around `components/ui/*` primitives rather than editing the base primitives directly, keeping future `shadcn` upgrades conflict-free.
 - **Concrete Verification Gate**: `components.json` valid, TypeScript (`npx tsc --noEmit`) and build (`npm run build`) pass with zero missing peer dependencies or broken CSS variables.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Own Your Primitives**: Treat shadcn/ui as composable, accessible source code—preserve Radix/ARIA semantics and keyboard navigation when customizing tokens or variants.
+- **Token-Driven Consistency**: Drive light/dark themes, radii, and typography through semantic CSS variables (never scattered hardcoded hex values).
+- **Composable Architecture**: Keep components small, variant-typed (`cva`), and free of business-logic coupling so design systems scale cleanly across apps.

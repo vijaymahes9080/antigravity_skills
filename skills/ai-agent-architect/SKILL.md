@@ -61,3 +61,8 @@ description: Design and implement reliable autonomous AI agents, tool-calling re
 ## 6. Anti-Patterns & Edge Cases
 - **Unbounded Loops**: Missing `max_iterations` or termination conditions, causing runaway token burn.
 - **God-Tools**: Exposing a single `run_anything(cmd)` tool instead of narrow, typed, idempotent tools.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Context Engineering as Systems Architecture**: Treat the LLM context window like scarce L1 cache—use progressive disclosure, disk-backed tool outputs (e.g., `playwright-cli`), and explicit compaction checkpoints.
+- **Durable Execution & Human Gates**: Checkpoint state between irreversible actions, enforce typed tool contracts, bound retry loops with circuit breakers, and require explicit approval before destructive mutations.
+- **Eval-Driven Agency**: Never ship a prompt or tool change on vibes alone—run deterministic task evals, track tool-call accuracy and token cost per solved task, and defend against indirect prompt injection in every retrieved payload.

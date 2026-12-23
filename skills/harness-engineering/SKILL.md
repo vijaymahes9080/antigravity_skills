@@ -102,3 +102,8 @@ Before declaring any task complete, verify:
 - [ ] No unauthorized sensitive-file modifications.
 - [ ] Documentation is updated.
 - [ ] Results are supported by actual evidence.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Fast Feedback Pyramid**: Wire every repo with escalating gates: `<5s` lint/typecheck → `<30s` unit tests → `playwright-cli` disk-snapshot browser verification → deterministic E2E/CI suites.
+- **Self-Healing Environments**: Pin runtimes, automate one-command onboarding, and encode hard-won lessons directly into repo validators/linters rather than tribal wiki docs.
+- **Signal Density**: Failure output must point directly to the root line, command, and fix—strip noisy stack frames and green-wall verbosity so agents and humans iterate at 10× speed.

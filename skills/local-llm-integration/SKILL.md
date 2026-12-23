@@ -64,3 +64,8 @@ for chunk in stream:
 ## 6. Anti-Patterns & Edge Cases
 - **Anti-Pattern**: Pulling multi-gigabyte models without checking disk space and VRAM budget first.
 - **Edge Case**: CUDA OOM—reduce context length (`num_ctx 2048`), drop quantization (e.g. `Q8_0` → `Q4_K_M`), or offload fewer layers (`--n-gpu-layers`).
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Hardware-First Model Selection**: Match quantized parameter size (`GGUF Q4_K_M`/`Q6_K`, `AWQ`, `FP8`) to real VRAM/unified-memory bandwidth first—tokens/sec beats theoretical benchmark scores on the edge.
+- **Local-Cloud Hybrid Routing**: Run fast private drafts, embeddings, and sensitive PII work locally via Ollama/`llama.cpp`/vLLM, escalating only hard reasoning turns to frontier APIs.
+- **Reproducible Adapters**: Pin model digests, context lengths, temperature, and OpenAI-compatible wrappers so local dev and offline CI behave deterministically.

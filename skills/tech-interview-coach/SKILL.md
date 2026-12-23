@@ -61,3 +61,8 @@ def max_sliding_window(nums: list[int], k: int) -> list[int]:
 ## 6. Anti-Patterns & Edge Cases
 - **Anti-Pattern**: Jumping straight into code without clarifying constraints or stating brute-force complexity.
 - **Edge Case**: Candidate freezes under time pressure—switch to concrete small-input walkthroughs to rebuild momentum.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Think Out Loud With Structure**: Clarify constraints and edge cases *first*, state brute force briefly, optimize cleanly with complexity math, and dry-run tricky inputs before declaring victory.
+- **Trade-Off Fluency in System Design**: Anchor designs in real numbers (QPS, storage, latency SLOs), evolve from simple v1 to scaled v2, and articulate bottlenecks honestly.
+- **Compelling STAR Stories**: Ground behavioral answers in specific decisions, ownership, conflict resolution, and measurable lessons learned.

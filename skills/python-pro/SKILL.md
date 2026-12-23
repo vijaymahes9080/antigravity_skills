@@ -67,3 +67,8 @@ description: Master Python 3.12+ and Python 3.13 features, modern type hinting (
 - **Unsafe Deserialization**: Never use `pickle.loads()` on untrusted input; use `json` or Pydantic.
 - **Path Traversal**: Always validate user-supplied paths with `Path.resolve().is_relative_to(base_dir)`.
 - **Legacy Shims**: Avoid `six` or `from __future__ import` boilerplate when targeting Python 3.12+.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Clarity & Modern Ergonomics**: Use Python 3.12+/3.13 typing (PEP 695), dataclasses/Pydantic, `pathlib`, `uv` lockfiles, and `ruff`+`pyright`/`mypy` gates—explicit beats clever every time.
+- **Structured Concurrency**: Use `asyncio.TaskGroup`, proper cancellation, and multiprocessing/native extensions for CPU-bound work instead of fighting the GIL blindly.
+- **Clean Architecture**: Isolate pure core logic from IO so unit tests stay blazing fast and codebases stay readable a decade later.

@@ -61,3 +61,8 @@ Follow `references/architecture.md`, `references/execution-workflow.md`, `refere
 ## 6. Anti-Patterns & Edge Cases
 - **Silent Scope Creep**: Never invent missing specifications; report `blocked` with one concrete question.
 - **Burying Blockers**: Never hide a critical question inside a long narrative log.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Role & Mandate Discipline**: Separate planning, building, and independent verification so the author never grades their own homework blindly.
+- **Explicit Approval Checkpoints**: Pause clearly before irreversible, destructive, or externally visible actions; keep reversible exploration fast and autonomous.
+- **State Hygiene**: Track explicit lifecycle states (`pending → in_progress → verified → blocked`) so long runs recover cleanly without losing ground.

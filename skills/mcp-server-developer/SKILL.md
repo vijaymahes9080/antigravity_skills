@@ -86,3 +86,8 @@ description: Develop, debug, and publish Model Context Protocol (MCP) servers us
 - **Stdout Logging**: Writing `console.log()` on `stdio` transport corrupts JSON-RPC framing—always use `console.error()` or `process.stderr.write()`.
 - **Unchrooted Path Traversal**: Never expose filesystem tools without canonicalizing and validating paths against an allowlisted root directory.
 - **Hardcoded Secrets**: Load API keys from `process.env` / `os.environ`, never as default tool arguments.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Context-Budgeted Tool Design**: Keep tool schemas ultra-terse and orthogonal—every unused parameter taxes every single LLM turn across the entire session.
+- **Disk-Artifact Return Pattern**: Return compact summaries + file paths/URIs for large payloads (DOMs, logs, images, tables) instead of dumping megabytes inline into context.
+- **Transport & Auth Discipline**: Support `stdio` for local CLI workflows and hardened Streamable HTTP with strict OAuth/origin validation for remote deployments; treat all tool inputs as untrusted.

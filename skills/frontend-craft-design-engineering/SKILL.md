@@ -63,3 +63,8 @@ This Master skill unifies:
 - **Design System & Tokens**: Token initialization (`design-init`), persistent design memory (`design-memory`), semantic color & dark-mode parity (`design-colorize`), and typographic scale/pairings (`design-typeset`).
 - **Aesthetic Direction & Prototyping**: Anti-slop landing/product UI (`design-taste-frontend`), minimalist editorial & bento grids (`frontend-minimalist-ui-design`), Apple-style physical spring motion (`frontend-apple-design-system`), and multi-direction prototyping (`design-prototype`).
 - **Interaction & Polish**: Micro-interactions, `150ms–250ms` ease-out transitions, optical alignment (`design-polish`, `frontend-interaction-design-polish`), and intentional animation architecture (`frontend-ui-animation-design`).
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Taste Is Systematic**: Anchor every layout in deliberate typographic hierarchy, disciplined spacing scales, authentic motion physics, and restrained palettes—zero generic template slop.
+- **Details Create Trust**: Nail micro-interactions, empty/loading/error states, hover/focus polish, and optical alignment across both desktop and mobile viewports.
+- **Live Visual Proof**: Always inspect rendered pixels across real breakpoints (paired with `playwright-cli screenshot`) rather than assuming CSS looks right in your head.

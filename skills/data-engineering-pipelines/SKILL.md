@@ -74,3 +74,8 @@ WHERE transaction_id IS NOT NULL AND amount > 0
 ## 6. Anti-Patterns & Edge Cases
 - **Anti-Pattern**: Mutating or deleting raw Bronze data (destroys replayability and auditability).
 - **Edge Case**: Late-arriving streaming events—use watermarked event-time windows and idempotent `MERGE` upserts.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Idempotency & Backfillability**: Every pipeline run over a time partition must produce the exact same output whether run once or ten times—makes incident recovery effortless.
+- **Data Contracts at the Edge**: Enforce schema, nullability, freshness, and volume contracts at ingestion so garbage never poisons downstream analytics or ML training sets.
+- **Observability Over Hope**: Instrument row-count deltas, lag SLAs, and lineage automatically; alert on silent anomalies before executives spot broken dashboards.

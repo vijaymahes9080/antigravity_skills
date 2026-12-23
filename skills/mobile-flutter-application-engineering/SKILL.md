@@ -332,3 +332,8 @@ Always use null safety with Dart 3 features. Include comprehensive error handlin
 - **Developer Workflow (`gh` / `git`)**: Run `flutter analyze` and `flutter test` locally before `git commit`; use `gh pr checks` to verify Android/iOS CI builds.
 - **Creative Heuristic**: Profile widget rebuilds with `RepaintBoundary` and `const` constructors early; use `flutter pub outdated` to catch Impeller-incompatible packages before release.
 - **Concrete Verification Gate**: `flutter analyze` returns zero issues, `flutter test` passes 100%, and `flutter build apk --debug` (or target platform) succeeds.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Frame-Budget Craft (60/120 Hz)**: Keep build methods pure and granular, localize Riverpod rebuilds, dispose controllers/streams strictly, and profile shader/jank on real mid-range Android hardware (Impeller).
+- **Offline-First Resilience**: Treat flaky cellular networks as the norm—cache thoughtfully, handle retry/optimistic states cleanly, and surface crisp loading/empty/error UI.
+- **Platform Respect**: Bridge native Android/iOS capabilities cleanly via typed platform channels and verify real-device behavior via `adb`.

@@ -64,3 +64,8 @@ High-throughput background task processor built with Go, Redis Streams, and Post
 ## 6. Anti-Patterns & Edge Cases
 - **Anti-Pattern**: Recommending generic tutorial projects that signal junior-level copy-paste work.
 - **Edge Case**: Candidate has only private/NDA work—recommend extracting sanitized, standalone open-source utilities or writing deep technical architecture case studies.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Show Proof, Not Lists**: Highlight 3–5 flagship repos with crisp problem statements, architecture diagrams, live demos/GIFs, tests, and honest metrics over 40 half-finished clones.
+- **Recruiter & Staff-Engineer Readiness**: Judge README storytelling, commit hygiene, code modularity, security hygiene, and clear "what I built & learned" framing.
+- **Actionable Roadmap**: Convert audit findings into concrete, high-ROI weekly upgrades that visibly raise profile signal.

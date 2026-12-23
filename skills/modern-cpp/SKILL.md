@@ -67,3 +67,8 @@ description: Idiomatic modern C++20 and C++23 engineering, RAII memory safety, s
 - **Dangling `std::string_view` / `std::span`**: Returning a `string_view` to a temporary `std::string` that is destroyed at the semicolon.
 - **Double-Free**: Wrapping the same raw pointer in two separate `std::unique_ptr`s.
 - **Unsafe C Functions**: Never use `strcpy`, `sprintf`, or `gets`; use `std::format`, `std::string`, or bounded containers.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Lifetime & Ownership First**: Make ownership unmistakable with RAII, smart pointers, `std::span`/`std::string_view`, concepts, and zero raw `new`/`delete` in application code.
+- **Continuous Safety Nets**: Compile with `-Wall -Wextra -Wpedantic -Werror` and run ASan, UBSan, and TSan in CI—memory corruption bugs are cheaper to catch in 2 seconds than 2 weeks.
+- **Measure Hardware Reality**: Cache locality, contiguous layouts (`std::vector`), and avoiding hidden copies routinely beat micro-benchmarking clever abstractions.

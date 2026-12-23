@@ -69,3 +69,8 @@ description: Master production containerization, multi-stage Dockerfiles, minima
 - **Running as `root`**: Never ship production containers without an explicit non-root `USER`.
 - **Shell-Form `CMD`**: `CMD npm start` spawns `/bin/sh -c` as PID 1 and swallows `SIGTERM`; always use exec-form `CMD ["node", "dist/index.js"]`.
 - **Baking `.env` into Image**: Never `COPY .env .`—inject runtime config via environment or secrets.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Small, Immutable, Non-Root**: Multi-stage builds, pinned base digests, minimal distroless/alpine runtime images, explicit non-root UID, and read-only root filesystems where possible.
+- **Layer & Build Hygiene**: Order layers from least-to-most volatile for instant cache hits, use `.dockerignore` aggressively, and never bake secrets into layers or `ENV`.
+- **Graceful Runtime**: Handle `SIGTERM`, define accurate health/readiness probes, and run as PID 1 safely (tini/init) so rolling deploys never drop in-flight requests.

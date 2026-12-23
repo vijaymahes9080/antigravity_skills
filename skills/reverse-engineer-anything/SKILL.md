@@ -471,3 +471,8 @@ behavior from design choices. Close an opened native session with
 - **Developer Workflow (`gh` / `git`)**: Keep all extracted artifacts, decompiled dumps, and reconstruction notes in an isolated scratch/workspace directory; never commit proprietary binaries to `git`.
 - **Creative Heuristic**: Start with strings, manifest/package metadata, and exported symbol tables before deep disassembly—80% of architecture and feature flags are visible in plaintext metadata.
 - **Concrete Verification Gate**: Every architectural claim or reconstructed behavior cites an exact observed binary offset, symbol name, string, or decompiled file path.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Evidence Over Speculation**: Ground every claim in verified disassembly, decompilation, network/binary artifacts, or observed runtime traces—clearly label hypotheses vs. proven facts.
+- **Structured Reconstruction**: Map entrypoints → data structures → state machines → protocols systematically before summarizing or re-implementing behavior.
+- **Authorized Defensive Scope**: Respect legal, licensing, and sandbox boundaries; keep analysis strictly inside user-authorized targets and artifacts.

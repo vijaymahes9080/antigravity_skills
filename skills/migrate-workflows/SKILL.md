@@ -53,3 +53,8 @@ description: Automatically migrate legacy workflows to modern skills across glob
 
 ## Anti-Patterns to Avoid
 - **Duplicate Triggers**: Leaving both the legacy workflow and the new skill active with overlapping names or triggers.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Lossless, Reversible Migration**: Archive legacy workflow files safely *only* after verifying the new `SKILL.md` passes frontmatter, trigger, and relative-link validation.
+- **Zero Duplicate Triggers**: Consolidate overlapping legacy workflows into a single crisp skill rather than creating noisy look-alikes.
+- **Verify Discovery**: Confirm each migrated skill appears cleanly with accurate name and description.

@@ -67,3 +67,8 @@ description: Multi-agent coordination topologies (hierarchical supervisor, swarm
 ## 6. Anti-Patterns & Edge Cases
 - **Infinite Ping-Pong**: Without a hard `iteration_count` guard, supervisor <-> worker loops burn tokens indefinitely.
 - **Context Explosion**: Passing full raw histories to every subagent degrades reasoning; pass summarized blackboard state.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Minimum Viable Topology**: Start with a single well-tooled agent; add supervisor/swarm/peer agents *only* when parallel specialization or isolated context genuinely cuts latency or errors.
+- **Shared Artifact Contracts**: Pass crisp, typed artifacts/file paths between agents instead of unbounded raw transcripts—prevents telephone-game distortion and token explosions.
+- **Deadlock & Budget Guards**: Enforce max hop counts, per-agent token budgets, explicit ownership of mutable files, and deterministic merge/conflict resolution.

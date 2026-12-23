@@ -69,3 +69,8 @@ async def list_items(limit: int = 100, db: AsyncSession = Depends(get_db)):
 - **Sync I/O in `async def`**: Calling `requests.get()` or `time.sleep()` inside an `async def` route blocks the entire Uvicorn event loop.
 - **`Task attached to a different loop`**: Ensure the SQLAlchemy async engine is created within the active event loop / `lifespan`, not at module import time in a different loop.
 - **CORS Misconfiguration**: Never combine `allow_origins=["*"]` with `allow_credentials=True` in production.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Strict Boundary Typing**: Validate inputs and serialize outputs with Pydantic V2 contracts; keep routers thin, business logic pure, and async DB sessions properly scoped (`SQLAlchemy 2.0` async).
+- **Never Block the Event Loop**: Offload CPU-heavy or legacy sync IO to worker pools/queues—one blocking call stalls every concurrent request.
+- **Production Readiness**: Wire OpenAPI 3.1 examples, structured correlation IDs, graceful shutdown hooks, and strict auth/rate-limit dependencies from day one.

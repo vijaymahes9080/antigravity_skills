@@ -56,3 +56,8 @@ description: Web accessibility audit and remediation conforming to WCAG 2.2 AA/A
 ## 6. Anti-Patterns & Edge Cases
 - **Outline Suppression**: Never add `outline: none` without an immediate high-contrast `:focus-visible` replacement.
 - **Missing Decorative Alt**: Purely decorative images must use `alt=""` (not omitted `alt`, which causes screen readers to read the filename).
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Accessibility Tree First**: Run `playwright-cli snapshot` early to inspect the exact semantic tree screen readers actually hear—visual polish means nothing if roles, names, or landmarks are broken.
+- **Keyboard & Focus Sovereignty**: Every interactive flow works end-to-end with `Tab`/`Shift+Tab`/`Enter`/`Space`/`Escape`, visible `:focus-visible` rings, restored focus on modal close, and zero keyboard traps.
+- **Inclusive Innovation**: Pair automated `axe-core` gates in CI with `prefers-reduced-motion`, `prefers-contrast`, ≥`4.5:1` contrast, and `44×44px` touch targets—accessible interfaces routinely convert better for *all* users.

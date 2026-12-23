@@ -73,3 +73,8 @@ description: Cloud security posture management (CSPM), CIS benchmarks, IAM least
 ## 6. Anti-Patterns & Edge Cases
 - **Plaintext Secrets in State**: Never commit `.tfstate`, `.aws/credentials`, or unencrypted secrets to Git; use remote encrypted state backends (S3 + DynamoDB lock + KMS).
 - **`AccessDeniedException` After Hardening**: Inspect CloudTrail event logs for the exact missing API action and add it surgically rather than reverting to `*`.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Identity Is the New Perimeter**: Replace long-lived static keys with short-lived workload identities/OIDC, enforce least-privilege IAM, and isolate prod/staging accounts cleanly.
+- **Secure by Default IaC**: Encrypt at rest/in transit, lock down public egress/ingress, centralize immutable audit logs, and enforce policy-as-code in CI before apply.
+- **Blast-Radius Thinking**: Assume any single workload can be compromised—segment networks and secrets so containment is automatic.

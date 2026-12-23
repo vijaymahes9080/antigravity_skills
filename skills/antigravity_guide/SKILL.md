@@ -54,3 +54,8 @@ agy --version 2>$null
 ## 6. Anti-Patterns & Edge Cases
 - **Anti-Pattern — Guessing Undocumented Flags**: Never invent `agy` CLI flags from memory; verify in `references/cli.md` or live docs.
 - **Edge Case — Version Drift**: If a feature was recently released, check `https://antigravity.google/changelog` before assuming it doesn't exist.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Verify Live Behavior**: Check current local configuration, installed plugin state, and official docs before giving flag/path advice—never invent undocumented config keys.
+- **Least-Friction Solutions**: Point users to the exact command, file path, or slash command (`/plan`, `/goal`, `/grill-me`, `/learn`, `/compact`) that solves their bottleneck fastest.
+- **Clear Boundaries**: Separate workspace project overrides from global machine settings cleanly.

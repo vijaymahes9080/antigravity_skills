@@ -61,3 +61,8 @@ WHERE status != 'cancelled';
 ## 6. Anti-Patterns & Edge Cases
 - **Locking Production Tables**: Running `CREATE INDEX` without `CONCURRENTLY` blocks writes on active tables.
 - **Deadlocks**: Always acquire table locks or row updates in a consistent, deterministic order across transactions.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Measure Before Indexing**: Trust `EXPLAIN (ANALYZE, BUFFERS)` on realistic data volumes—every extra index speeds one read and taxes every write and vacuum cycle.
+- **Concurrency & Lock Hygiene**: Keep transactions tiny, lock rows in deterministic order, watch `pg_stat_activity`/bloat/autovacuum, and pair B-Tree with GIN/BRIN/partial indexes intentionally.
+- **Relational Integrity**: Constraints (`UNIQUE`, `FOREIGN KEY`, `CHECK`) enforce invariants at the speed of C—never rely solely on fragile app-layer checks.

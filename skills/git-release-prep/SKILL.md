@@ -58,3 +58,8 @@ elseif (Test-Path Cargo.toml) { cargo build --release }
 - **Force-Pushing Protected Branches**: Never run `git push --force` to `main`/`master`.
 - **Accidental Tag on Wrong Commit**: Delete local tag (`git tag -d vX.Y.Z`) and re-tag the correct commit before pushing.
 - **Secret Leakage**: Never commit `.env` or credentials in release commits.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Atomic, Bisectable History**: Keep commits focused and well-scoped so `git bisect` and selective reverts stay painless years later.
+- **Honest Changelogs & SemVer**: Group breaking changes, features, and fixes clearly from real diff history—never ship mysterious version bumps.
+- **Safety Checks Before Push**: Verify clean diff (`git status`), passing tests/validators, no leaked secrets, and explicit branch/tag targets before publishing.

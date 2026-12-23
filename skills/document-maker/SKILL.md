@@ -517,3 +517,8 @@ python scripts/qa_score.py output/hackathon_proposal.pptx --min 185
 - **Developer Workflow (`gh` / `git`)**: Version-control the JSON spec / Markdown source and `engine_docgen.py` configuration rather than large binary `.docx`/`.pdf` outputs when collaborating in `git`.
 - **Creative Heuristic**: Render generated PDFs/DOCX pages to PNGs and visually inspect the first, middle, and last pages via `read_file` to catch orphan headings, clipped tables, or font fallbacks.
 - **Concrete Verification Gate**: Document opens cleanly with zero schema/XML errors, passes the 200-point mastery QA loop, and visual page inspection confirms zero layout defects.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Reader-First Information Architecture**: Lead with the executive conclusion, use crisp visual hierarchy, consistent grids, and purposeful charts—every page should earn its ink.
+- **Multi-Format Fidelity**: Validate rendered visual outputs (not just source JSON/HTML) for pagination breaks, clipped text, table overflow, and crisp typography.
+- **Reusable Design Tokens**: Anchor every document in cohesive archetype palettes, spacing rhythms, and clean semantic structure.

@@ -59,3 +59,8 @@ Dispatch fresh subagents (zero conversational memory) across the 5 Goldfish lens
 ## 6. Anti-Patterns & Edge Cases
 - **Self-Review Theater**: Pretending the same conversation has "fresh eyes" defeats EGM.
 - **Wall-of-Text Chat Dumps**: Always use artifact files for specifications and multi-lens reports.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Context-Rich Design, Fresh-Eyed Audit**: Draft specifications deeply (Elephant), then attack them ruthlessly with zero assumed tribal knowledge (Goldfish) to expose hidden ambiguities and bloat.
+- **Contradiction Resolution**: Use structural minimalism and YAGNI first—delete unnecessary components before optimizing them.
+- **Close the Spec-Drift Loop**: Re-validate final implementation against the approved spec before marking done.

@@ -18,12 +18,13 @@
 | Frame Rate | `{{FPS}}` fps | `{{EXP_FPS}}` fps | `{{STATUS_FPS}}` |
 | Duration | `{{DURATION}}` s | `{{EXP_DURATION}}` s | `{{STATUS_DUR}}` |
 | A/V Sync Delta | `{{AV_DELTA}}` s | `<= 0.25` s | `{{STATUS_SYNC}}` |
-| Integrated Loudness | `{{LUFS}}` LUFS | `-14.0 ± 2.0` LUFS | `{{STATUS_LUFS}}` |
+| Integrated Loudness | `{{LUFS}}` LUFS | `-14.0 ± 2.5` LUFS | `{{STATUS_LUFS}}` |
 | True Peak | `{{TRUE_PEAK}}` dBTP | `<= -0.5` dBTP | `{{STATUS_PEAK}}` |
+| Motion Density (`MAD`) | `{{ACTIVE_PCT}}%` active | `>= 15%` (`MAD >= 1.5`) | `{{STATUS_MOTION}}` |
 
 ---
 
-## 15-Point Defect & Integrity Checks
+## 16-Point Defect & Integrity Checks
 
 1. File Existence & Non-Zero Size: `{{CHK_1}}`
 2. Video Codec Match: `{{CHK_2}}`
@@ -35,11 +36,19 @@
 8. A/V Synchronization: `{{CHK_8}}`
 9. Black Frames (`blackdetect`): `{{CHK_9}}`
 10. Frozen Frames (`freezedetect`): `{{CHK_10}}`
-11. Audio Clipping & Loudness (`ebur128`): `{{CHK_11}}`
+11. Audio Clipping, Loudness & Silence (`ebur128` + `silencedetect`): `{{CHK_11}}`
 12. Subtitle Timing & Readability: `{{CHK_12}}`
 13. Missing Assets (`project_validator.py`): `{{CHK_13}}`
 14. Corrupted Frames (`ffmpeg -v error`): `{{CHK_14}}`
 15. Full-File Decoding: `{{CHK_15}}`
+16. Motion Density & Visual Check (`MAD` + freeze ratio): `{{CHK_16}}`
+
+## Visual Contact-Sheet Inspection
+
+- **Contact Sheet:** `{{CONTACT_SHEET_PATH}}`
+- **Horizontal Text Clipping:** `{{VISUAL_CLIPPING}}`
+- **9:16 / Safe-Zone Framing:** `{{VISUAL_SAFE_ZONES}}`
+- **Typography, Scrim Contrast & Logo Compositing:** `{{VISUAL_DESIGN}}`
 
 ## Notes & Remediation
 

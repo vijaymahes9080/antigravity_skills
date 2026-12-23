@@ -67,3 +67,8 @@ description: Explainable AI (XAI) and model interpretability using SHAP, LIME, I
 ## 6. Anti-Patterns & Edge Cases
 - **Unscaled/Mismatched Encodings**: Passing raw strings to an explainer when the model expects ordinal/one-hot encoded features.
 - **Correlation Blindness**: Interpreting SHAP values for highly collinear features as independent causal effects without grouping or noting multicollinearity.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Actionable Over Decorative**: Explanations must tell a human *what changes the decision* (counterfactuals, faithful SHAP/IG attributions, calibrated uncertainty)—not just produce pretty heatmaps.
+- **Fairness as Continuous Testing**: Slice performance across protected and operational cohorts, watch for proxy-feature leakage, and re-audit whenever distributions drift.
+- **Honest Limits**: Clearly distinguish correlation-based local attributions from true causal inference.

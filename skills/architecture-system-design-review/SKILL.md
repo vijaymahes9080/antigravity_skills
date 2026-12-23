@@ -54,3 +54,8 @@ metadata:
 ## Anti-Patterns to Flag
 - **Distributed Monolith**: Microservices that share a database or require synchronous lockstep deployments.
 - **Premature Abstraction**: Introducing event buses or CQRS where a modular monolith with clean interfaces suffices.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Reversibility & Trade-Off Clarity**: Separate hard-to-reverse *one-way doors* (data model, public API, tenancy, consistency) from cheap *two-way doors*—document rejected alternatives and why.
+- **Simplicity Scales Best**: Choose the boring, observable, modular architecture that handles 10× growth cleanly without prematurely importing distributed-systems misery.
+- **Failure-Mode First**: Always trace what happens when the DB slows, the network partitions, or a downstream API returns 500s for 20 minutes.

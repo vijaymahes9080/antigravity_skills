@@ -76,3 +76,8 @@ class VisionDetector:
 - **Anti-Pattern**: Calling `cv2.resize` without `img is not None` check (triggers opaque C++ assertions).
 - **Anti-Pattern**: Unbounded frame queues causing OOM under slow inference.
 - **Edge Case**: Missing GPU provider in container—catch `ort.OrtException` or check `ort.get_available_providers()` and fall back cleanly to `CPUExecutionProvider`.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Data-Centric Accuracy**: Ten minutes curating hard negatives, lighting shifts, and edge-case labels beats ten hours tweaking hyperparameters.
+- **Edge-to-Cloud Deployment**: Export via ONNX/TensorRT with calibrated quantization and profile end-to-end latency (*capture → preprocess → infer → NMS → postprocess*), not just raw model forward pass.
+- **Spatial Sanity**: Validate coordinate frames, aspect-ratio letterboxing, and confidence thresholds on real camera noise before trusting automation downstream.

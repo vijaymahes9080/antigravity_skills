@@ -75,3 +75,8 @@ Ensure core JD keywords appear organically 2–4 times across `Summary`, `Techni
 - **Fabrication**: Never invent employment history, degrees, or unpossessed skills.
 - **Keyword Stuffing**: Repeating a keyword 10+ times or hiding white text triggers modern ATS spam filters (Workday, Greenhouse, Lever, Ashby).
 - **Vague Buzzwords**: Avoid *"hard-working team player"* or *"responsible for"*; replace with concrete engineering outcomes.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Truthful Impact First**: Frame bullets in crisp Google XYZ form (*Accomplished X as measured by Y by doing Z*)—never fabricate metrics or keyword-stuff unreadable nonsense.
+- **Dual-Audience Design**: Pass ATS parsing cleanly (standard headings, plain linear layout, exact role keywords) while captivating a human recruiter in a **6-second scan**.
+- **Tailor Relentlessly**: Align top bullets and projects directly to the target job's highest-signal requirements.

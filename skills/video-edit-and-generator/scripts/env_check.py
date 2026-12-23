@@ -10,9 +10,17 @@ import os
 import platform
 import shutil
 import subprocess
+import sys
 import urllib.error
 import urllib.request
+from pathlib import Path
 from typing import Any
+
+_SCRIPT_DIR = str(Path(__file__).resolve().parent)
+if _SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPT_DIR)
+
+from ffmpeg_resolver import resolve_binary
 
 
 def _run_version(cmd: list[str]) -> str | None:
@@ -32,8 +40,8 @@ def _run_version(cmd: list[str]) -> str | None:
 
 
 def _check_cli(name: str, version_args: list[str], required: bool = False) -> dict[str, Any]:
-    """Check whether a CLI binary is installed on PATH."""
-    path = shutil.which(name)
+    """Check whether a CLI binary is installed on PATH or known package paths."""
+    path = resolve_binary(name) if name in {"ffmpeg", "ffprobe"} else shutil.which(name)
     if not path:
         return {
             "name": name,

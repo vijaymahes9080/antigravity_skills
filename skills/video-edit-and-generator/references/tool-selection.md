@@ -17,7 +17,7 @@ Never force every technology into every task. Select the simplest, most determin
 | **Speech-to-Text & Captions** | `faster-whisper` / `whisper.cpp` | User-provided `.srt`/`.vtt` | Never fabricate timestamps without audio analysis |
 | **Voiceover (TTS)** | **Kokoro-TTS** (local) / `edge-tts` (online) | User-configured API (ElevenLabs/OpenAI) | Never claim API TTS works without credentials |
 | **Upscaling / Frame Interp** | **Real-ESRGAN / RIFE** (GPU) | FFmpeg `lanczos` + `minterpolate` (CPU) | Avoid neural upscaling on CPU-only hosts |
-| **Quality Assurance** | `render_validator.py` (FFprobe + FFmpeg) | File + header validation (if no FFmpeg) | **Never skip QA** |
+| **Quality Assurance** | `render_validator.py` (FFprobe + FFmpeg 16-Point Gate + Contact Sheet) | None — missing FFmpeg emits `REJECT` | **Never skip QA** |
 
 ---
 
@@ -31,4 +31,4 @@ Never force every technology into every task. Select the simplest, most determin
 3. **No Remotion / Node Installed:**
    - Route motion graphics to FFmpeg `drawtext` / `overlay` / `zoompan` filtergraphs or MoviePy.
 4. **No FFmpeg Installed:**
-   - Report `ffmpeg` as `MISSING` in `env_check.py`, provide exact install command (`winget install Gyan.FFmpeg` / `apt install ffmpeg` / `brew install ffmpeg`), and do not fabricate render outputs.
+   - Report `ffmpeg` as `MISSING_REQUIRED` in `env_check.py`, provide exact install command (`winget install Gyan.FFmpeg` / `apt install ffmpeg` / `brew install ffmpeg`), reject renders in `render_validator.py`, and never fabricate render outputs.

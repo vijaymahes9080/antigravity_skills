@@ -328,3 +328,9 @@ Focus on generating maintainable, comprehensive tests that catch bugs early and 
 - **Developer Workflow (`gh` / `git`)**: Run the targeted test file first (`npx vitest run <file>` or `pytest <file> -v`), then the full suite before `git commit`.
 - **Creative Heuristic**: Write table-driven / parameterized tests for boundary values (null, empty, max-int, Unicode, concurrent calls) to catch 80% of edge cases in 20% of the code.
 - **Concrete Verification Gate**: 100% of newly generated tests pass deterministically with zero skipped/relaxed assertions and zero network/filesystem side effects.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Behavior Over Implementation**: Assert observable contracts and invariants, never private helper calls—your tests must survive bold refactors without turning red.
+- **Deterministic Time, RNG & IO**: Freeze clocks, seed PRNGs, and inject boundary doubles so a test passes identically on a laptop in 2026 and a cloud runner in 2040.
+- **Creative Leverage**: Pair classic example tests with **property-based testing** (Hypothesis / fast-check) and lightweight **mutation checks** to expose blind spots human authors never imagine.
+- **Clean Boundary**: Pure logic lives here; interactive live exploration belongs in `playwright-cli` and full browser journeys in `testing-playwright-browser-automation`.

@@ -64,3 +64,8 @@ description: Master Java 21+ and Java 25 modern features including Virtual Threa
 ## 6. Anti-Patterns & Edge Cases
 - **Pooling Virtual Threads**: Wrapping virtual threads in `Executors.newFixedThreadPool()` defeats Project Loom's lightweight task-per-request model.
 - **`synchronized` + Blocking I/O**: Causes carrier thread pinning in Java 21 (mitigated in Java 24+, but still avoid in Java 21 LTS).
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Modern Simplicity**: Leverage records, sealed interfaces, pattern matching, and Java 21+/25 Virtual Threads to write crisp, maintainable high-throughput code without reactive-callback gymnastics.
+- **Memory & GC Hygiene**: Profile allocation rates, pin thread-locals safely with Scoped Values, keep connection pools bounded, and monitor p99 tail latency under real load.
+- **Cloud-Native Packaging**: Tune container CPU/memory limits, health/readiness probes, and startup time (AOT/CRaC where justified).

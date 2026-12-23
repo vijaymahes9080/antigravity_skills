@@ -76,3 +76,8 @@ export async function createUserHandler(req: Request, res: Response): Promise<vo
 - **Anti-Pattern**: Downgrading `tsconfig.json` `strict` mode to silence compiler errors.
 - **Anti-Pattern**: Unbounded regexes on untrusted input (ReDoS) or recursive object merges without `Object.hasOwn()` (Prototype Pollution).
 - **Edge Case**: `ERR_REQUIRE_ESM` under `NodeNext`—ensure relative ESM imports use `.js` extensions in TypeScript source.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Types at Compile Time, Schemas at Runtime**: Pair strict TypeScript (`strict`, `noUncheckedIndexedAccess`) with runtime validators (Zod/Valibot) at every API, env, and queue boundary.
+- **Event-Loop & Memory Discipline**: Use native ESM, bounded concurrency, AbortSignals for cancellation, streaming for large payloads, and clean shutdown handlers.
+- **Zero Dependency Bloat**: Prefer modern built-in Node APIs (`fetch`, `node:test`, `crypto`, `util`) before pulling fragile micro-packages.

@@ -84,3 +84,8 @@ description: Systematic hypothesis-driven root-cause debugging, AST-level trace 
 - **Symptom Suppression**: Wrapping a buggy call in `try { ... } catch (e) {}` or adding arbitrary `sleep()` calls to hide race conditions.
 - **Drive-By Refactoring**: Rewriting surrounding functions, changing import ordering, or running auto-formatters on the whole file during a bugfix.
 - **Flaky / Timing-Dependent Bugs**: If a bug only reproduces under concurrency, use stress loops (`pytest --count=50` or `go test -race -count=100`) to prove the fix holds deterministically.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Hypothesis Over Guessing**: Reproduce deterministically, isolate the smallest failing case, read real stack traces/logs, and test *one* falsifiable hypothesis at a time.
+- **Surgical Fix, Zero Collateral**: Fix the true root cause with the minimal diff—never silence exceptions, add arbitrary sleeps, or refactor unrelated code mid-debug.
+- **Regression Lock**: Leave behind a fast test proving the exact bug cannot silently return.

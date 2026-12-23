@@ -63,3 +63,8 @@ description: >-
 - **Context Bloat**: Marking every rule `always_on` instead of `model_decision`, exhausting the context window.
 - **Name Mismatch**: Setting `name:` in `SKILL.md` frontmatter different from the directory name, causing discovery/override mismatches.
 - **Stale References**: Linking to moved or deleted `./docs/*.md` files without verifying their existence.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Progressive Disclosure Discipline**: Keep `SKILL.md` concise (~120–200 lines) with trigger-rich `description:` frontmatter; push deep catalogs and scripts into `./references/` and `./scripts/`.
+- **Minimal `always_on` Surface**: Reserve `always_on` rules strictly for universal invariants—scope domain rules with `model_decision` to protect the context window.
+- **Zero Shadowing Bugs**: Audit workspace `.agents/` vs. global `~/.gemini/config/` precedence and verify `name:` matches the directory name exactly.

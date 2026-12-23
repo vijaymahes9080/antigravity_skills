@@ -76,3 +76,8 @@ jobs:
 - **Anti-Pattern**: Using mutable `@v4` or `@main` tags for third-party actions in security-sensitive repos.
 - **Anti-Pattern**: Hardcoding tokens or secrets in workflow YAML instead of `${{ secrets.SECRET_NAME }}`.
 - **Edge Case**: Stale or corrupted dependency cache—include a `v1-` prefix in cache keys so maintainers can bust caches without changing lockfiles.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Fast, Deterministic, Least-Privilege**: Pin third-party Actions to full commit SHAs, grant minimal `permissions:`, cache intelligently, parallelize independent jobs, and cancel superseded PR runs.
+- **Zero-Downtime Delivery**: Automate progressive rollouts, health gates, and one-click rollback—shipping fast means making recovery boring.
+- **Reusable Golden Workflows**: Extract shared CI templates across repos so security/lint/test upgrades propagate once.

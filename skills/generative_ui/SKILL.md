@@ -57,3 +57,8 @@ description: How to render rich interactive HTML widgets inline in the chat or a
 ## 6. Anti-Patterns & Edge Cases
 - **Anti-Pattern**: Loading Chart.js/D3/Three.js from unpkg/jsdelivr (blocked by CSP—write lightweight inline SVG/Canvas or vanilla JS instead).
 - **Anti-Pattern**: Hardcoding `text-white` or `bg-slate-900` (breaks light-mode contrast).
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Progressive Interactive Clarity**: Render visuals that *teach and let users manipulate parameters*—live sliders, toggles, state transitions, and diagrams beat walls of prose every time.
+- **Theme & Accessibility Native**: Match host dark/light polarity, maintain high contrast, support keyboard controls, and keep layouts responsive without horizontal scroll.
+- **Zero Dead Widgets**: Every visible control must update the visualization smoothly and reflect accurate underlying math/data.

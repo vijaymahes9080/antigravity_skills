@@ -54,3 +54,8 @@ metadata:
 
 ## Anti-Patterns to Avoid
 - **Stale Docs**: Documenting endpoints or payloads that diverge from the actual backend route handlers.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Contract-First Design**: Treat OpenAPI 3.1 as the single source of truth that generates server stubs, typed SDKs, contract tests, and interactive docs—documentation never drifts from reality.
+- **Developer Empathy**: Optimize for time-to-first-200—show copy-pasteable `curl`/TS/Python snippets, realistic error payloads (RFC 9457), pagination rules, and idempotency semantics.
+- **Evergreen Compatibility**: Design additive, non-breaking evolutions with clear deprecation windows and changelog visibility.

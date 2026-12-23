@@ -75,3 +75,8 @@ When the user wants to learn or test their knowledge:
 - **Vibe-Coding Prototype Trap**: Shipping Layers 1–3 (UI + basic API + DB) to production without Layers 4–13, leading to leaked keys, runaway LLM bills, or cross-tenant data exposure.
 - **Unbounded Streaming / Missing Timeouts**: Calling LLM APIs without request timeouts, abort signals, or fallback models when upstream providers degrade.
 - **Raw HTML Rendering of LLM Output**: Rendering unescaped model output as HTML, creating XSS vulnerabilities.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Production Over Demo**: Prototype magic collapses without the 13 boring layers—explicit timeouts, rate limits, fallback models, RLS/tenant isolation, structured tracing, cost caps, and graceful degradation.
+- **Prompt/Model Version Control**: Version prompts, eval datasets, and model IDs like database migrations; shadow-test new models on real traffic before cutting over.
+- **Unit-Cost Economics**: Track tokens, latency (`TTFT`/`p95`), and cost *per successful business outcome* so scaling users never silently bankrupts margins.

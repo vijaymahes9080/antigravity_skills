@@ -67,3 +67,8 @@ description: High-throughput low-latency GPU inference serving, continuous batch
 ## 6. Anti-Patterns & Edge Cases
 - **CUDA OOM During Prefill**: Lower `--max-num-batched-tokens` and reduce `--gpu-memory-utilization` to `0.88`.
 - **KV-Cache Exhaustion**: Alert on `vllm:num_requests_waiting > 0` and autoscale replicas via HPA.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Throughput–Latency Pareto Tuning**: Balance `TTFT` vs. `ITL` intentionally using continuous batching, prefix/KV-cache reuse, speculative decoding, and precision-aware quantization (`FP8`/`AWQ`/`INT4`) validated against task evals.
+- **Capacity Safety**: Always size for bursty tail traffic, expose GPU utilization + KV-cache saturation metrics, and autoscale with warm pools to avoid cold-start cliffs.
+- **Portability**: Keep serving APIs OpenAI/standard-compatible behind a thin router so hardware or engine migrations (vLLM, TensorRT-LLM, SGLang) require zero app rewrites.

@@ -532,3 +532,8 @@ def evaluate_rag_system(qa_chain, test_cases):
 - **Developer Workflow (`gh` / `git`)**: Track chunking parameters, embedding model IDs, and retrieval eval scores in `git` so every RAG change is benchmarked against a golden QA dataset before merging.
 - **Creative Heuristic**: Always run a hybrid BM25 + dense vector baseline with Reciprocal Rank Fusion (RRF) before tuning complex rerankers—it fixes 70% of exact-match/acronym retrieval failures.
 - **Concrete Verification Gate**: Recall@k, MRR, and faithfulness/groundedness metrics meet target thresholds on the golden evaluation set with zero ungrounded hallucinations.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Retrieval Quality Beats Prompt Tricks**: 80% of RAG hallucinations are retrieval failures—benchmark `Recall@k`/`MRR` with **hybrid BM25 + dense vectors + cross-encoder reranking** before touching generation prompts.
+- **Structure-Aware Chunking**: Preserve headings, tables, code blocks, and rich metadata (source, timestamp, ACL tenant) so every answer carries auditable, verifiable citations.
+- **Zero-Leak Security**: Enforce document-level permissions *inside* the retrieval query filter before any chunk enters LLM context.

@@ -64,3 +64,8 @@ jobs:
 ## 6. Anti-Patterns & Edge Cases
 - **Spot Without Interruption Handling**: Running stateful/non-idempotent workloads on Spot without AWS Node Termination Handler or pre-drain hooks.
 - **Unprotected CUR Buckets**: Leaving Cost and Usage Reports (containing business metrics and ARNs) in publicly readable buckets.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Unit Economics First**: Track cloud spend *per customer, request, or job* rather than raw monthly bills—growth spending is healthy; runaway waste is not.
+- **Rightsize Before Committing**: Eliminate zombie resources, tune autoscaling/storage tiering, and cache expensive compute *before* locking in Reserved/Savings commitments.
+- **Real-Time Anomaly Alerts**: Catch runaway loops, misconfigured retries, or egress spikes within minutes instead of reading a shock invoice 30 days later.

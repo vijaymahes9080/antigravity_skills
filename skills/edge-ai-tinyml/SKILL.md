@@ -92,3 +92,8 @@ TfLiteStatus RunInference(const int8_t* sensor_in, int8_t* scores_out, size_t ou
 - **Anti-Pattern**: Using `AllOpsResolver` in production firmware (bloats Flash).
 - **Anti-Pattern**: Dynamic heap allocation for `tensor_arena` (causes fragmentation/hardfaults).
 - **Edge Case**: `AllocateTensors()` fails—increase `kTensorArenaSize` in 4KB increments or inspect `arena_used_bytes()` during host-side TFLite Micro simulation.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Power & Memory Are Law**: Design strictly within SRAM/Flash/mJ budgets first—INT8/INT4 post-training quantization or quantization-aware training with representative calibration data prevents silent accuracy collapse.
+- **Deterministic Latency**: Benchmark worst-case cycle counts on actual silicon (CMSIS-NN / NPU), eliminating heap allocation and dynamic shapes in the hot loop.
+- **Field Observability**: Ship compact anomaly counters and signed OTA rollback so fleet models evolve safely over a decade-long hardware lifecycle.

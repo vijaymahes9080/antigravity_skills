@@ -59,3 +59,8 @@ description: Guidelines for interacting with GitHub and request permissions from
 
 ## Anti-Patterns to Avoid
 - **Blind Force-Push**: Running `git push --force` or overwriting shared history without explicit approval.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Minimum Scope Always**: Request only the exact GitHub token scopes/repo permissions needed for the active task and avoid wildcard admin grants.
+- **Verify Before Mutating**: Inspect target repo, branch protection, PR state, and dry-run diffs before pushing, commenting, merging, or tagging.
+- **Transparent Audit Trail**: Document every external mutation cleanly so collaborators can review and revert without guesswork.

@@ -67,3 +67,8 @@ promtool check rules alerts.yaml
 ## 6. Anti-Patterns & Edge Cases
 - **Pager Fatigue**: Never page on non-actionable warnings, transient spikes, or raw CPU thresholds.
 - **High-Cardinality Labels**: Never put `user_id`, `request_id`, or raw URLs with query strings into Prometheus labels.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **SLOs Drive Priorities**: Measure user-facing SLIs (availability, latency, correctness) and spend error budgets intentionally—balance velocity against reliability with math, not emotion.
+- **Eliminate Toil Systematically**: If you do the same manual operational fix twice, automate it with guardrails and observability.
+- **Blameless Learning**: Postmortems fix *systems and feedback loops*, never individuals—every incident leaves behind a permanent detector or safeguard.

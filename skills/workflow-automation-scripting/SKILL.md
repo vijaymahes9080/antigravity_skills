@@ -71,3 +71,8 @@ def process_records(input_path: Path, output_path: Path, dry_run: bool = False) 
 ## 6. Anti-Patterns & Edge Cases
 - **Anti-Pattern**: Modifying input files in-place without backup or atomic `.tmp` swap.
 - **Edge Case**: Windows vs. POSIX line endings (`\r\n` vs `\n`)—always open CSVs with `newline=""` in Python `csv` module.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Dry-Run & Idempotency First**: Every batch script must support safe preview (`--dry-run`), skip already-processed items cleanly, and write atomically (temp file → rename) to prevent corrupted partial outputs.
+- **Cross-Platform Hygiene**: Handle Windows PowerShell paths, UTF-8 encoding, spaces in filenames, and explicit exit codes cleanly—zero brittle shell-quoting assumptions.
+- **Structured Logging**: Emit clear counts (`processed / skipped / failed`) and actionable error messages so unattended runs diagnose themselves.

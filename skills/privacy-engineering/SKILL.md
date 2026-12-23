@@ -70,3 +70,8 @@ class PrivacyShield:
 - **Anti-Pattern**: Storing encryption keys in the same database table as encrypted PII.
 - **Anti-Pattern**: Using reversible base64/MD5 without a secret salt as "anonymization" (vulnerable to rainbow-table reversal).
 - **Edge Case**: Quasi-identifier linkage attacks—apply k-Anonymity or differential privacy noise to analytical exports.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Data Minimization Is Ultimate Security**: The safest PII is data you never collected—enforce strict purpose limitation, TTL retention, and automated deletion pipelines by design.
+- **Layered De-Identification**: Combine tokenization/masking in logs, k-anonymity/differential privacy for analytics, and strict tenant boundaries across AI/RAG stores.
+- **Compliance as Code**: Build GDPR/CCPA/DPDP DSAR export/erasure flows early so audits become routine queries instead of fire drills.

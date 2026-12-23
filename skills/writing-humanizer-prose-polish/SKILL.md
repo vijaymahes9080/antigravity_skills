@@ -56,3 +56,8 @@ metadata:
 - **Mechanical Synonym Churn**: Swapping *"delve"* -> *"explore"* while keeping uniform 22-word sentences still reads synthetic.
 - **Forced Informality**: Never inject slang or casual contractions into formal, legal, or academic prose.
 - **Fabricating Concrete Details**: Never invent statistics or anecdotes to make vague text sound specific.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Clarity Is Respect**: Cut throat-clearing, inflated buzzwords, and rhythmic AI clichés—replace vague abstractions with concrete verbs, numbers, and real examples.
+- **Preserve Authentic Voice**: Keep the author's intent, technical accuracy, and natural cadence intact; never homogenize distinct personality into bland corporate beige.
+- **Read-Aloud Test**: Vary sentence length naturally and trim every sentence that doesn't move meaning forward.

@@ -6,9 +6,16 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import shutil
 import subprocess
+import sys
+from pathlib import Path
 from typing import Any
+
+_SCRIPT_DIR = str(Path(__file__).resolve().parent)
+if _SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPT_DIR)
+
+from ffmpeg_resolver import resolve_binary
 
 
 def _parse_fps(rate_str: str | None) -> float | None:
@@ -33,11 +40,11 @@ def inspect_media(file_path: str) -> dict[str, Any]:
     if not os.path.isfile(file_path):
         return {"ok": False, "error": f"File not found: {file_path}"}
 
-    ffprobe = shutil.which("ffprobe")
+    ffprobe = resolve_binary("ffprobe")
     if not ffprobe:
         return {
             "ok": False,
-            "error": "ffprobe not found on PATH. Install FFmpeg to inspect media.",
+            "error": "ffprobe not found on PATH or standard install locations. Install FFmpeg to inspect media.",
             "file_size_bytes": os.path.getsize(file_path),
         }
 

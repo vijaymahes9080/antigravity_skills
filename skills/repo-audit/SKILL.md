@@ -63,3 +63,8 @@ Check test harness presence, coverage metrics, dead code, unhandled exceptions, 
 ## 6. Anti-Patterns & Edge Cases
 - **Modifying Code During Audit**: Never refactor or "fix" files while running an audit pass.
 - **Generic Advice**: Avoid vague findings like "improve test coverage"; specify the exact untested module and risk.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Architecture First, Details Second**: Map module boundaries, dependency direction, runtime entrypoints, and data flows before listing micro-nits.
+- **Risk-Ranked Remediation Ledger**: Prioritize `P0` security/correctness/data-loss risks ahead of `P1` reliability, `P2` perf/debt, and `P3` style—every finding carries exact file/line evidence and fix effort.
+- **Preserve Working Flow**: Distinguish real defects from intentional trade-offs so audits unblock teams instead of demoralizing them.

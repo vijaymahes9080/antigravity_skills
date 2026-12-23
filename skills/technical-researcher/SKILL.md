@@ -56,3 +56,8 @@ Format findings with formal citations, persistent identifiers (DOIs, arXiv IDs, 
 ## 6. Anti-Patterns & Edge Cases
 - **Citation Hallucination**: Never invent a DOI, arXiv ID, or benchmark number from memory; verify via `search_web`.
 - **Stale Technology Claims**: Always note the publication/release date; a 2022 benchmark may be obsolete today.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Primary Sources Only**: Verify claims against official specs, papers, release notes, and real benchmarks—flag outdated training-data assumptions and unverified blog lore explicitly.
+- **Structured Skepticism**: Compare competing approaches across clear axes (correctness, latency, cost, maintenance, lock-in) and note what would change your recommendation.
+- **Traceable Citations**: Cite exact URLs/dates/versions so every decision remains auditable months later.

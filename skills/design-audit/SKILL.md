@@ -68,3 +68,8 @@ This Master skill unifies:
 - **Live DOM & Responsive Inspection**: Zero-console-error checks, computed style inspection, and `375px`/`1440px` viewport verification (`design-live`).
 - **Worst-Case Edge-Case Stress Testing**: 1-char names, 80-char unbreakable strings, zero-item states, `99,999+` counts, RTL/non-Latin text, and overflow/truncation gates (`frontend-ui-edge-case-testing`).
 - **Pre-Merge & Guidelines Gate**: WCAG 2.2 AA/AAA, Web Interface Guidelines, and design-system token compliance (`design-review`, `design-test`, `frontend-web-interface-guidelines`).
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Ruthless User-Eye Critique**: Audit hierarchy, contrast, spacing rhythm, responsive resilience, keyboard navigation, and completeness of *every* state (loading, empty, error, disabled, overflow).
+- **Actionable Severity Ranking**: Separate P0 usability/a11y blockers from P2 polish—attach exact file/line fixes rather than vague aesthetic opinions.
+- **Verify After Fix**: Re-capture rendered views (desktop + mobile) to prove regressions didn't sneak in.

@@ -34,7 +34,7 @@
                                       ▼
                         ┌───────────────────────────┐
                         │ Quality Assurance Agent   │
-                        │ (15-Point Gate + Report)  │
+                        │ (16-Point Gate + Visual) │
                         └───────────────────────────┘
 ```
 
@@ -51,7 +51,7 @@
 | 5 | **Motion Graphics** | Script, `scenes[]`, design tokens | Remotion `.tsx` compositions or HyperFrames HTML/GSAP scenes, rendered overlays | Deterministic frame-count matches manifest `fps * duration` |
 | 6 | **Audio** | Script, raw audio, music/SFX | Voiceover WAV, `.srt`/`.ass` subtitles, mixed/ducked master audio (`-14 LUFS`) | No clipping (`< -1.0 dBTP`), synced to `scenes[]` |
 | 7 | **Cinematography & VFX** | Timeline clips, Blender scripts, LUTs | Color-graded, keyed, composited, and reframed master render | Consistent color space (`yuv420p` / Rec.709) and safe margins |
-| 8 | **Quality Assurance** | Rendered video file + `project-manifest.json` | `reports/video_quality_report.md`, `qa_results` (`PASS` / `REJECT`) | All 15 technical checks pass |
+| 8 | **Quality Assurance** | Rendered video file + `project-manifest.json` | `reports/video_quality_report.md`, contact sheet, `qa_results` (`PASS` / `REJECT`) | All 16 technical checks & visual inspection pass |
 
 ---
 

@@ -58,3 +58,8 @@ class QuantumSafeKEM:
 ## 6. Anti-Patterns & Edge Cases
 - **Anti-Pattern**: Deploying pure PQC without classical hybrid fallback during early transition (exposes systems to novel PQC implementation bugs).
 - **Edge Case**: Larger PQC key/signature sizes (ML-DSA signatures are ~2.4KB+)—verify MTU, HTTP header limits, and certificate chain buffers.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Crypto-Agility First**: Decouple algorithms behind clean abstractions and maintain a live cryptographic inventory (keys, certs, TLS, long-lived archives)—migration speed beats guessing exact Q-Day dates.
+- **Defend Harvest-Now-Decrypt-Later**: Prioritize hybrid classical + NIST PQC (`FIPS 203 ML-KEM`, `FIPS 204 ML-DSA`, `FIPS 205 SLH-DSA`) on high-sensitivity, long-retention data paths.
+- **Honest Risk Triage**: Focus effort on asymmetric public-key rotation and certificate/MTU compatibility rather than premature symmetric-key panic.

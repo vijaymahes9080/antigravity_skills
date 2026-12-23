@@ -262,3 +262,8 @@ python -m unittest scripts/test_engine.py -v
 - **Developer Workflow (`gh` / `git`)**: Store generated assets in `assets/` or `public/images/` with deterministic filenames; verify binary sizes with `git status` before committing.
 - **Creative Heuristic**: For crisp UI icons, diagrams, and hero illustrations, generate clean semantic SVG first, then rasterize to PNG/WebP at 2x DPI only when bitmap output is explicitly required.
 - **Concrete Verification Gate**: Zero local model/package installations, valid non-zero-byte output file, exact requested dimensions/aspect ratio, and visual inspection via `read_file` on the generated image.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Art-Direct Before Prompting**: Specify subject, composition, lighting, lens/perspective, palette, texture, aspect ratio, and negative constraints explicitly—vague prompts yield generic slop.
+- **Verify Pixels Honestly**: Inspect generated assets visually for text glitches, anatomy, lighting consistency, clipping, and resolution before shipping.
+- **Zero-Bloat Delivery**: Respect zero-local-install policies when applicable, optimize output formats (WebP/PNG/SVG honestly), and separate static renders (`image-generate`) from interactive 3D (`3d`).

@@ -64,3 +64,8 @@ INT4 (AWQ) & 4.6 & 16.8 & 6.04 \\
 ## 6. Anti-Patterns & Edge Cases
 - **Placeholder Citations**: Never leave `[CITATION NEEDED]` or fabricated DOIs; verify via `search_web` / Crossref before inserting.
 - **Unexplained Tables**: Never drop a table or figure without interpreting its key takeaways in the body text.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Precision & Falsifiability**: State hypotheses, methodology, assumptions, limitations, and statistical rigor explicitly—never dress weak correlations up as breakthroughs.
+- **Publication-Grade Typography**: Use clean LaTeX math, consistent notation tables, legible figures with self-contained captions, and verified BibTeX/APA citations.
+- **Zero Fabricated References**: Every cited paper, metric, and benchmark must come from real verified sources.

@@ -67,3 +67,8 @@ description: Architect and operate Internal Developer Platforms (IDPs), Backstag
 ## 6. Anti-Patterns & Edge Cases
 - **Snowflake Templates**: Requiring manual post-scaffold edits defeats the golden path—automate all wiring.
 - **Jinja/Nunjucks Syntax Errors**: Validate template expressions locally before merging.
+
+## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
+- **Golden Paths Over Iron Gates**: Make the secure, observable, fast path the *easiest* path for developers—self-service templates beat ticket queues every time.
+- **Measure Developer Flow**: Track lead time, deploy frequency, change failure rate, and MTTR alongside qualitative DevEx friction—prune platforms that slow shipping.
+- **Treat the Platform as a Product**: Version internal APIs, document migration paths, and earn adoption through reliability and ergonomics.
