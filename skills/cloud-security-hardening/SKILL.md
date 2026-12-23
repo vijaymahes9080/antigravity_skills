@@ -1,80 +1,66 @@
 ---
 name: cloud-security-hardening
-description: Cloud security posture management (CSPM), CIS benchmarks, IAM least-privilege policies, secret management with HashiCorp Vault/AWS Secrets Manager, and infrastructure-as-code hardening.
+description: Cloud security posture management (CSPM), CIS AWS/GCP/Kubernetes benchmarks, OIDC workload identity federation, OpenBao/HashiCorp Vault dynamic secrets, IAM privilege-graph hardening, and IaC policy-as-code gates.
 ---
 
-# Master Cloud Infrastructure Security & IAM Hardening
+# Cloud Security Posture, Workload Identity & IaC Hardening
 
-## 1. Intended Role & Domain
-- **Primary Domain**: Cybersecurity & Cloud Infrastructure Engineering
-- **Target Roles**: Cloud Security Engineer, DevSecOps Architect, Infrastructure Automation Engineer
-- **Architectural Layer**: Layer 2 (Specialized Technical Skills)
+Long-lived IAM access keys and permissive Terraform modules turn a minor container exploit into full account takeover. Modern cloud defense treats workload identity as the perimeter, replaces static secrets with short-lived dynamic leases, and blocks misconfigured Infrastructure-as-Code before `terraform apply` ever touches production.
 
-## 2. Activation Conditions & Exclusions
-- **Direct Triggers**: "cloud security", "iam hardening", "least privilege aws", "cis benchmark", "secret management vault", "terraform security scan", "cspm".
-- **Contextual Inferences**: IaC repositories (Terraform, OpenTofu, CloudFormation, Pulumi, Kubernetes manifests), multi-cloud IAM policy reviews.
-- **Chained Predecessors**: `appsec-owasp-audit`, `task-decomposition`.
-- **Explicit Exclusions**:
-  - Do NOT use for application-level UI design, client-side styling, or local-only SQLite databases with no cloud infrastructure.
+## 1. Activation Scope & Cross-Skill Handoffs
+- **Activate for**: IAM least-privilege refactoring, OIDC/IRSA/Workload Identity setup, OpenBao or AWS Secrets Manager dynamic secret rotation, CIS Benchmarks (AWS, GCP, EKS, Kubernetes), KMS encryption, VPC/egress segmentation, and IaC policy-as-code (`trivy`, `checkov`, OPA/Rego).
+- **Delegate via `/automatic-choose-skills`**:
+  - Source-code injection/SSRF flaws inside app workloads -> `appsec-owasp-audit`
+  - Non-root/distroless container image hardening -> `docker-containerization`
+  - GitHub Actions OIDC runner & workflow SHA pinning -> `devops-ci-cd-github`
+  - Post-quantum TLS & KMS key lifecycle planning -> `quantum-computing-readiness`
+- **Out of scope**: Pure application UI styling, local SQLite dev databases without cloud IAM/infra, or unauthenticated external scanning.
 
-## 3. Real-Time Execution & Research Workflow
+## 2. Production War Stories & Non-Obvious Failure Modes
+- **The `iam:PassRole` + `ec2:RunInstances` Escalation Ladder**: An engineer granted a CI deploy role `"Effect": "Allow", "Action": ["ec2:RunInstances", "iam:PassRole"], "Resource": "*"` while blocking `iam:CreateUser`. An attacker who popped the CI runner spawned a micro EC2 instance attached to an existing `AdminRole` instance profile and queried IMDS for administrator tokens. Restrict `iam:PassRole` with explicit ARN lists and `iam:PassedToService` conditions.
+- **IMDSv1 SSRF Harvest from a Single Webhook**: A Kubernetes pod running an unauthenticated SSRF bug fetched `http://169.254.169.254/latest/meta-data/iam/security-credentials/`, harvesting the EKS node role that had `s3:*` across all buckets. Enforce **IMDSv2** (`http_tokens = "required"`, `http_put_response_hop_limit = 1`) on every launch template so container namespaces cannot reach host metadata, and move pods to EKS Pod Identity / IRSA.
+- **Leaked Secrets Inside Remote `.tfstate` JSON**: Storing DB passwords or TLS private keys in Terraform `resource` attributes writes them in **cleartext** inside `terraform.tfstate`—even when marked `sensitive = true`. Encrypt remote state buckets with Customer-Managed KMS keys (CMK), block public access, restrict state-bucket reads to break-glass/CI roles, and generate runtime DB credentials dynamically inside **OpenBao** (the Linux Foundation open-source Vault fork) or AWS Secrets Manager.
 
-### Step 1: Live Environment Probe & Non-Destructive IaC Static Security Scan
-- Probe active cloud/IaC tooling and run Checkov or Trivy across Terraform/Kubernetes manifests to establish a baseline:
-  ```bash
-  aws sts get-caller-identity 2>/dev/null; terraform version 2>/dev/null
-  checkov -d . --framework terraform 2>/dev/null || trivy config . 2>/dev/null || echo "Run manual IaC audit"
-  ```
-- Use `search_web` to verify the latest CIS Benchmark version, AWS/GCP/Azure managed policy deprecations, and recent IaC provider CVEs.
+## 3. Core Mental Model: Privilege-Graph Blast-Radius Containment
+Evaluate cloud permissions as a **directed attack graph**, not isolated JSON statements:
+1. **Eliminate Static Credentials**: Replace every `AKIA...` key, GCP JSON keyfile, and long-lived DB password with OIDC workload federation and dynamic short-lived leases (TTL 15m–1h).
+2. **Bind Identity to Cryptographic Provenance**: Pin trust policies to exact OIDC `sub` claims (repo + branch/environment) and Kubernetes `namespace:serviceaccount` tuples.
+3. **Segment Blast Radius by Account & VPC**: Separate prod, staging, and shared-security accounts/projects; enforce `NetworkPolicy` default-deny and private VPC endpoints so a compromised pod cannot pivot laterally or exfiltrate over open internet egress.
+4. **Verify Before Revoking**: Query CloudTrail / IAM Access Analyzer (`LastAccessed`) before tightening legacy production roles so least-privilege rollouts never cause self-inflicted outages.
 
-### Step 2: IAM Least-Privilege & Workload Identity
-- Eliminate `Action: "*"` and `Resource: "*"` wildcards; scope actions to specific ARNs and conditions.
-- Replace long-lived static access keys with IRSA (EKS), Workload Identity (GKE), or OIDC federation:
-  ```json
-  {
-    "Version": "2012-10-17",
-    "Statement": [
-      {
-        "Sid": "AllowSpecificS3BucketReadWrite",
-        "Effect": "Allow",
-        "Action": ["s3:GetObject", "s3:PutObject", "s3:ListBucket"],
-        "Resource": [
-          "arn:aws:s3:::production-app-assets-2026",
-          "arn:aws:s3:::production-app-assets-2026/*"
-        ],
-        "Condition": {
-          "Bool": { "aws:SecureTransport": "true" }
-        }
-      }
-    ]
-  }
-  ```
+## 4. Real-Time Assessment & Hardening Workflow
 
-### Step 3: Storage, Encryption & Network Segmentation
-- Enforce Customer-Managed Keys (CMK) via KMS for all S3/GCS buckets, EBS volumes, and RDS instances.
-- Block public access (`block_public_acls = true`, `block_public_policy = true`) and enforce TLS (`aws:SecureTransport`).
-- Remove `0.0.0.0/0` ingress on management ports (SSH 22, RDP 3389); use SSM Session Manager or Bastion/Tailscale.
+### Step 1: Probe Active Cloud Context & Run Non-Destructive IaC Scans
+```bash
+aws sts get-caller-identity 2>/dev/null; terraform version 2>/dev/null; kubectl config current-context 2>/dev/null
+trivy config . --severity HIGH,CRITICAL
+checkov -d . --framework terraform,kubernetes --compact
+```
+Verify current CIS AWS/Kubernetes Benchmark versions and provider deprecations with `search_web` before writing remediation diffs.
 
-### Step 4: Dynamic Secret Management
-- Migrate static secrets out of `.env` and Terraform variables into HashiCorp Vault or AWS Secrets Manager with automated rotation.
+### Step 2: Enforce Workload Identity & Least-Privilege IAM
+Replace static keys with OIDC federation and scope IAM policies to exact resource ARNs, `aws:SecureTransport`, and `iam:PassedToService`. See [Workload Identity & OpenBao Architecture](references/workload-identity-and-openbao.md).
 
-## 4. Efficiency, Effectiveness & Creativity
-- **CloudTrail-Driven Policy Tightening**: Before revoking production IAM permissions, query CloudTrail / IAM Access Analyzer to confirm active API usage and prevent service outages.
-- **Policy-as-Code Gates**: Embed `trivy config --severity CRITICAL,HIGH --exit-code 1` in CI/CD PR checks so insecure IaC never merges.
+### Step 3: Lock Storage, KMS Encryption, IMDSv2 & Network Policies
+- Require `block_public_acls`, `block_public_policy`, `ignore_public_acls`, `restrict_public_buckets`, and CMK KMS encryption on all object stores and remote state backends.
+- Eliminate `0.0.0.0/0` ingress on SSH (`22`), RDP (`3389`), and database ports; route operator access through AWS SSM Session Manager or identity-aware proxies.
+- Enforce Kubernetes Pod Security Standards (`restricted` profile: `runAsNonRoot: true`, `allowPrivilegeEscalation: false`, `capabilities.drop: ["ALL"]`, `readOnlyRootFilesystem: true`).
 
-## 5. Verification Gates & Quality Standards
-- **IaC Validation Gate**:
-  ```bash
-  terraform validate
-  trivy config ./terraform/ --severity CRITICAL,HIGH
-  ```
-- **CIS Compliance Gate**: Zero critical/high misconfigurations; all storage encrypted at rest and in transit; zero public management ports.
+### Step 4: Automate Policy-as-Code CI Gates
+Block insecure Terraform/Kubernetes PRs automatically with `trivy config --exit-code 1` and OPA/Conftest Rego policies documented in [IaC CIS Benchmarks & OPA Policy Gates](references/iac-cis-and-opa-policies.md).
 
-## 6. Anti-Patterns & Edge Cases
-- **Plaintext Secrets in State**: Never commit `.tfstate`, `.aws/credentials`, or unencrypted secrets to Git; use remote encrypted state backends (S3 + DynamoDB lock + KMS).
-- **`AccessDeniedException` After Hardening**: Inspect CloudTrail event logs for the exact missing API action and add it surgically rather than reverting to `*`.
+## 5. Deep Reference Guides
+- [Workload Identity & OpenBao Architecture](references/workload-identity-and-openbao.md) — OIDC subject-claim pinning, EKS IRSA / Pod Identity, GCP Workload Identity, OpenBao Kubernetes auth + Raft HA + KMS auto-unseal, and External Secrets Operator (ESO).
+- [IaC CIS Benchmarks & OPA Policy Gates](references/iac-cis-and-opa-policies.md) — Hardened Terraform S3/IMDSv2/KMS modules, Kubernetes `restricted` Pod Security & `NetworkPolicy` templates, and executable Conftest/OPA Rego rules.
 
-## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
-- **Identity Is the New Perimeter**: Replace long-lived static keys with short-lived workload identities/OIDC, enforce least-privilege IAM, and isolate prod/staging accounts cleanly.
-- **Secure by Default IaC**: Encrypt at rest/in transit, lock down public egress/ingress, centralize immutable audit logs, and enforce policy-as-code in CI before apply.
-- **Blast-Radius Thinking**: Assume any single workload can be compromised—segment networks and secrets so containment is automatic.
+## 6. Antigravity Workflow Hooks (`/grill-me`, `/learn`, `/boost`)
+- **`/grill-me` (Pre-Hardening Interrogation)**: Clarify one constraint at a time with a recommended default: (1) cloud & secret broker stack (OpenBao + External Secrets Operator vs AWS Secrets Manager + EKS Pod Identity)? (2) blast-radius boundary (multi-account AWS Organizations vs single-account VPC/namespace isolation)? (3) egress posture (NAT/egress firewall allowlist vs VPC endpoints only)? (4) CI enforcement mode (advisory PR comment vs blocking `exit-code 1`)?
+- **`/boost` (Deep Blast-Radius Escalation)**: Trigger `/boost` when untangling transitive cross-account IAM `AssumeRole` chains, multi-cluster service-mesh mTLS trust domains, or zero-downtime rotation of live KMS/root keys.
+- **`/learn` (Post-Incident Guardrail Capture)**: After resolving a drift or over-privileged policy incident, codify the exact bad pattern into a Conftest/OPA Rego rule in `policy/` so CI rejects the misconfiguration permanently.
+
+## 7. Verification Gates & 2026–2040 Invariants
+- **Verification Gate**:
+  1. `terraform validate` and `trivy config . --severity CRITICAL,HIGH --exit-code 1` pass cleanly.
+  2. Zero static cloud access keys in Git, `.env`, or CI variables; all workload roles authenticate via OIDC/IRSA/Workload Identity with pinned `sub` claims.
+  3. IMDSv2 enforced (`http_put_response_hop_limit = 1`), zero `0.0.0.0/0` admin ports, and audit logs (`CloudTrail` / OpenBao audit device) stream to immutable encrypted storage.
+- **2026–2040 Invariants**: Ephemeral OIDC workload identities and SPIFFE/SPIRE cryptographic SVIDs replace static API keys; open-governance OpenBao + External Secrets Operator decouples apps from vendor lock-in; declarative OPA/Rego admission gates prevent misconfigurations before cloud APIs ever execute them.

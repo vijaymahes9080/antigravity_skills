@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the global `3d` Antigravity skill package structure and references."""
+"""Validate the `3d` Antigravity skill package structure, links, and completeness."""
 
 from __future__ import annotations
 
@@ -31,7 +31,29 @@ REQUIRED_EXAMPLES = [
 ]
 
 FRONTMATTER_RE = re.compile(r"^---\s*\n(.*?)\n---\s*\n", re.DOTALL)
-MARKDOWN_LINK_RE = re.compile(r"\[[^\]]+\]\((\./[^)]+)\)")
+FENCED_CODE_RE = re.compile(r"```.*?```", re.DOTALL)
+INLINE_CODE_RE = re.compile(r"`[^`]+`")
+MARKDOWN_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
+
+
+def _check_relative_links(md_path: Path, skill_root: Path, errors: list[str]) -> set[Path]:
+    """Validate relative markdown links inside `md_path` and return resolved targets."""
+    raw = md_path.read_text(encoding="utf-8")
+    stripped = INLINE_CODE_RE.sub("", FENCED_CODE_RE.sub("", raw))
+    resolved_targets: set[Path] = set()
+
+    for href in MARKDOWN_LINK_RE.findall(stripped):
+        clean_href = href.split("#", 1)[0].strip()
+        if not clean_href or clean_href.startswith(("http://", "https://", "mailto:")):
+            continue
+        target = (md_path.parent / clean_href).resolve()
+        if not target.is_file():
+            rel_src = md_path.relative_to(skill_root).as_posix()
+            errors.append(f"Broken relative link in {rel_src}: {href}")
+        else:
+            resolved_targets.add(target)
+
+    return resolved_targets
 
 
 def validate_skill(skill_root: Path) -> list[str]:
@@ -66,11 +88,21 @@ def validate_skill(skill_root: Path) -> list[str]:
         if not path.is_file() or path.stat().st_size == 0:
             errors.append(f"Missing or empty example: {path}")
 
-    # Verify all relative markdown links inside SKILL.md resolve to real files
-    for rel_link in MARKDOWN_LINK_RE.findall(content):
-        target = (skill_root / rel_link).resolve()
-        if not target.is_file():
-            errors.append(f"Broken relative link in SKILL.md: {rel_link}")
+    skill_links = _check_relative_links(skill_md, skill_root, errors)
+
+    # Dynamically verify every .md file in references/ and examples/ is non-empty,
+    # linked from SKILL.md, and has zero broken relative links of its own.
+    ref_files = sorted((skill_root / "references").glob("*.md"))
+    ex_files = sorted((skill_root / "examples").glob("*.md"))
+
+    for doc in [*ref_files, *ex_files]:
+        if doc.stat().st_size == 0:
+            errors.append(f"Empty markdown doc: {doc.relative_to(skill_root).as_posix()}")
+        if doc.resolve() not in skill_links:
+            errors.append(
+                f"Unlinked doc in SKILL.md: {doc.relative_to(skill_root).as_posix()}"
+            )
+        _check_relative_links(doc, skill_root, errors)
 
     return errors
 
@@ -84,8 +116,12 @@ def main() -> int:
             print(f"  - {err}")
         return 1
 
+    ref_count = len(list((skill_root / "references").glob("*.md")))
+    ex_count = len(list((skill_root / "examples").glob("*.md")))
     print(f"VALIDATION PASSED: {skill_root}")
-    print(f"  - SKILL.md frontmatter and {len(REQUIRED_REFERENCES)} references + {len(REQUIRED_EXAMPLES)} examples verified.")
+    print(
+        f"  - SKILL.md frontmatter, link integrity, and {ref_count} references + {ex_count} examples verified."
+    )
     return 0
 
 

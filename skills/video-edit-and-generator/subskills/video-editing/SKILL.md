@@ -18,7 +18,7 @@ description: >-
 - Automated Highlight Extraction
 
 ## Workflow
-1. **Inspect All Source Clips:** Run `python "C:\Users\vijay\.gemini\config\skills\video-edit-and-generator\scripts\media_inspector.py" "<clip>"` to record exact `width`, `height`, `fps`, `pix_fmt`, and `duration_sec`.
+1. **Inspect All Source Clips:** Run `python ../../scripts/media_inspector.py "<clip>"` to record exact `width`, `height`, `fps`, `pix_fmt`, and `duration_sec`.
 2. **Build EDL:** Document cuts, in/out points, and tracks (`V1`, `V2`, `A1`, `A2`) in `../../templates/editing-plan.md`. Export `.otio` if `opentimelineio` is installed and NLE interchange is requested.
 3. **Conform Streams:** Normalize `fps`, `sar=1:1`, `yuv420p`, and audio sample rate (`48000 Hz`) before concatenating or applying `xfade`.
 4. **Beat-Synced Pacing & Continuous Motion:**

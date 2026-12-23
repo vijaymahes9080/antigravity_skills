@@ -1,74 +1,69 @@
 ---
 name: modern-cpp
-description: Idiomatic modern C++20 and C++23 engineering, RAII memory safety, smart pointers, ranges, concepts, CMake builds, and valgrind/ASan memory leak prevention.
+description: Engineer safe, high-performance C++20/C++23/C++26 systems with RAII ownership, std::expected, CMake 3.30+ modules (import std), Address/Undefined/Thread Sanitizers, and cache-aware layouts.
 ---
 
-# Master Modern C++ (C++20/C++23) Engineering
+# Modern C++ (C++20/23/26) Systems & Lifetime Engineering
 
-## 1. Intended Role & Domain
-- **Primary Domain**: Systems Programming & High-Performance Software Engineering
-- **Target Roles**: C++ Systems Engineer, Embedded/HPC Developer, Game/Engine Architect
-- **Architectural Layer**: Layer 2 (Specialized Technical Skills)
+Undefined behavior in C++ does not crash politely at the offending line—it hands the optimizer permission to delete your bounds check three functions downstream, or turns a dangling `std::string_view` into silent heap corruption that only surfaces in release builds on customer hardware.
 
-## 2. Activation Conditions & Exclusions
-- **Direct Triggers**: "modern c++", "cpp20", "cpp23", "smart pointers", "raii", "cmake build", "memory leak fix cpp", "concepts and ranges".
-- **Contextual Inferences**: Repositories containing `CMakeLists.txt`, `.cpp`, `.hpp`, `.h` files.
-- **Chained Predecessors**: `task-decomposition`, `root-cause-debugging`.
-- **Explicit Exclusions**:
-  - Do NOT use for pure C99/C11 codebases without C++ support, or managed languages (Python, Java, TypeScript).
+## 1. Boundary Scope & Activation
+- **Activate For**: C++20/C++23/C++26 engines, libraries, `CMakeLists.txt` / `CMakePresets.json` builds, `import std;` modules, RAII/smart-pointer refactors, `std::expected` error paths, and ASan/UBSan/TSan integration.
+- **Skip / Hand Off**: Bare-metal C99/C11 microcontroller firmware (`embedded-firmware-c`) or managed JVM/Python/TypeScript runtimes.
 
-## 3. Real-Time Execution & Research Workflow
+## 2. Veteran Mental Model: Make Invalid Lifetimes Unrepresentable
 
-### Step 1: Live Toolchain, Compiler & Standard Inspection
-- Verify CMake, compiler version, and C++ standard non-destructively:
-  ```bash
-  cmake --version; g++ --version 2>/dev/null || clang++ --version 2>/dev/null
-  grep -i "CMAKE_CXX_STANDARD" CMakeLists.txt
-  ```
-- Use `search_web` to verify C++20/C++23 standard library support (`std::format`, `std::expected`, `std::ranges`) for the exact compiler version in use.
+Encode ownership directly into types so human memory is never the safety mechanism:
+- **Exclusive ownership**: `std::unique_ptr<T>` (zero overhead, explicit transfer via `std::move`).
+- **Non-owning downward views**: `std::span<const T>` and `std::string_view`—safe when passed down into callees, lethal when returned from temporaries or stored past source container mutation.
+- **Rule of Zero**: Build domain structs exclusively out of RAII members (`std::vector`, `std::jthread`, `std::unique_ptr`) so custom destructors and copy/move bugs vanish.
 
-### Step 2: RAII, Concepts & Zero-Overhead Abstractions
-- Eliminate raw owning pointers (`new`/`delete`); use `std::unique_ptr` for exclusive ownership and `std::shared_ptr`/`std::weak_ptr` for shared lifetimes.
-- Use C++20 `concept`s, `std::ranges`, `std::span`, and `std::string_view` for zero-allocation interfaces:
-  ```cpp
-  #include <concepts>
-  #include <string_view>
+## 3. Production War Stories & Failure Modes
+1. **The Dangling `std::string_view` Temporary**: Writing `std::string_view key = make_key();` destroys the returned `std::string` at the semicolon; unit tests without ASan read stale stack bytes that happen to look intact until optimization level `-O2` reuses the slot.
+2. **Poisoned Module BMI Cache Across Sanitizer Flags**: Under C++23 `import std;`, toggling `-fsanitize=address` inside an existing CMake build directory reuses uninstrumented `.pcm`/`.ifc` module artifacts, causing bizarre linker errors or missed checks. Isolate every build flavor in its own `CMakePresets.json` binary directory.
+3. **Signed Overflow Optimization Trap**: Relying on signed integer wraparound (`int x = INT_MAX; x + 1`) is UB—GCC/Clang `-O2` assumes overflow never happens and strips defensive `if (x + n < x)` security checks. Always run `-fsanitize=undefined -fno-sanitize-recover=all`.
+4. **`std::shared_ptr` Atomic Contention & Cycles**: Sprinkling `shared_ptr` inside inner loops bounces cache lines across CPU cores on every copy/destroy; pass `const T&` or `std::span` to observers and store flat contiguous `std::vector` arenas where possible.
 
-  template<typename T>
-  concept Numeric = std::integral<T> || std::floating_point<T>;
+## 4. 2026–2040 C++ Standards & Idioms
+- **C++23 Error Flows (`std::expected`)**: Replace `errno`, sentinel `-1` returns, and exception-heavy hot paths with `std::expected<T, E>` + `.and_then()` / `.transform()`.
+- **CMake 3.30+ Modules**: Adopt `CMAKE_CXX_SCAN_FOR_MODULES ON`, `FILE_SET cxx_modules TYPE CXX_MODULES`, and `import std;` where toolchain support (Clang 18+/GCC 14+/MSVC) is verified.
+- **Cooperative Concurrency**: Use `std::jthread` + `std::stop_token` instead of bare `std::thread`, and verify lock-free or multi-threaded code under ThreadSanitizer (`TSan`).
 
-  class ResourceHandler {
-  public:
-      explicit ResourceHandler(std::string_view name) : resourceName_(name) {}
-      [[nodiscard]] std::string_view getName() const noexcept { return resourceName_; }
-  private:
-      std::string resourceName_;
-  };
-  ```
+```cpp
+#include <expected>
+#include <span>
+#include <string_view>
 
-### Step 3: Sanitizer-Enabled Build & Test
-- Compile with `-Wall -Wextra -Wpedantic -fsanitize=address,undefined` and run `ctest`:
-  ```bash
-  cmake -B build -S . -DCMAKE_BUILD_TYPE=Debug -DENABLE_ASAN=ON
-  cmake --build build --parallel
-  ctest --test-dir build --output-on-failure
-  ```
+enum class DecodeError { TooShort, BadHeader };
 
-## 4. Efficiency, Effectiveness & Creativity
-- **Rule of Zero**: Design classes that rely on RAII members (`std::vector`, `std::unique_ptr`) so custom destructors/copy/move operators are unnecessary.
-- **Compile-Time Evaluation**: Push invariants to compile time with `constexpr`, `consteval`, and `static_assert`.
+[[nodiscard]] std::expected<std::span<const std::byte>, DecodeError>
+extract_payload(std::span<const std::byte> frame, std::string_view expected_magic) noexcept {
+    if (frame.size() < expected_magic.size()) {
+        return std::unexpected(DecodeError::TooShort);
+    }
+    for (std::size_t i = 0; i < expected_magic.size(); ++i) {
+        if (std::to_integer<char>(frame[i]) != expected_magic[i]) {
+            return std::unexpected(DecodeError::BadHeader);
+        }
+    }
+    return frame.subspan(expected_magic.size());
+}
+```
 
-## 5. Verification Gates & Quality Standards
-- **Warning-Free Build Gate**: Zero compiler warnings under `-Wall -Wextra -Wpedantic`.
-- **Sanitizer Gate**: AddressSanitizer (ASan) and UndefinedBehaviorSanitizer (UBSan) report zero leaks, use-after-free, or UB.
-- **Test Gate**: `ctest --test-dir build --output-on-failure` passes 100%.
+## 5. Deep Reference Guides
+- CMake 3.30+ `import std;`, `FILE_SET CXX_MODULES`, BMI cache isolation, and `CMakePresets.json` sanitizer configs: [references/cmake-modules-and-sanitizers.md](references/cmake-modules-and-sanitizers.md)
+- `std::expected` monadic errors, view lifetime dominance rules, `std::mdspan`, and UB defense: [references/cpp23-safety-and-lifetimes.md](references/cpp23-safety-and-lifetimes.md)
 
-## 6. Anti-Patterns & Edge Cases
-- **Dangling `std::string_view` / `std::span`**: Returning a `string_view` to a temporary `std::string` that is destroyed at the semicolon.
-- **Double-Free**: Wrapping the same raw pointer in two separate `std::unique_ptr`s.
-- **Unsafe C Functions**: Never use `strcpy`, `sprintf`, or `gets`; use `std::format`, `std::string`, or bounded containers.
+## 6. Verification Gates & Commands
+```bash
+cmake --preset asan-ubsan
+cmake --build build/asan-ubsan --parallel
+ASAN_OPTIONS=detect_leaks=1:strict_string_checks=1 ctest --test-dir build/asan-ubsan --output-on-failure
+```
+- **Pass Criteria**: Zero compiler warnings under `-Wall -Wextra -Wpedantic -Werror`, zero ASan/UBSan findings (`-fno-sanitize-recover=all`), separate TSan preset clean on concurrent code, and 100% passing `ctest`.
 
-## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
-- **Lifetime & Ownership First**: Make ownership unmistakable with RAII, smart pointers, `std::span`/`std::string_view`, concepts, and zero raw `new`/`delete` in application code.
-- **Continuous Safety Nets**: Compile with `-Wall -Wextra -Wpedantic -Werror` and run ASan, UBSan, and TSan in CI—memory corruption bugs are cheaper to catch in 2 seconds than 2 weeks.
-- **Measure Hardware Reality**: Cache locality, contiguous layouts (`std::vector`), and avoiding hidden copies routinely beat micro-benchmarking clever abstractions.
+## 7. Antigravity Workflow Integration
+- **Pre-Code `/grill-me`**: Confirm C++ standard floor (`20` vs `23`), exception policy (`-fno-exceptions` + `std::expected` vs exceptions), compiler/CMake minimum versions, and ABI stability constraints before designing headers or modules.
+- **Post-Incident `/learn`**: Log discovered UB patterns, sanitizer suppression pitfalls, or CMake module cache traps into `learning_proposal.md`.
+- **Deep `/boost`**: Escalate to `/boost` for TSan data-race root-causing, lock-free ABA bugs, or template constraint/concept diagnostics across deep generic code.
+- **Cross-Domain `/automatic-choose-skills`**: Hand off deterministic C microcontroller work to `embedded-firmware-c`, container multi-stage builds to `docker-containerization`, and deep RCA to `root-cause-debugging`.

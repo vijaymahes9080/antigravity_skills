@@ -20,7 +20,7 @@ description: >-
 ## Mandatory Execution
 Run from the workspace using the installed skill path (or `<skill_dir>/scripts/render_validator.py`):
 ```powershell
-python "C:\Users\vijay\.gemini\config\skills\video-edit-and-generator\scripts\render_validator.py" "<rendered_video.mp4>" `
+python ../../scripts/render_validator.py "<rendered_video.mp4>" `
   --manifest "<project-manifest.json>" `
   --subtitles "<captions.srt>" `
   --contact-sheet reports/contact_sheet.png `
@@ -37,4 +37,4 @@ After `render_validator.py` returns `verdict: "PASS"` (exit code `0`), open `rep
 4. **Logo & Poster Framing:** Clean aspect preservation (`fit: "fit"`), rounded `rectangle` masks (`border.width=0` to avoid dark corner gaps from square borders) or separate rounded backing pills (no jarring white-box stickers), and clean frames `0–2` (no unintended `set_cover` opening flash).
 5. **Reference Parity (when a reference exists):** Compare motion density (`MAD`), shot cadence, transition energy, and `-14 LUFS` beat-synced loudness side-by-side against the reference.
 
-If the verdict is `REJECT` or any visual inspection item fails, fix the upstream timeline/render stage, re-export, and re-run `render_validator.py` until both automated Checks 1–16 and visual inspection pass. See `C:\Users\vijay\.gemini\config\skills\video-edit-and-generator\references\quality-assurance.md`.
+If the verdict is `REJECT` or any visual inspection item fails, fix the upstream timeline/render stage, re-export, and re-run `render_validator.py` until both automated Checks 1–16 and visual inspection pass. See [quality-assurance.md](../../references/quality-assurance.md).

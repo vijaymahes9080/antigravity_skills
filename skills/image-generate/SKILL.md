@@ -240,30 +240,24 @@ python -m unittest scripts/test_engine.py -v
 
 ## 9. Comprehensive Reference Library
 
-* Master Prompting Guide: [prompting_guide.md](./references/prompting_guide.md)
-* Quality Rubric & Improvement Protocol: [quality_rubric.md](./references/quality_rubric.md)
-* SVG Standards & Security: [svg_guidelines.md](./references/svg_guidelines.md)
-* Practical Workflow Examples: [workflow_examples.md](./examples/workflow_examples.md)
+* [Master Prompting Guide](./references/prompting_guide.md) — 10-Vector prompt architecture, camera/optics vocabulary, and negative directives.
+* [Quality Rubric & Improvement Loop](./references/quality_rubric.md) — 100-point scoring rubric, P0–P2 defect triage, and bounded 3-round enhancement loop.
+* [SVG Standards & Security](./references/svg_guidelines.md) — Vector authoring, XML sanitization, headless Chromium `svg2raster`, and Raster-in-SVG honesty.
+* [Practical Workflow Examples](./examples/workflow_examples.md) — End-to-end generation, bundle export, and programmatic enhancement recipes.
 
 ---
 
-## 10. Explicit Exclusions & Anti-Patterns
-- **Do NOT** use for pure UI/CSS layout, charting libraries (use `generative_ui` or `frontend-ui-ux-intelligence`), or video editing (use `video-edit-and-generator`).
-- **Never** install local AI model weights, pip/npm packages, or start persistent background servers.
-- **Never** wrap a raster PNG/JPEG inside an `<svg>` and claim it is a true vector graphic without explicit honesty labeling.
+## 10. Veteran Engineering Judgment, Failure Modes & 2026–2040 Standards
 
+- **Mental Model — Art-Direct First, Verify Pixels Second, Ship Honest Formats**: Every image task separates *creative direction* (10-Vector optical/material spec), *pixel integrity* (magic bytes, alpha matte, resolution, visual check via `read_file`), and *format truth* (clean `<path>` SVG for geometry, lossless PNG/lossy-alpha WebP for photos, never disguised base64-in-SVG).
+- **SVG XSS & Sanitization Traps**: Treat SVGs as executable XML documents, not inert bitmaps. Regex filters miss obfuscated CDATA, `<foreignObject>`, `xlink:href="javascript:..."`, and `onload` attributes on `<g>`/`<svg>`. Always run `engine.py inspect` / XML allow-list sanitization, serve untrusted SVGs under strict CSP (`default-src 'none'; sandbox;`), or rasterize to PNG/WebP on ingestion.
+- **C2PA Content Credentials & Metadata Hygiene (2026+)**: Modern PNG/WebP workflows increasingly carry C2PA provenance manifests in dedicated chunks; note that Pillow re-encoding or aggressive `improve` strips EXIF/XMP/C2PA chunks unless explicitly preserved, while SVG C2PA XML manifests must be verified in isolated backend parsers rather than injected raw into browser DOMs.
+- **Alpha-Premultiplication & JPEG Fringing**: Converting semi-transparent PNGs (drop shadows, anti-aliased logos) directly to `.jpg` without compositing onto an explicit background (`--solid-bg "#FFFFFF"`) produces ugly black/muddy edge halos. Always composite explicitly or ship `.webp` (which supports lossless + lossy alpha at ~25–35% smaller payload than PNG).
+- **DPI & Crispness Math**: Rasterize UI icons/diagrams with `svg2raster --scale 2.0` (or `3.0` for hero marks) so Retina displays stay razor-sharp; avoid JPEG compression on crisp typography or flat-color vector diagrams where chroma subsampling creates ringing.
+- **Explicit Exclusions**: Do NOT use for interactive HTML/CSS charts (`generative_ui`), real-time WebGL/Three.js scenes (`3d`), or multi-track motion reels (`video-edit-and-generator`), and never install local weights or pip/npm packages.
 
-## Real-Time Working Patterns & Verification Gates
-- **Live Docs & APIs (`search_web`)**: Query `search_web` for current SVG/WebP/PNG rasterization quirks, Canvas/Sharp/Playwright headless rendering patterns, or hosted inference API limits when needed.
-- **Live Environment Probe**:
-  ```powershell
-  python --version; node -v; Get-Command ffmpeg, magick -ErrorAction SilentlyContinue
-  ```
-- **Developer Workflow (`gh` / `git`)**: Store generated assets in `assets/` or `public/images/` with deterministic filenames; verify binary sizes with `git status` before committing.
-- **Creative Heuristic**: For crisp UI icons, diagrams, and hero illustrations, generate clean semantic SVG first, then rasterize to PNG/WebP at 2x DPI only when bitmap output is explicitly required.
-- **Concrete Verification Gate**: Zero local model/package installations, valid non-zero-byte output file, exact requested dimensions/aspect ratio, and visual inspection via `read_file` on the generated image.
-
-## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
-- **Art-Direct Before Prompting**: Specify subject, composition, lighting, lens/perspective, palette, texture, aspect ratio, and negative constraints explicitly—vague prompts yield generic slop.
-- **Verify Pixels Honestly**: Inspect generated assets visually for text glitches, anatomy, lighting consistency, clipping, and resolution before shipping.
-- **Zero-Bloat Delivery**: Respect zero-local-install policies when applicable, optimize output formats (WebP/PNG/SVG honestly), and separate static renders (`image-generate`) from interactive 3D (`3d`).
+## 11. Workflow Hooks (`/grill-me`, `/learn`, `/boost`, `/automatic-choose-skills`)
+- **`/grill-me`**: Before generating multi-asset sets, ask one clarifying question at a time (with a default): delivery target (web hero WebP vs transparent UI badge SVG vs print-ready 2x PNG), exact aspect ratio, and whether C2PA/EXIF metadata stripping is required.
+- **`/learn`**: Record prompt negative-constraint wins, recurring Pollinations rate-limit recovery patterns, and SVG rasterization clipping quirks into `learning_proposal.md`.
+- **`/boost`**: Escalate when orchestrating multi-pass image-to-image reference consistency, complex geometric SVG diagrams, or automated visual-defect repair loops.
+- **`/automatic-choose-skills`**: Chain `3d` for interactive Turntable/PBR/Gaussian Splat scenes, `video-edit-and-generator` for animated reels, `generative_ui` for live data visualizations, `frontend-craft-design-engineering` for hero art integration, and `document-maker` for embedding verified PNGs/SVGs into PDF/PPTX deliverables.

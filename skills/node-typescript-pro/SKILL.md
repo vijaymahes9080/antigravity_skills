@@ -1,83 +1,61 @@
 ---
 name: node-typescript-pro
-description: Modern Node.js 22+ and TypeScript 5+ full-stack and backend engineering, native ESM modules, strict type-safety, Vitest unit testing, and high-performance async workflows.
+description: Master Node.js 22/24+ LTS and TypeScript 5.8+ engineering, native type stripping (erasableSyntaxOnly), strict ESM (NodeNext), Zod boundary validation, AbortSignal cancellation, and Vitest/node:test verification.
 ---
 
-# Master Node.js & TypeScript Engineering
+# Node.js 22/24+ & Strict TypeScript Systems Craft
 
-## 1. Intended Role & Domain
-- **Primary Domain**: Software Development & Backend/Full-Stack Engineering
-- **Target Roles**: Node.js Developer, TypeScript Engineer, Full-Stack Developer
-- **Architectural Layer**: Layer 2 (Specialized Technical Skills)
+TypeScript gives teams false confidence when interfaces stop at compile time and `JSON.parse()` hands `any` straight into business logic. Across Node 22.18+ and Node 24 LTS, native type stripping removes the build-step tax—so any syntax that emits runtime artifacts (`enum`, namespaces, parameter properties) or any missing `.js` ESM extension breaks execution at boot instead of hiding behind transpilers.
 
-## 2. Activation Conditions & Exclusions
-- **Direct Triggers**: `"node.js"`, `"typescript"`, `"modern node"`, `"vitest"`, `"fastify"`, `"express typescript"`, `"strict typescript"`.
-- **Contextual Inferences**: Repositories containing `package.json`, `tsconfig.json`, or `.ts`/`.mts` source files.
-- **Chained Predecessors**: `task-decomposition`, `repo-audit`.
-- **Explicit Exclusions**:
-  - Python, Go, Java, or non-JS/TS backend projects.
-  - Pure browser HTML/CSS tasks with no Node.js runtime.
+## 1. Boundary Scope & Activation
+- **Activate For**: Node.js 22/24+ backend APIs, workers, CLIs, TypeScript 5.x strict configs, native ESM packages, Zod/Valibot runtime contracts, stream pipelines, and Vitest or `node:test` suites.
+- **Skip / Hand Off**: React/Next.js UI trees (`react-nextjs-pro`), MCP server protocol scaffolding (`mcp-server-developer`), or Python/JVM/C++ services.
 
-## 3. Real-Time Execution & Research Workflow
-1. **Live Docs, CVE & Runtime/Config Inspection**:
-   - Use `search_web` to verify latest Node.js LTS APIs, TypeScript 5.x compiler flags, or npm package CVEs before adding dependencies.
-   ```bash
-   node -v && npm -v && npx tsc --version
-   npm audit --audit-level=high
-   ```
-   - Verify `"type": "module"` in `package.json` and `"strict": true`, `"target": "ES2022"`, `"moduleResolution": "NodeNext"` in `tsconfig.json`.
-2. **Schema & Contract Definition**:
-   - Define runtime-validated domain schemas with Zod (`z.infer<typeof Schema>`) so types and validation never drift.
-3. **Async I/O & Built-in Modules**:
-   - Use `node:` prefixes (`node:fs/promises`, `node:path`, `node:crypto`, `node:stream`), native `fetch`, and `AbortController` for cancellable async operations.
-4. **Controller / Service / Repository Layering**:
-   - Keep HTTP handlers thin; validate input at the boundary, delegate to typed services, and return structured errors.
+## 2. Veteran Mental Model: Erasable Types at Build, Zero-Trust Schemas at I/O
+
+Because TypeScript vanishes completely when executed by Node's Amaro type stripper (`node src/index.ts`), draw an iron wall at every external input—HTTP bodies, `process.env`, webhook JSON, queue messages. Parse `unknown` through a runtime schema into a discriminated union (`{ ok: true; data: T } | { ok: false; error: DomainError }`) so downstream core modules operate on compiler-guaranteed shapes without `try/catch` guesswork.
+
+## 3. Production War Stories & Failure Modes
+1. **Dual-Package Hazard (`ERR_REQUIRE_ESM` & Split Singletons)**: Importing a dependency via both CommonJS `require()` and ESM `import` instantiates two separate module graphs—breaking `instanceof` checks and duplicating database pools or `AsyncLocalStorage` contexts. Commit to `"type": "module"` and `NodeNext`.
+2. **Orphan `fetch` Sockets Pinning Event Loops**: Unbounded outbound `fetch()` calls without `AbortSignal.any([reqSignal, AbortSignal.timeout(5000)])` outlive client disconnects and leak sockets during downstream brownouts.
+3. **`enum` Crash Under Native Node Execution**: Executing `node server.ts` on Node 22/24 throws `ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX` on `enum` or constructor parameter properties unless `erasableSyntaxOnly: true` enforces `as const` objects and `#private` fields.
+4. **Stream `.pipe()` Descriptor Leaks**: Using legacy `src.pipe(gzip).pipe(res)` swallows mid-stream errors and leaves file descriptors open when clients abort mid-download; always use `stream/promises.pipeline()`.
+
+## 4. 2026–2040 Node & TypeScript Standards
+- **Zero-Emit Native Execution**: Pair Node 22.18+/24 LTS with `erasableSyntaxOnly: true`, `verbatimModuleSyntax: true`, `noUncheckedIndexedAccess: true`, and `noEmit: true` (or `rewriteRelativeImportExtensions: true` for library builds).
+- **Lean Built-Ins Over Micro-Packages**: Reach for `node:crypto`, `node:test`, `node:fs/promises`, native `fetch`, and `AsyncLocalStorage` before installing unmaintained npm wrappers.
+- **Supply-Chain Hardening**: Pin lockfiles (`npm ci --ignore-scripts` where feasible) and block high/critical advisories automatically.
 
 ```typescript
 import { z } from 'zod';
-import { type Request, type Response } from 'express';
 
-export const UserCreateSchema = z.object({
-  username: z.string().min(3).max(30),
+export const Role = { Admin: 'admin', Member: 'member' } as const;
+export type Role = (typeof Role)[keyof typeof Role];
+
+export const InviteSchema = z.object({
   email: z.string().email(),
-  role: z.enum(['admin', 'user', 'guest']).default('user'),
+  role: z.enum([Role.Admin, Role.Member]).default(Role.Member),
 });
 
-export type UserCreateInput = z.infer<typeof UserCreateSchema>;
-
-export async function createUserHandler(req: Request, res: Response): Promise<void> {
-  const parsed = UserCreateSchema.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: 'Validation failed', details: parsed.error.format() });
-    return;
-  }
-  const user = await userService.create(parsed.data);
-  res.status(201).json(user);
-}
+export type InviteResult =
+  | { ok: true; inviteId: string }
+  | { ok: false; code: 'INVALID_INPUT' | 'UPSTREAM_TIMEOUT'; message: string };
 ```
 
-## 4. Efficiency, Effectiveness & Creativity
-- **Zero-`any` Discipline**: Use `unknown` with Zod or type guards instead of `any` or `@ts-ignore`.
-- **Native Test Runner / Vitest**: Use `vitest run` for fast parallel unit/integration tests with built-in TypeScript support.
-- **Discriminated Unions for Domain Results**: Model service outcomes as `{ ok: true; data: T } | { ok: false; error: AppError }` instead of throwing untyped exceptions across async boundaries.
+## 5. Deep Reference Guides
+- Node 22/24 native type stripping, banned non-erasable constructs, and `tsconfig.json` `NodeNext` setup: [references/native-ts-and-esm.md](references/native-ts-and-esm.md)
+- Event-loop protection, `AbortSignal`, `stream/promises.pipeline()`, `AsyncLocalStorage`, and graceful shutdown: [references/event-loop-and-resilience.md](references/event-loop-and-resilience.md)
 
-## 5. Verification Gates & Quality Standards
-- **Type-Check Gate**:
-  ```bash
-  npx tsc --noEmit
-  ```
-- **Test & Lint Gate**:
-  ```bash
-  npx vitest run --coverage
-  ```
-  All type checks and unit tests must pass with zero `any` leaks.
+## 6. Verification Gates & Commands
+```bash
+npx tsc --noEmit
+npx vitest run --coverage
+npm audit --audit-level=high
+```
+- **Pass Criteria**: Zero `tsc --noEmit` diagnostics under `strict` + `erasableSyntaxOnly`, zero `any` or `@ts-ignore` escapes, 100% passing Vitest/`node:test` run, and clean high/critical audit status.
 
-## 6. Anti-Patterns & Edge Cases
-- **Anti-Pattern**: Downgrading `tsconfig.json` `strict` mode to silence compiler errors.
-- **Anti-Pattern**: Unbounded regexes on untrusted input (ReDoS) or recursive object merges without `Object.hasOwn()` (Prototype Pollution).
-- **Edge Case**: `ERR_REQUIRE_ESM` under `NodeNext`—ensure relative ESM imports use `.js` extensions in TypeScript source.
-
-## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
-- **Types at Compile Time, Schemas at Runtime**: Pair strict TypeScript (`strict`, `noUncheckedIndexedAccess`) with runtime validators (Zod/Valibot) at every API, env, and queue boundary.
-- **Event-Loop & Memory Discipline**: Use native ESM, bounded concurrency, AbortSignals for cancellation, streaming for large payloads, and clean shutdown handlers.
-- **Zero Dependency Bloat**: Prefer modern built-in Node APIs (`fetch`, `node:test`, `crypto`, `util`) before pulling fragile micro-packages.
+## 7. Antigravity Workflow Integration
+- **Pre-Code `/grill-me`**: Confirm runtime mode (native Node 22/24 type stripping vs `tsc` emit for npm publishing), `"type": "module"` status, schema validator (Zod/Valibot), and shutdown SLOs before writing handlers.
+- **Post-Incident `/learn`**: Document subtle ESM subpath `exports` bugs, ReDoS regex fixes, or libuv handle leaks in `learning_proposal.md` so future Node services inherit the guardrails.
+- **Deep `/boost`**: Trigger `/boost` when hunting memory leaks across closure-captured streams, event-loop lag spikes, or cross-package TypeScript generic inference bottlenecks.
+- **Cross-Domain `/automatic-choose-skills`**: Hand off Next.js App Router to `react-nextjs-pro`, MCP TypeScript servers to `mcp-server-developer`, and container hardening to `docker-containerization`.

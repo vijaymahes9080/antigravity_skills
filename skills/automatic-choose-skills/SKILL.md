@@ -1,109 +1,75 @@
 ---
 name: automatic-choose-skills
 description: >-
-  Automatic task analysis, multi-skill discovery, intelligent selection, and execution
-  orchestration. Use this skill whenever a user provides a complex, ambiguous, or
-  multi-domain prompt, coding request, or project goal without specifying which skills
-  to use. Automatically classifies task requirements, discovers installed skills,
-  coordinates the optimal execution sequence, and validates deliverables.
+  Automatic task analysis, multi-skill discovery, intelligent selection, and
+  execution orchestration across Antigravity's 70+ skills and meta-workflows
+  (/grill-me, /learn, /boost, /plan, /goal, /teamwork). Use whenever a user
+  gives a complex, ambiguous, or multi-domain request without naming exact
+  skills. Classifies domains, enforces context-budgeted progressive disclosure,
+  coordinates parallel vs. sequential execution, and validates deliverables.
 ---
 
-# Master Automatic Skill Selection & Multi-Skill Orchestration Engine
+# Master Automatic Skill Selection & Meta-Orchestration Engine
+
+Thirty years of systems architecture teaches one brutal truth about multi-domain engineering: **routing beats heroics**. Loading the wrong specialist (or loading six specialists at once) burns context like an unindexed table scan, mixes contradictory advice, and buries real invariants beneath buzzword soup.
 
 ## 1. Intended Role & Domain
-- **Primary Domain**: Autonomous Task Routing, `/plan` Orchestration & Multi-Skill Execution
-- **Target Roles**: AI Skill Orchestrator, Task Analyst, Multi-Domain Engineering Lead
-- **Architectural Layer**: Layer 0 (Meta-Orchestration & Skill Discovery)
-
-## 2. Activation Conditions & Exclusions
-- **Direct Triggers**: Complex, ambiguous, or multi-domain user prompts without explicit skill names; `/plan` requests spanning architecture, backend, frontend, security, or testing.
+- **Primary Domain**: Layer 0 Meta-Orchestration, Skill Discovery, Context Budgeting & Workflow Escalation
+- **Activate For**: Multi-domain, ambiguous, or open-ended requests without explicit skill names; `/plan`, `/goal`, `/grill-me`, `/learn`, `/boost`, or `/teamwork` routing decisions.
 - **Explicit Exclusions**:
-  - Do NOT invoke when the user has already named a single specific skill and the task is strictly single-domain.
-  - Never invent skill names or capabilities not present in the environment's skill index.
+  - Do NOT invoke when the user explicitly names a single specialist skill for a strictly single-domain task.
+  - Never invent skill names absent from the live filesystem/skill index.
 
-## 3. Real-Time Execution, Planning & Research Workflow
+## 2. Veteran Mental Model: Context as L1 Cache + Phase-State Routing
+Treat the LLM context window like **scarce CPU L1 cache**:
+1. **Discover Truth First**: Probe `git status`, manifests (`package.json`, `pyproject.toml`), and available CLI/skills before routing.
+2. **Route by Active Phase** (never pre-load downstream skills):
+   - `Phase 1 · Discovery & Research` → `repo-audit`, `technical-researcher`, `maji-engineering-intelligence`
+   - `Phase 2 · Architecture & Spec` → `task-decomposition`, `architecture-system-design-review`, `google-elephant-goldfish`, `data-architecture-system-design`, `ai-production`
+   - `Phase 3 · Build` → Exact domain specialist(s) (`fastapi-pro`, `react-nextjs-pro`, `python-pro`, `3d`, `video-edit-and-generator`, etc.)
+   - `Phase 4 · Verify & Harden` → `playwright-cli` (explore/snapshot), `testing-playwright-browser-automation` (CI specs), `testing-unit-test-generation`, `design-audit`, `appsec-owasp-audit`, `web-accessibility-wcag`
+   - `Phase 5 · Release & Learn` → `software-code-review-quality`, `devops-ci-cd-github`, `git-release-prep`, `permissioned-github` + `/learn`
+3. **Budget Discipline**: Keep **2–3 active `SKILL.md` files** loaded in full in the main context; delegate wide exploration or independent file groups to parallel subagents with explicit disjoint ownership.
 
-### Step 1: Classify, Ground & Discover
-- **Classify**: Map the request into primary and secondary domains (e.g., `fastapi-pro` + `appsec-owasp-audit` + `testing-unit-test-generation`).
-- **Real-Time Grounding**:
-  - Inspect local workspace state (`git status`, `package.json`, `pyproject.toml`, `gh` CLI) before assuming stack details.
-  - Use `search_web` for fast-moving APIs, latest library versions, CVEs, or GitHub developer workflows when local context is insufficient.
-- **Discover**: Scan workspace (`.agents/skills/` or `.agent/skills/`), global (`~/.gemini/config/skills/`), and built-in skills.
+## 3. Meta-Workflow Integration Matrix
+| Meta-Command | When to Trigger / Escalate | Key Guardrail |
+| :--- | :--- | :--- |
+| **`/grill-me`** | Material ambiguity, one-way door architecture, or conflicting user preferences | One sharp question at a time with `(Recommended)` default; skip anything answerable from repo |
+| **`/learn`** | Recurring corrections, incident war stories, or reusable workflow upgrades | Propose via `learning_proposal.md` (with `request_feedback=true`); prefer updating existing skills without duplicating rules |
+| **`/boost`** | Deep coding bugs, tricky multi-module investigations, or exhaustive verification | Choose Solo vs. Delegation (`DeepCoder` / `DeepInvestigator`), zero pre-work when delegating, independently audit output |
+| **`/plan` / `/goal`** | 3+ files, cross-layer refactors, or long-running multi-stage initiatives | Separate spec approval from mutation; lock verifiable exit gates per stage |
+| **`/teamwork`** | Repo-scale parallel refactors across dozens of independent modules/skills | Hand off verbatim prompt + disjoint ownership; verify quota/status and audit outputs independently |
 
-### Step 2: `/plan`, `/goal` & Plan-State-Aware Skill Assignment
-- **Auto-Escalate `/plan` & `/goal`**:
-  - **Recommend `/plan`**: When a task spans 3+ files, architectural changes, or irreversible refactors, structure an implementation plan before mutating state.
-  - **Recommend `/goal`**: When a task is long-running, multi-phase, or requires exhaustive end-to-end verification.
-- **Plan-State-Aware Skill Routing**: Select and load skills dynamically based on the **current `/plan` state** (deferring downstream skills until the plan reaches their state):
-  - `State 1: Discovery & Research` → `repo-audit`, `technical-researcher`, `maji-engineering-intelligence`
-  - `State 2: Planning & Architecture` → `task-decomposition`, `architecture-system-design-review`, `data-architecture-system-design`, `ai-production`
-  - `State 3: Execution (Build)` → Domain specialists (`fastapi-pro`, `react-nextjs-pro`, `frontend-craft-design-engineering`, `ai-agent-architect`, etc.)
-  - `State 4: Verification & Audit` → `design-audit`, `appsec-owasp-audit`, `testing-unit-test-generation`, `testing-playwright-browser-automation`
-  - `State 5: Release & Delivery` → `git-release-prep`, `devops-ci-cd-github`, `software-code-review-quality`
-- **Dynamic Phase Transitions & Recovery**: On plan failure or re-plan, automatically re-route to `root-cause-debugging` or `task-decomposition`.
-- **Collect & Decompose**: Break any multi-part request into atomic, dependency-ordered sub-tasks (`T1`, `T2`, `T3`...) with explicit inputs, outputs, and verification commands.
-- **Hybrid Parallel + Sequential Execution**:
-  - **Parallel Fan-Out (`invoke_subagent`)**: Run independent sub-tasks (e.g., research, audits, non-overlapping file edits) concurrently, passing each subagent its assigned skill path.
-  - **Sequential Phases**: Enforce strict dependency order for state-mutating edits:
-    `Architecture / /plan` → `Backend / Data` → `Frontend / UI` → `Security / Audit` → `Testing / Verification`.
-- **Context-Budgeting**: Load at most 2–3 primary `SKILL.md` files in full in the main context; delegate broad exploration to `research` subagents.
+## 4. Active 70-Skill Routing Matrix
+- **Architecture, Planning & Meta**: `architecture-system-design-review`, `task-decomposition`, `deepseek-superagent`, `google-elephant-goldfish`, `harness-engineering`, `repo-audit`, `software-code-review-quality`, `maji-engineering-intelligence`, `technical-researcher`
+- **Backend, APIs & Systems Languages**: `fastapi-pro`, `node-typescript-pro`, `python-pro`, `java-modern`, `modern-cpp`, `embedded-firmware-c`, `mobile-flutter-application-engineering`, `software-api-documentation-openapi`, `mcp-server-developer`, `tool-integration-intelligence`
+- **Frontend, UI, 3D & Media**: `react-nextjs-pro`, `frontend-shadcn-component-library`, `frontend-craft-design-engineering`, `generative_ui`, `3d`, `design-audit`, `web-accessibility-wcag`, `image-generate`, `video-edit-and-generator`
+- **AI, Agents & ML**: `ai-agent-architect`, `ai-production`, `ai-rag-retrieval-engineering`, `ai-evaluation-safety`, `ai-inference-infrastructure`, `local-llm-integration`, `multi-agent-orchestration`, `computer-vision-engineer`, `edge-ai-tinyml`, `explainable-ai-xai`
+- **Data & Databases**: `data-architecture-system-design`, `data-engineering-pipelines`, `database-postgresql-performance-optimization`, `reproducible-data-science`
+- **Cloud, DevOps, Git & SRE**: `docker-containerization`, `devops-ci-cd-github`, `platform-engineering`, `site-reliability-sre`, `finops-cloud-cost-engineering`, `cloud-security-hardening`, `git-release-prep`, `permissioned-github`
+- **Security, Privacy & RE**: `appsec-owasp-audit`, `cybersecurity-sast-vulnerability-scan`, `privacy-engineering`, `quantum-computing-readiness`, `reverse-engineer-anything`
+- **Testing, Browser & Debugging**: `playwright-cli`, `testing-playwright-browser-automation`, `testing-unit-test-generation`, `root-cause-debugging`
+- **Docs, Writing, Automation & Career**: `document-maker`, `academic-report-writer`, `writing-humanizer-prose-polish`, `workflow-automation-scripting`, `ats-resume-optimizer`, `github-portfolio-analyst`, `tech-interview-coach`
+- **Platform Customizations**: `antigravity_guide`, `agy-customizations`, `migrate-workflows`
 
-### Step 3: Progressive Disclosure & Bounded Delegation
-- Read each selected skill's `SKILL.md` (and only the `./references/` needed for the active phase) before executing.
-- Assign each subagent or phase bounded, non-overlapping file ownership and a concrete verification command.
+## 5. Production War Stories & Failure Modes
+1. **Keyword-Hit Over-Selection**: Loading 6 skills because a prompt mentions 6 buzzwords floods context and produces contradictory patterns. Select the 1–3 *highest-leverage* skills for the active phase.
+2. **Token-Heavy Inline Browser Loops**: Routing coding-agent UI exploration to inline MCP snapshots instead of `playwright-cli` disk-based YAML snapshots burns 4–10× more tokens and triggers premature compaction.
+3. **Rule Drift & Boilerplate Cloning**: Copy-pasting generic checklists across multiple skills causes conflicting maintenance edits. Give every concept a single owning skill and link/hand off cleanly.
+4. **Silent Stagnation on Failure**: Retrying the same failing approach inside the same skill instead of re-routing to `root-cause-debugging` or `/boost` wastes turns.
 
-### Step 4: Validate & Deliver
-- Verify all deliverables build cleanly and pass domain-specific tests.
-- Output a concise **Automatic Skill Selection** summary:
+## 6. Deep Reference Guides
+- [references/selection-taxonomy.md](./references/selection-taxonomy.md) — 22-domain classification taxonomy.
+- [references/orchestration-workflow.md](./references/orchestration-workflow.md) — Multi-skill conflict resolution & handoff rules.
+- [references/verification.md](./references/verification.md) — Multi-skill validation checklist.
+
+## 7. Verification Gates & Output Contract
+- **Ground Truth Gate**: Every cited skill name exists in the active index.
+- **Deterministic Graduation Gate**: Whenever interactive exploration succeeds (e.g., `playwright-cli` flow, validator check, migration script), lock it into a zero-token repeatable check (`.spec.ts`, CI gate, validator).
+- Report routing concisely when helpful:
   ```markdown
   ### Automatic Skill Selection
   **Task:** [Identified task & target domain]
-  **Selected Skills:**
-  1. `[skill-name]` — [Bounded responsibility]
-  **Execution Order:** [Parallel Research] → [Skill 1] → [Skill 2] → [Verification]
-  **Validation:** [x] Acceptance criteria & tests verified.
+  **Selected Skills:** 1. `[skill-name]` — [Bounded responsibility]
+  **Execution Order:** [Parallel Discovery] -> [Build] -> [Verify] -> [Deliver]
   ```
-
-## 4. Current Skill Routing Matrix (Active Index)
-Use this domain map to select the exact specialist skill(s) without guessing:
-- **Architecture, Planning & Meta**: `architecture-system-design-review`, `task-decomposition`, `deepseek-superagent`, `google-elephant-goldfish`, `harness-engineering`, `repo-audit`, `software-code-review-quality`, `run-workflow`, `automation`
-- **Backend, APIs & Languages**: `fastapi-pro`, `node-typescript-pro`, `python-pro`, `java-modern`, `modern-cpp`, `software-api-documentation-openapi`, `mcp-server-developer`, `mcp-app-development`
-- **Frontend, UI & 3D**: `react-nextjs-pro`, `frontend-shadcn-component-library`, `frontend-craft-design-engineering`, `modern-web-guidance`, `generative_ui`, `3d`, `design-audit`, `web-accessibility-wcag`
-- **AI, Agents & Gemini API**: `ai-agent-architect`, `ai-production`, `ai-rag-retrieval-engineering`, `ai-evaluation-safety`, `ai-inference-infrastructure`, `local-llm-integration`, `multi-agent-orchestration`, `computer-vision-engineer`, `edge-ai-tinyml`, `explainable-ai-xai`, `gemini-api-dev`, `gemini-api-cli`, `gemini-live-api-dev`, `gemini-omni-flash-api`, `genie-4-live-world`
-- **Data & Databases**: `data-architecture-system-design`, `data-engineering-pipelines`, `database-postgresql-performance-optimization`, `reproducible-data-science`
-- **Cloud, DevOps & SRE**: `docker-containerization`, `devops-ci-cd-github`, `platform-engineering`, `site-reliability-sre`, `finops-cloud-cost-engineering`, `cloud-security-hardening`
-- **Security & Privacy**: `appsec-owasp-audit`, `cybersecurity-sast-vulnerability-scan`, `privacy-engineering`, `quantum-computing-readiness`, `firebase-security-rules-auditor`
-- **Testing, Debugging & Chrome DevTools**: `playwright-cli`, `testing-unit-test-generation`, `testing-playwright-browser-automation`, `root-cause-debugging`, `chrome-devtools`, `a11y-debugging`, `cookie-debugging`, `debug-optimize-lcp`, `memory-leak-debugging`, `inspect-in-devtools`, `troubleshooting`
-- **Firebase & Google Platforms**: `firebase-basics`, `firebase-auth-basics`, `firebase-firestore`, `firestore-rules-creation`, `firebase-hosting-basics`, `firebase-app-hosting-basics`, `firebase-data-connect`, `firebase-ai-logic-basics`, `firebase-crashlytics`, `firebase-remote-config-basics`, `extension-to-functions-codebase`, `xcode-project-setup`, `google-maps-platform`
-- **Mobile & Android**: `android-cli`, `android-device-hub`, `compose-preview`, `mobile-flutter-application-engineering`
-- **Robotics & MuJoCo**: `mujoco-playground`, `mujoco-playground-rl`, `mujoco-audit`, `mujoco-rendering`, `mujoco-showcase-shot`, `mujoco-studio-sidecar`, `mujoco-studio`, `sim2real-gauntlet`, `sim2real-iteration`, `pick-and-place`, `motion-planning`, `visual-servoing`, `rgb-object-localization`, `workspace-calibration`, `so101-bringup`, `i2rt-yam-bringup`, `i2rt-yam-ik`, `fr3-duo-control`, `blender-creation`, `iteration`
-- **Documents, Media & Writing**: `document-maker`, `academic-report-writer`, `writing-humanizer-prose-polish`, `image-generate`, `video-edit-and-generator`, `ats-resume-optimizer`, `github-portfolio-analyst`, `tech-interview-coach`
-- **Antigravity & Customizations**: `antigravity-guide`, `agy-customizations`, `plugin`, `conversations`, `migrate-agent-settings`, `migrate-workflows`, `ui-plugin-navigation`, `chrome-extensions`
-
-## 5. Efficiency, Effectiveness & Creativity
-- **Specialist Over Generalist**: Always prefer deep domain specialists (e.g., `database-postgresql-performance-optimization`) over generic advice.
-- **Flagship Meta-Skill Routing**:
-  - Route deep technical research, 16-point analysis, research-to-project conversion, or 2-hour daily learning to `maji-engineering-intelligence`.
-  - Route MCP configuration, API auth/scopes, CLI discovery, or integration troubleshooting to `tool-integration-intelligence`.
-- **GitHub & CLI Leverage**: Prefer `gh`, `git`, `rg`, and native test runners over manual file-by-file inspection.
-- **Clarification Threshold**: If a requirement is materially ambiguous and blocks execution, ask strictly one concise question; otherwise proceed autonomously.
-
-## 6. Verification Gates & Quality Standards
-- **Ground Truth Gate**: Every selected skill name exists in the active skill index.
-- **Plan-State Alignment Gate**: Every active `/plan` phase has an explicitly assigned skill, and inactive-phase skills are not pre-loaded into context.
-- **Coverage Gate**: All user requirements are mapped to at least one selected skill with zero orphaned deliverables.
-- **Reference Integrity**:
-  - [references/selection-taxonomy.md](./references/selection-taxonomy.md) — 22-domain classification taxonomy.
-  - [references/orchestration-workflow.md](./references/orchestration-workflow.md) — Multi-skill conflict resolution.
-  - [references/verification.md](./references/verification.md) — Multi-skill validation checklist.
-
-## 7. Anti-Patterns & Edge Cases
-- **Keyword-Hit Over-Selection**: Loading 6 skills because the prompt mentioned 6 buzzwords, bloating context and causing conflicting instructions.
-- **Sequential Bottlenecking**: Running independent read-only audits sequentially when parallel `invoke_subagent` calls would finish 5x faster.
-- **Asking the User to Pick**: Asking *"Which skill should I use?"* instead of selecting autonomously.
-- **Token-Heavy Browser MCP Defaults**: Routing long coding-agent browser loops to MCP inline snapshots when `playwright-cli` (disk-based YAML snapshots) saves 4–10× context tokens; reserve MCP for short human-supervised visual debugging and `.spec.ts` suites for zero-token CI.
-
-## 8. 30-Year Veteran Mastery & 2026–2040 Evergreen Invariants
-- **Context as Scarce RAM**: Treat the context window like L1 cache—load only the active phase's `SKILL.md`, offload large outputs to disk/artifacts, and prefer CLI/skill tools with compact schemas over bloated inline RPCs.
-- **Deterministic Graduation**: Every creative exploration (browser flow, prompt experiment, manual check) should graduate into a reusable deterministic gate (`.spec.ts`, validator script, CI check) so future runs cost zero tokens.
-- **Zero-Duplication Ownership**: Before adding instructions to any skill, check the routing matrix above; link/hand off instead of copy-pasting rules across skills.

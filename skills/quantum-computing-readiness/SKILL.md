@@ -1,65 +1,62 @@
 ---
 name: quantum-computing-readiness
-description: Post-Quantum Cryptography (PQC) migration, NIST PQC standards (FIPS 203 ML-KEM/Kyber, FIPS 204 ML-DSA/Dilithium, FIPS 205 SLH-DSA/SPHINCS+), cryptographic inventory scanning, hybrid classical-quantum TLS, and harvest-now-decrypt-later defense.
+description: Post-Quantum Cryptography (PQC) migration, NIST FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), and FIPS 205 (SLH-DSA), OpenSSL 3.5+ hybrid TLS (X25519MLKEM768), CycloneDX CBOM discovery, CNSA 2.0 alignment, and Harvest-Now-Decrypt-Later (HNDL) defense.
 ---
 
-# Master Post-Quantum Cryptography (PQC) Engineering
+# Post-Quantum Cryptography (PQC) & Crypto-Agility Engineering
 
-## 1. Intended Role & Domain
-- **Primary Domain**: Cybersecurity, Cryptography & Infrastructure Security
-- **Target Roles**: PQC Specialist, Cryptographic Security Architect, Infrastructure Security Engineer
-- **Architectural Layer**: Layer 2 (Specialized Technical Skills)
+Quantum readiness is a systems-compatibility and lifecycle-engineering problem years before fault-tolerant quantum hardware arrives. Encrypted traffic recorded today with long secrecy horizons is already vulnerable to **Harvest-Now-Decrypt-Later (HNDL)**, and naive PQC rollouts break real networks through oversized TLS ClientHello packets, header buffer overflows, and hardcoded cipher assumptions.
 
-## 2. Activation Conditions & Exclusions
-- **Direct Triggers**: `"post-quantum cryptography"`, `"pqc migration"`, `"fips 203"`, `"fips 204"`, `"fips 205"`, `"ml-kem"`, `"kyber"`, `"ml-dsa"`, `"dilithium"`, `"sphincs+"`, `"hybrid tls"`, `"harvest now decrypt later"`, `"quantum resistance"`.
-- **Contextual Inferences**: Upgrading RSA/ECC before Shor's algorithm risk, building Cryptographic Bills of Materials (CBOM), or configuring hybrid key exchange.
-- **Chained Predecessors**: `appsec-owasp-audit`, `cybersecurity-sast-vulnerability-scan`, `cloud-security-hardening`.
-- **Explicit Exclusions**:
-  - Routine frontend styling or simple CRUD database queries without cryptographic scope.
+## 1. Activation Scope & Cross-Skill Routing
+- **Activate when**: Building Cryptographic Bills of Materials (CBOM), enabling hybrid TLS 1.3 (`X25519MLKEM768`), migrating RSA/ECDSA signing to **FIPS 204 ML-DSA** or **FIPS 205 SLH-DSA**, designing crypto-agile wrappers, or aligning roadmaps with **CNSA 2.0** / NIST PQC timelines.
+- **Route via `/automatic-choose-skills`**:
+  - Broader API auth/JWT/session verification -> `appsec-owasp-audit`
+  - KMS CMK rotation & OpenBao/Vault secret brokering -> `cloud-security-hardening`
+  - PII retention lifespans & crypto-shredding -> `privacy-engineering`
+  - TLS termination inside Docker/ingress proxies -> `docker-containerization`
+- **Exclude**: General CRUD UI work, routine non-cryptographic SQL tuning, or symmetric-cipher panic (AES-256 / SHA-384 remain quantum-resilient against Grover's quadratic speedup).
 
-## 3. Real-Time Execution & Research Workflow
-1. **Live Standards Check & Cryptographic Inventory (CBOM) Scan**:
-   - Use `search_web` to verify current NIST PQC standard updates (FIPS 203/204/205), CNSA 2.0 timelines, and OpenSSL/BoringSSL/Go hybrid TLS support.
-   ```bash
-   openssl version
-   grep -rnE "(RSA|ECDSA|ECDH|secp256k1|crypto/tls|OpenSSL)" . 2>/dev/null
-   ```
-   - Catalog all RSA (`< 3072-bit`), ECC (`secp256r1`, `secp256k1`), and DH/ECDH usages.
-2. **HNDL Threat Prioritization**:
-   - Prioritize data with secrecy lifespans `> 5–10 years` (health, financial, government telemetry) against Harvest-Now-Decrypt-Later (HNDL) attacks.
-3. **Hybrid Key Encapsulation (FIPS 203 ML-KEM)**:
-   - Deploy hybrid TLS 1.3 (`X25519MLKEM768`) via OpenSSL 3.3+ (`liboqs`), BoringSSL, or Go 1.24+ so security holds if either classical or PQC has a flaw.
-4. **Digital Signature Migration (FIPS 204 ML-DSA / FIPS 205 SLH-DSA)**:
-   - Abstract signing/verification behind crypto-agile interfaces to swap RSA/ECDSA for ML-DSA without rewriting business logic.
+## 2. Production War Stories & Failure Modes
+- **ClientHello Exceeding 1460-Byte TCP MSS Drops Legacy Middleboxes**: Enabling `X25519MLKEM768` adds a 1,184-byte ML-KEM-768 public key share inside the TLS 1.3 `ClientHello`, pushing the packet past a single 1,500-byte Ethernet MTU. Enterprises deploying hybrid TLS behind legacy DPI firewalls and misconfigured load balancers saw silent handshake timeouts (`ERR_CONNECTION_RESET`) on ~1.8% of B2B traffic. Always test MTU-fragmented `ClientHello` paths and maintain graceful classical TLS 1.3 fallback (`X25519`) during edge rollout.
+- **mTLS Certificate Chain Blowup in Envoy/NGINX**: Swapping ECDSA P-256 certificates (~64B signature) for **ML-DSA-65** (~3,309B signature + ~1,952B public key) balloons a 3-cert mTLS chain past 16KB—tripping default proxy header buffers (`large_client_header_buffers`) and kernel socket limits. Benchmark handshake latency, cert chain size, and proxy buffer limits *before* rotating service-mesh CAs.
+- **Premature Pure-PQC Deployment Without Hybrid Fallback**: Shipping standalone non-hybrid PQC before multi-year real-world cryptanalysis exposes systems to side-channel or mathematical implementation bugs. Pair classical + PQC (`X25519MLKEM768`) for key exchange so confidentiality holds if *either* primitive survives.
 
-```python
-import os, hashlib
+## 3. Core Mental Model: Mosca Secrecy-Horizon Triage & Crypto-Agility
+Apply Mosca's inequality ($x + y > z$) to rank every cryptographic asset instead of boiling the ocean:
+- $x$ = required data secrecy lifespan (years), $y$ = migration execution time (years), $z$ = time until cryptographically relevant quantum computers threaten RSA/ECC.
+- **Priority 1 (Immediate)**: Long-retention confidential transit (`x >= 5–10` years: healthcare, defense, M&A, financial ledgers) -> deploy hybrid `X25519MLKEM768` at ingress/CDN/API gateways first.
+- **Priority 2 (Near-Term)**: Root CAs, firmware/artifact signing, and long-lived code-signing roots (migrate to **ML-DSA** / **SLH-DSA** per CNSA 2.0) where root keys outlive product generations.
+- **Crypto-Agility Abstraction**: Never hardcode `RSA-2048` or `ECDSA-P256` inside business logic, database schemas, or fixed-width token columns (`VARCHAR(128)` breaks on 3KB ML-DSA signatures). Bind every algorithm choice to versioned policy metadata.
 
-class QuantumSafeKEM:
-    """Crypto-agility wrapper illustrating hybrid X25519 + FIPS 203 (ML-KEM-768)."""
-    def __init__(self, algorithm: str = "ML-KEM-768"):
-        self.algorithm = algorithm
-        self.classical = "X25519"
+## 4. Real-Time Execution & Migration Workflow
 
-    def generate_hybrid_keypair(self) -> dict[str, bytes]:
-        c_priv, q_priv = os.urandom(32), os.urandom(64)
-        c_pub = hashlib.sha256(b"classical:" + c_priv).digest()
-        q_pub = hashlib.sha3_256(b"pqc_ml_kem_768:" + q_priv).digest()
-        return {"public_key": c_pub + q_pub, "private_key": c_priv + q_priv}
+### Step 1: Probe OpenSSL/Runtime PQC Capability & Generate CBOM
+Check native OpenSSL 3.5+ / Go 1.24+ / BoringSSL support and inventory all asymmetric primitives:
+```bash
+openssl version
+openssl list -kem-algorithms 2>/dev/null | grep -i mlkem || true
+rg -n "(RSA|ECDSA|ECDH|secp256r1|secp256k1|RS256|ES256|pkcs1v15)" src/ infra/
 ```
+Verify current NIST FIPS 203/204/205 parameter guidance, OpenSSL/library release notes, and CNSA 2.0 deadlines via `search_web`. Produce a **CycloneDX v1.6+ CBOM** as detailed in [CBOM Discovery & FIPS 203/204/205 Matrix](references/cbom-and-fips-203-204-205-matrix.md).
 
-## 4. Efficiency, Effectiveness & Creativity
-- **Crypto-Agility Abstraction**: Centralize algorithm selection in config/interfaces so rotating from RSA→Hybrid→Pure PQC is a configuration change, not a codebase rewrite.
-- **Edge-Termination First**: Enable hybrid `X25519MLKEM768` at ingress/CDN/load-balancers first to immediately neutralize Harvest-Now-Decrypt-Later (HNDL) traffic capture while internal services migrate.
+### Step 2: Neutralize HNDL at Edge & Service-Mesh Ingress
+Enable hybrid `X25519MLKEM768` (RFC 10024, OpenSSL 3.5 default TLS 1.3 group) on load balancers, CDNs, and reverse proxies first, validating MTU & handshake behavior with [Hybrid TLS & MTU Deployment Guide](references/hybrid-tls-and-mtu-deployment.md).
 
-## 5. Verification Gates & Quality Standards
-- **TLS & CBOM Gate**: Verify hybrid group negotiation (`openssl s_client -groups X25519MLKEM768`) and confirm zero uninventoried legacy RSA/ECC keys remain in high-retention pipelines.
+### Step 3: Refactor Signatures & Schemas for Crypto-Agility
+Abstract signing/verification behind a versioned `CryptoSuite` interface (`alg_id`, `key_version`, variable-length `BYTEA`/`TEXT` signature storage) so rotating `Ed25519` -> `ML-DSA-65` or conservative stateless hash-based `SLH-DSA` (FIPS 205) requires zero schema migrations.
 
-## 6. Anti-Patterns & Edge Cases
-- **Anti-Pattern**: Deploying pure PQC without classical hybrid fallback during early transition (exposes systems to novel PQC implementation bugs).
-- **Edge Case**: Larger PQC key/signature sizes (ML-DSA signatures are ~2.4KB+)—verify MTU, HTTP header limits, and certificate chain buffers.
+## 5. Deep Reference Guides
+- [CBOM Discovery & FIPS 203/204/205 Matrix](references/cbom-and-fips-203-204-205-matrix.md) — NIST FIPS 203/204/205 key & signature byte sizes, CNSA 2.0 alignment, CycloneDX CBOM inventory workflow, and crypto-agility abstraction code.
+- [Hybrid TLS & MTU Deployment Guide](references/hybrid-tls-and-mtu-deployment.md) — OpenSSL 3.5+ `X25519MLKEM768` CLI probes, NGINX/Envoy proxy buffer tuning, and middlebox ClientHello fragmentation diagnostics.
 
-## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
-- **Crypto-Agility First**: Decouple algorithms behind clean abstractions and maintain a live cryptographic inventory (keys, certs, TLS, long-lived archives)—migration speed beats guessing exact Q-Day dates.
-- **Defend Harvest-Now-Decrypt-Later**: Prioritize hybrid classical + NIST PQC (`FIPS 203 ML-KEM`, `FIPS 204 ML-DSA`, `FIPS 205 SLH-DSA`) on high-sensitivity, long-retention data paths.
-- **Honest Risk Triage**: Focus effort on asymmetric public-key rotation and certificate/MTU compatibility rather than premature symmetric-key panic.
+## 6. Antigravity Workflow Hooks (`/grill-me`, `/learn`, `/boost`)
+- **`/grill-me` (Pre-Migration Interrogation)**: Ask one question at a time with a recommended default: (1) secrecy horizon (`> 5 yr` HNDL priority paths vs ephemeral sessions)? (2) compliance driver (commercial NIST alignment vs CNSA 2.0 ML-KEM-1024 / ML-DSA-87 / SLH-DSA)? (3) TLS stack (OpenSSL 3.5+ / BoringSSL / Go 1.24+ native vs legacy HSM/FIPS 140-3 constraints)? (4) database/JWT payload constraints (`BYTEA` vs fixed-size column limits)?
+- **`/boost` (Deep Cryptographic Escalation)**: Trigger `/boost` when designing hybrid key-combiner KDFs, transitioning root PKI hierarchies without breaking pinned mobile clients, or sizing embedded/constrained firmware code-signing verification budgets (`SLH-DSA` vs `ML-DSA`).
+- **`/learn` (Post-Rollout Incident Capture)**: Whenever a hybrid handshake fails on a partner firewall, an HSM rejects an oversized OID, or a DB column truncates a PQC signature, log the exact middlebox/buffer constraint and regression probe into your CI smoke suite.
+
+## 7. Verification Gates & 2026–2040 Invariants
+- **Verification Gate**:
+  1. `openssl s_client -connect host:443 -groups X25519MLKEM768` negotiates `Server Temp Key: X25519MLKEM768` cleanly without packet drops.
+  2. Live CycloneDX CBOM lists 100% of RSA, ECC, DH, and symmetric primitives with owner, location, and target migration tier.
+  3. Storage schemas and HTTP/JWT headers pass load tests with `ML-DSA-65` (~3.3KB) and `SLH-DSA` payloads without truncation.
+- **2026–2040 Invariants**: Native **OpenSSL 3.5+** and standard-library hybrid `X25519MLKEM768` make HNDL transit defense a configuration baseline; **CBOMs** sit beside SBOMs in CI; **crypto-agile** interfaces with variable-length key/signature envelopes ensure seamless future algorithm swaps.

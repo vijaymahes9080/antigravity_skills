@@ -1,63 +1,54 @@
 ---
 name: task-decomposition
-description: Breaking down complex user epics and software objectives into atomic, testable, and dependency-ordered implementation stages. Use when starting large engineering tasks or structuring complex multi-file changes.
+description: Spec-driven task decomposition compiling ambiguous epics into dependency-ordered Directed Acyclic Graphs (DAGs), vertical slices, disjoint file-ownership contracts, and executable per-stage exit gates for parallel human or multi-agent execution.
 ---
 
-# Master Systematic Task Decomposition & Architecture Planning
+# Spec-Driven Task Decomposition & DAG Planning
 
-## 1. Intended Role & Domain
-- **Primary Domain**: Software Architecture & Engineering Execution Planning
-- **Target Roles**: Software Architect, Technical Lead, Staff Engineer
-- **Architectural Layer**: Pre-Implementation Planning & Dependency Ordering Layer
+## 1. Role, Scope & Handoffs
+- **Domain**: Pre-Implementation Architecture Breakdown, Spec-Driven Development (SDD), DAG Scheduling & Parallel Scope Isolation
+- **Use This Skill For**: Turning multi-file feature epics, refactors, or migrations into atomic, testable stages with explicit dependency edges and disjoint write scopes.
+- **Explicit Exclusions & `/automatic-choose-skills` Handoffs**:
+  - Deep distributed-systems trade-off review or ADR authoring -> `architecture-system-design-review`.
+  - Orchestrating live subagent execution loops -> `multi-agent-orchestration` or `harness-engineering`.
+  - Trivial single-file edits (just execute directly—do not invent ceremony).
+  - Uncovering unknown legacy repo state before planning -> `repo-audit` first.
 
-## 2. Activation Conditions & Exclusions
-- **Direct Triggers**: "decompose task", "plan implementation", "break down project", "architecture planning", "create execution stages".
-- **Contextual Inferences**: Multi-file or cross-subsystem engineering requests where jumping straight into code risks architectural drift.
-- **Explicit Exclusions**:
-  - Trivial single-file/single-line edits.
-  - Tasks already decomposed into an approved step-by-step plan.
+## 2. Design-Tree Interrogation (`/grill-me` Primary Home)
+Never decompose an ambiguous wish into fake precision. Walk the design tree **one question at a time** (proposing a concrete default) until every branch resolves:
+1. **Scope & Non-Goals**: *"What is explicitly OUT of scope for this milestone so stages don't balloon?"*
+2. **Source of Truth & Contracts**: *"Which schema, API contract, or type definition freezes first before consumers build against it?"*
+3. **Failure & Rollback Semantics**: *"If Stage N fails mid-migration or partially writes state, how do we recover cleanly without breaking Stage N-1?"*
+4. **Execution Mode**: *"Will stages run sequentially by one engineer/agent, or fan out in parallel across workers needing strict disjoint file ownership?"*
 
-## 3. Real-Time Execution & Research Workflow
+## 3. Spec -> DAG -> Disjoint Ownership Pipeline
+1. **Probe Existing Repo Topology**:
+   ```powershell
+   git status --short; git log -n 5 --oneline
+   Get-ChildItem -Directory -Depth 2 | Where-Object { $_.Name -notin @('node_modules','.git','.venv','dist') } | Select-Object FullName
+   ```
+   Use `search_web` before locking stages that depend on unfamiliar external SDKs or cloud quotas.
+2. **Author Contract Substrate First (SDD)**:
+   Freeze shared interfaces, DB schemas, or OpenAPI/Protobuf types in **Foundation Stage S0** so downstream tracks never invent conflicting DTOs.
+3. **Slice Vertically, Schedule as a DAG**:
+   Prefer thin end-to-end vertical slices (`schema -> service -> endpoint -> test`) over horizontal silos (`build entire UI before backend exists`). Render a Mermaid `flowchart LR` showing sequential critical paths vs. parallel leaf branches.
+4. **Enforce Disjoint File Ownership**:
+   Every parallelizable stage MUST list an **exclusive write-file set**. Two concurrent stages may *read* shared files, but MUST NEVER write to the same file (except a final sequential integration/wiring stage).
+5. **Attach Executable Exit Gates**:
+   Every stage declares exact **Inputs**, **Owned Files**, and a **Verification Command** (`pytest`, `tsc --noEmit`, `go test ./...`) that leaves `main` green.
 
-### Step 1 - Repository & Boundary Inspection
-Map existing modules, recent commits, and linked issues before proposing new ones:
-```bash
-git status --short; git log -n 5 --oneline
-gh issue view <number> 2>$null
-# Inspect top-level source directories
-Get-ChildItem -Directory src/ 2>$null | Select-Object Name
-```
-Use `search_web` if the epic requires evaluating unfamiliar APIs, SDKs, or architectural patterns before locking in the stage plan.
+## 4. Veteran Failure Modes & 2026–2040 Practices
+- **Overlapping Parallelism (Merge-Hell Trap)**: Spawning two parallel tasks that both edit `routes.ts` or `schema.prisma` guarantees silent overwrites or rebase chaos. Isolate shared registries behind barrel/plugin registration or defer final wiring to an explicit downstream DAG join node.
+- **Horizontal Silo Illusion**: Building 12 DB tables and 20 unused repositories in Stage 1 without a single running test hides integration mismatches until Stage 5. Deliver a working vertical slice by Stage 2.
+- **Oversized Context Bloat**: A subtask touching >10 unrelated modules exhausts reviewer and agent attention. Split any stage whose diff cannot be reviewed cleanly in 15 minutes.
+- **Cyclic Dependencies**: Resolve `Module A <-> Module B` cycles *in the plan* by extracting a shared contract interface into `S0` before any code is written.
 
-### Step 2 - Layering & Atomic Chunking
-Separate concerns cleanly: **Data Models -> Business Logic -> Service/API -> UI -> Tests**.
-Break each layer into atomic, reviewable stages where every stage:
-- Has explicit **Inputs**, **Outputs/Files**, and **Verification Command**.
-- Leaves the codebase in a compilable, passing state.
+## 5. Escalation & Capture (`/boost`, `/learn`)
+- **Escalate via `/boost`**: Trigger `/boost` when untangling dense cyclic legacy dependencies or designing zero-downtime multi-phase database + dual-write cutover DAGs.
+- **Capture via `/learn`**: When execution uncovers hidden coupling (e.g., *"modifying `auth` types always breaks `billing-worker` fixtures"*), record that coupling invariant in `learning_proposal.md` so future DAGs separate or sequence them upfront.
 
-### Step 3 - Dependency Graph & Critical Path
-Render a Mermaid `flowchart LR` showing stage dependencies and parallelizable tracks, plus a risk mitigation note for any circular dependencies (resolved by extracting a shared interface/contract).
+## 6. Reference & Verification Gate
+- [dag-and-disjoint-ownership.md](./references/dag-and-disjoint-ownership.md) — Spec-to-DAG breakdown template, Disjoint Ownership Matrix, cyclic-dependency untangling pattern, and Mermaid DAG example.
 
-## 4. Efficiency, Effectiveness & Creativity
-- **Vertical Slices Over Big-Bang**: Prefer thin end-to-end vertical slices (schema + endpoint + test) over building an entire unused backend before touching the consumer.
-- **Parallelizable Leaves**: Explicitly mark independent stages that can be executed concurrently.
-
-## 5. Verification Gates & Quality Standards
-- **Per-Stage Gate**: Every stage defines a concrete command (`npm test`, `pytest`, `tsc --noEmit`, `docker build`) that proves completion.
-- **Complete Deliverable**: Plan includes (1) Architecture overview + Mermaid diagram, (2) Sequential/parallel stage list, (3) Verification plan, (4) Risk mitigation.
-
-## 6. Anti-Patterns & Edge Cases
-- **Anti-Pattern — Vague Milestones**: Never write "Stage 2: Implement backend" without naming the exact modules, endpoints, and tests.
-- **Edge Case — Circular Dependencies**: Extract shared types/interfaces into a lower foundation module before implementing consumers.
-
-## Master-Level Verification Gates
-- **Atomicity & Dependency Gate**: Each decomposed task must have a clear input, output, verification command, and explicit upstream dependencies.
-- **Scope-Isolation Gate**: Tasks should minimize overlapping file edits so they can be executed and tested independently.
-
-## Anti-Patterns to Avoid
-- **Vague Subtasks**: Creating steps like "implement backend" without specifying files, interfaces, or acceptance criteria.
-
-## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
-- **Vertical, Verifiable Slices**: Break epics into atomic units that each produce a testable outcome and concrete verification command—avoid giant horizontal "refactor everything" steps.
-- **Dependency Truth**: Map critical paths explicitly so independent work fans out in parallel while state-mutating steps remain cleanly ordered.
-- **Exit Criteria Upfront**: Define "done" *before* writing code to prevent scope creep and endless polishing loops.
+**Verification Gate**:
+- Every stage specifies concrete file paths, upstream `dependsOn` IDs, zero write-set overlaps among parallel peers, and a deterministic passing CLI verification command.

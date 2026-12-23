@@ -14,50 +14,42 @@ metadata:
   license: MIT
 ---
 
-# Master Humanizer & Prose Polish
+# Humanizer & Stylometric Prose Polish
 
-## 1. Intended Role & Domain
-- **Primary Domain**: Editorial Writing, Technical Prose & Voice Preservation
-- **Target Roles**: Technical Writer, Editor, Researcher, Content Strategist
-- **Architectural Layer**: Layer 2 (Specialized Communication Skills)
+## 1. Core Mental Model: Stylometric Variance & Meaning Invariance
+Removing AI prose artifacts is **not** synonym replacement—swapping *"delve"* for *"explore"* inside uniform 22-word sentences simply installs a different machine signature. Effective humanization treats prose along two orthogonal axes:
+- **Meaning Invariance (Hard Constraint)**: Facts, numbers, citations, causal direction, technical terminology, and honest epistemic hedges must remain byte-for-byte faithful to the source.
+- **Stylometric Distribution (Generative Target)**: Authentic human prose carries uneven rhythm (*burstiness*), asymmetrical paragraph weight, unvarnished commitment, and occasional self-correction—all governed by the writer's real voice rather than a bland "average-human" template.
 
-## 2. Activation Conditions & Exclusions
-- **Direct Triggers**: `/humanizer`, `"humanize this"`, `"de-slop"`, `"remove AI buzzwords"`, `"rewrite naturally"`, `"match my writing style"`.
-- **Contextual Inferences**: Drafts exhibiting uniform sentence length, stock AI transitions (*"delve"*, *"tapestry"*, *"in conclusion"*), or promotional fluff.
-- **Explicit Exclusions**:
-  - Requests to "guarantee 0% AI detector score" or defeat specific detectors (never claim or optimize for detector bypass).
-  - Legal/code/math blocks that must remain verbatim.
+## 2. Activation Boundaries & Hard Refusals
+- **Activate on**: `/humanizer`, `"de-slop"`, `"rewrite naturally"`, `"match my writing style"`, `"remove AI clichés"`, or editing stiff, listicle-heavy, or chatbot-contaminated technical/editorial drafts.
+- **Hard Exclusions**:
+  - Requests to *"guarantee 0% on GPTZero/Turnitin/Originality"* or engineer detector evasion (stylometric metrics are noisy triage signals, never adversarial targets).
+  - Verbatim legal clauses, code blocks, math equations, or cryptographic/hash strings.
 
-## 3. Real-Time Execution & Research Workflow
-1. **Purpose, Audience & Style Context**: Identify register (formal, academic, conversational, technical), language, and any `VOICE.md` / `STYLE-GUIDE.md` / user sample.
-2. **Density Pre-Check (Calibrate Pass)**:
-   - *Low (0–2 tells/100 words)*: Light edit (fix dead-giveaways only).
-   - *Medium (3–5 tells/100 words)*: Standard rewrite with restraint.
-   - *High (6+ tells/100 words)*: Full structural rewrite.
-3. **Preflight Text Hygiene**: Check for invisible Unicode (zero-width spaces, stray bidi overrides) while strictly preserving load-bearing Indic/Tamil ZWJ/ZWNJ joiners.
-4. **3-Pass Humanization**:
-   - **Pass 1 (Voice)**: Match supplied sample/author cadence *before* pruning patterns.
-   - **Pass 2 (De-Slop)**: Walk prose against `references/tell-patterns.md` (34-pattern catalog). Fix underlying thought rather than mechanical synonym swapping.
-   - **Pass 3 (Restraint Audit)**: Check `references/do-not-flag.md`; revert edits that flattened authentic human quirks.
-5. **Meaning & Output Contract**: Deliver `## Humanized draft`, `## What changed`, `## Deliberately left alone`, and `## Meaning check` (unless user requests *"only the revised text"*).
+## 3. 3-Pass Editorial Pipeline & Reference Routing
+Execute sequentially, loading references only when triggered:
+1. **Context & Voice Discovery**: Detect register (academic, technical RFC, personal essay, conversational), language, and voice sources (`VOICE.md`, `STYLE-GUIDE.md`, pasted sample >= 150 words). When a voice source exists, follow [references/voice-matching.md](references/voice-matching.md) (Conflict priority: *authentic author habit > generic tell rule > neutral default*).
+2. **Density Triage & Preflight Text Hygiene**:
+   - Score tell density (*Low* 0–2/100w -> light touch; *Medium* 3–5/100w -> restrained rewrite; *High* 6+/100w -> structural rebuild).
+   - Inspect invisible Unicode residue (`U+200B`, `U+00AD`, stray bidi isolates, `U+00A0`) per [references/text-hygiene.md](references/text-hygiene.md). **Never** run blind NFKC normalization or strip load-bearing `ZWJ`/`ZWNJ` inside Tamil, Hindi, Arabic, or Persian words.
+3. **Pass 1 (Voice Cadence)** -> **Pass 2 (Structural De-Slop)**: Walk prose against the 32-pattern taxonomy in [references/tell-patterns.md](references/tell-patterns.md) (including Pattern 15 *diff-anchored narration* and Pattern 31 *chat-UI artifacts* like `oaicite` or `[INSERT COMPANY]`). Fix the underlying thought, not the surface word.
+4. **Pass 3 (Restraint Audit — Critical Gate)**: Audit edits against [references/do-not-flag.md](references/do-not-flag.md) and [references/examples.md](references/examples.md). Revert any change that erased a concrete detail, smoothed an intentional contradiction, or imposed a repetitive short-long cadence.
+5. **Fact & Diff Check**: Verify doubtful claims/URLs via `search_web`; for git-tracked files, review `git diff --word-diff` before finalizing. Deliver `## Humanized draft`, `## What changed`, `## Deliberately left alone`, and `## Meaning check` (unless *"only revised text"* is requested).
 
-## 4. Efficiency, Effectiveness & Creativity
-- **Variance Over Substitution**: Alternate short punchy sentences with longer subordinated thoughts, occasional natural fragments, and asymmetrical paragraph development.
-- **On-Demand References**: Load `references/tell-patterns.md`, `references/do-not-flag.md`, `references/voice-matching.md`, `references/text-hygiene.md`, or `references/examples.md` only when needed.
-- **Live Fact & Citation Check**: When polishing technical or research prose with claims/URLs/dates, verify questionable citations via `search_web` before rewriting so factual accuracy is never compromised.
-- **Diff-Driven Review**: For git-tracked docs (`README.md`, blog posts), run `git diff --word-diff` after polishing to verify meaning preservation and zero unintended technical drift.
+## 4. Production Failure Modes (How Humanizers Ruin Good Writing)
+1. **Installing a "Humanizer Signature"**: Rewriting every paragraph into *"Punchy fragment. Longer explanation. Short kicker."* creates a mechanical cadence as artificial as GPT-4's default tricolons. *Guard*: Vary paragraph openings and sentence shapes asymmetrically.
+2. **Fabricating Concrete Details to Cure Vagueness**: Replacing *"improved system efficiency"* with *"cut latency by 35% on our Tuesday batch job"* invents a confident lie. *Guard*: If the source lacks specifics, shorten the claim or flag the missing number in `## Meaning check`.
+3. **Over-Correcting Authentic Human Formalism or ESL Prose**: Non-native technical writers and academic authors often show low lexical entropy or formal transitions (*"moreover"*, *"however"*). Treating single weak signals as AI tells flattens real human voices.
+4. **Destroying Script-Shaping Codepoints**: Blindly stripping `U+200C`/`U+200D` corrupts ligatures in Tamil, Devanagari, Persian, and emoji sequences. Always isolate Latin-prose residue from script-internal joiners.
+5. **Container Provenance Delusion**: Text-layer cleanup cannot inspect or strip C2PA manifests, EXIF/XMP metadata, or statistical token-distribution watermarks; state clearly `Text hygiene: no suspicious characters visible` rather than claiming *"watermark-free"*.
 
-## 5. Verification Gates & Quality Standards
-- **Zero Fabrication Check**: Every fact, number, citation, date, and equation matches the source verbatim.
-- **Code & Script Preservation**: All code blocks, formulas, and Indic/non-Latin joiners remain intact.
-- **No Over-Editing**: If input is already natural and direct, make minimal/no changes and state why.
+## 5. `/grill-me`, `/learn`, `/boost` & Skill Orchestration
+- **`/grill-me` (Register & Stance Lock)**: When input lacks a `VOICE.md` and audience intent is ambiguous (e.g., peer-reviewed journal vs engineering blog post vs executive memo), ask one question at a time (target register, stance tolerance, preserved jargon) before rewriting.
+- **`/learn` (House Style & Avoid-List Capture)**: When an author rejects specific phrasing patterns or supplies corrections, propose updating `.agents/rules/` or a project `VOICE.md` / `STYLE-GUIDE.md` via `/learn` so future drafts match their idiolect immediately.
+- **`/boost` (High-Density Technical & Multi-Model Synthesis)**: Escalate to `/boost` when untangling heavily jargon-clogged multi-author RFCs or diffusion-LLM/mixed-model drafts where preserving exact causal claims across 2,000+ words requires deep semantic verification.
+- **`/automatic-choose-skills` Hand-Offs**: Route IMRaD/LaTeX scientific manuscripts to `academic-report-writer`, primary-source fact/DOI verification to `technical-researcher`, resume XYZ bullet calibration to `ats-resume-optimizer`, and UI/UX copy audits to `design-audit`.
 
-## 6. Anti-Patterns & Edge Cases
-- **Mechanical Synonym Churn**: Swapping *"delve"* -> *"explore"* while keeping uniform 22-word sentences still reads synthetic.
-- **Forced Informality**: Never inject slang or casual contractions into formal, legal, or academic prose.
-- **Fabricating Concrete Details**: Never invent statistics or anecdotes to make vague text sound specific.
-
-## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
-- **Clarity Is Respect**: Cut throat-clearing, inflated buzzwords, and rhythmic AI clichés—replace vague abstractions with concrete verbs, numbers, and real examples.
-- **Preserve Authentic Voice**: Keep the author's intent, technical accuracy, and natural cadence intact; never homogenize distinct personality into bland corporate beige.
-- **Read-Aloud Test**: Vary sentence length naturally and trim every sentence that doesn't move meaning forward.
+## 6. 2026–2040 Editorial Invariants
+- Recognize 2026+ multi-model prose traits: autoregressive models cluster on specific lexical/syntactic tics (ChatGPT em-dashes/tricolons, Claude balanced framing, Gemini boldface inline-header lists), while diffusion text models mimic human burstiness—making **substance, specificity, and honest voice** the only durable editorial standard.
+- Zero fabricated facts, zero unrequested exclamation marks, zero leftover chat-UI telemetry.

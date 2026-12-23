@@ -462,17 +462,27 @@ behavior from design choices. Close an opened native session with
 `close_binary` when the investigation is complete.
 
 
-## Real-Time Working Patterns & Verification Gates
-- **Live Docs & APIs (`search_web`)**: Query `search_web` for known binary signatures, Electron ASAR unpacking tools, Ghidra/radare2/jadx CLI flags, or published CVEs for the target artifact version.
-- **Live Environment Probe**:
-  ```powershell
-  Get-Command ghidra, jadx, strings, file, objdump, python -ErrorAction SilentlyContinue
-  ```
-- **Developer Workflow (`gh` / `git`)**: Keep all extracted artifacts, decompiled dumps, and reconstruction notes in an isolated scratch/workspace directory; never commit proprietary binaries to `git`.
-- **Creative Heuristic**: Start with strings, manifest/package metadata, and exported symbol tables before deep disassembly—80% of architecture and feature flags are visible in plaintext metadata.
-- **Concrete Verification Gate**: Every architectural claim or reconstructed behavior cites an exact observed binary offset, symbol name, string, or decompiled file path.
+## Veteran Binary Craft & 2026–2040 Invariants
 
-## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
-- **Evidence Over Speculation**: Ground every claim in verified disassembly, decompilation, network/binary artifacts, or observed runtime traces—clearly label hypotheses vs. proven facts.
-- **Structured Reconstruction**: Map entrypoints → data structures → state machines → protocols systematically before summarizing or re-implementing behavior.
-- **Authorized Defensive Scope**: Respect legal, licensing, and sandbox boundaries; keep analysis strictly inside user-authorized targets and artifacts.
+### Epistemic Ledger: Observed vs. Inferred vs. Unknown
+Every reverse-engineering report lives or dies by strict epistemic separation:
+- **Observed**: Byte offsets, SHA-256 digests, ELF notes / PE Authenticode tables, decompiled pseudocode addresses, or recorded network/process events tied to a concrete `parent_evidence_id`.
+- **Inferred**: Recovered struct semantics, compiler origin (`rustc` `/rustc/<40-hex>/` hints, EVM inferred mutability, NativeAOT byte-pattern guesses), or presumed protocol state machines.
+- **Unknown**: Indirect jump/virtual dispatch targets, stripped IL2CPP encrypted metadata, packed/obfuscated branches never executed in a live trace, or truncated value-flow slices.
+
+### High-Cost Failure Modes to Avoid
+- **Pre-Emptive Ghidra Imports on Non-Native Targets**: Burning 330 seconds importing a PyInstaller binary's native C bootloader, an Electron wrapper, or a `.NET` assembly in Ghidra misses 99% of the actual application logic—inspect CArchive members, ASAR JS, Go pclntab, `.dep-v0` Rust metadata, or IL2CPP `global-metadata.dat` first with target-free inspectors.
+- **Blindly Attaching `--inspect` to Fused Electron Apps**: Check `inspect_electron_fuses` before attempting Node debugger attachment; disabled `EnableNodeCliInspectArguments` silently ignores `--inspect`.
+- **Trusting Truncated MCP Previews or Repeating Timed-Out Calls**: When MCP truncates output or hits `resource_constraint`, never parse truncated JSON or re-run the cold producer—page retained records via `inspect_analysis_view` or `export_evidence_bundle`.
+- **Speculating Beyond Static Reach**: Disassembly proves what instructions *exist*, never which branch executed in production. Corroborate runtime behavior only via explicit runtime observation (`capture_browser_scenario`, core dumps, or authorized process instrumentation).
+
+### 2026–2040 Target Landscape & Verification Gate
+- Modern shipped artifacts increasingly bundle **GGUF/safetensors model weights** (`inspect_model_artifact`), **WebAssembly** modules (`inspect_wasm_artifact`), **aioquic/HTTP3 qlog** captures, **Unity IL2CPP** (`v24..v39`), and **cargo-auditable** Rust sections—prefer these deterministic, zero-disassembler parsers before spinning heavy native engines.
+- **Completion Gate**: Every architectural claim cites an Evidence ID + exact symbol/offset/module node; every open checklist item states its search boundary and remaining unknowns; `close_binary` is called cleanly when native sessions conclude.
+
+## Interactive Workflow Integration
+
+- **`/grill-me` (Pre-Investigation Scoping)**: Before opening a large native target or launching runtime instrumentation, ask one question at a time with defaults: *"Are we answering a static structural question (binary layout, embedded models, ASAR feature parity) or do you authorize live runtime execution/browser capture?"*, *"Which target binary or build version is the authoritative baseline (if comparing two versions)?"*, and *"Do you want findings exported as a portable `export_evidence_bundle` ledger or reconstructed as clean-room source?"*
+- **`/boost` (Deep Disassembly Escalation)**: Escalate to `/boost` when tracing multi-hop indirect vtable/callback chains across NativeAOT/C++ binaries, reconstructing obfuscated JS/WASM state machines, or diffing hundreds of matched functions between two stripped releases.
+- **`/learn` (Pattern-to-Playbook Capture)**: Whenever an investigation uncovers a repeatable binary signature, custom packer offset, or Ghidra timeout recovery threshold for a project's artifact family, capture it via `/learn` as a reusable diagnostic note.
+- **`/automatic-choose-skills` (Cross-Domain Handoffs)**: Route pure-source repository audits (no shipped binary needed) to `repo-audit`, static source SAST scanning to `cybersecurity-sast-vulnerability-scan`, MCP server connection issues outside REA's recovery guide to `tool-integration-intelligence`, and clean-room re-implementation to `architecture-system-design-review` or language skills (`python-pro`, `modern-cpp`, `node-typescript-pro`).

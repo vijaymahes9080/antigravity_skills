@@ -289,23 +289,24 @@ npx shadcn@latest view owner/repo/item
 - [rules/styling.md](./rules/styling.md) — Semantic colors, variants, className, spacing, size, truncate, dark mode, cn(), z-index
 - [rules/base-vs-radix.md](./rules/base-vs-radix.md) — asChild vs render, Select, ToggleGroup, Slider, Accordion
 - [cli.md](./cli.md) — Commands, flags, presets, templates
+- [mcp.md](./mcp.md) — shadcn MCP server setup, registry search/view tools, and `components.json` registry auth
 - [registry.md](./registry.md) — Authoring source registries, `include`, item definitions, dependencies, GitHub registry rules
 - [customization.md](./customization.md) — Theming, CSS variables, extending components
 - [design-system.md](./design-system.md): DESIGN.md (with or without a preset) to a themed app: style picking, token mapping, radius, fonts, type scale, control heights, showcase traps, verification
 - [design-system-page.md](./design-system-page.md): What goes on a design system page and how: foundations, component tiers, pinned state matrices, contrast pairs, edge cases, do/don't, recipes
 
 
-## Real-Time Working Patterns & Verification Gates
-- **Live Docs & APIs (`search_web`)**: Query `search_web` for latest `shadcn/ui` CLI flags, Tailwind v4 `@theme` token syntax, or Radix/Base UI primitive updates.
-- **Live Environment Probe**:
-  ```powershell
-  Test-Path components.json; Get-Content components.json -ErrorAction SilentlyContinue
-  ```
-- **Developer Workflow (`gh` / `git`)**: Run `npx shadcn@latest add <component> --yes` and inspect `git diff` on `components/ui/` to ensure custom theme tokens aren't overwritten.
-- **Creative Heuristic**: Compose domain-specific wrappers around `components/ui/*` primitives rather than editing the base primitives directly, keeping future `shadcn` upgrades conflict-free.
-- **Concrete Verification Gate**: `components.json` valid, TypeScript (`npx tsc --noEmit`) and build (`npm run build`) pass with zero missing peer dependencies or broken CSS variables.
+## Veteran Failure Modes, 2026–2040 Invariants & Verification Gates
 
-## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
-- **Own Your Primitives**: Treat shadcn/ui as composable, accessible source code—preserve Radix/ARIA semantics and keyboard navigation when customizing tokens or variants.
-- **Token-Driven Consistency**: Drive light/dark themes, radii, and typography through semantic CSS variables (never scattered hardcoded hex values).
-- **Composable Architecture**: Keep components small, variant-typed (`cva`), and free of business-logic coupling so design systems scale cleanly across apps.
+- **Mental Model — Source Ownership Over Dependency Lock-In**: Because shadcn/ui copies primitives directly into `resolvedPaths.ui`, treat `components/ui/*` as *upgradable vendor-owned primitives* and build domain wrappers (`components/billing/`, `components/chat/`) above them so upstream `npx shadcn@latest add --diff` merges stay conflict-free.
+- **Base UI `render` vs. Radix `asChild` Trap**: Mixing `asChild` into a Base UI (`base: "base"`) project silently drops trigger props, keyboard handlers, or ref forwarding; conversely, using Base `render={<Link />}` in a Radix project fails TypeScript checks. Always verify `base` in `npx shadcn@latest info --json` and follow [rules/base-vs-radix.md](./rules/base-vs-radix.md).
+- **Tailwind v4 `@theme inline` & OKLCH Token Drift**: Tailwind v4 projects map CSS variables inside `@theme inline` rather than wrapping variables in `hsl(var(--primary))` in `tailwind.config.js`. Never wrap modern OKLCH/color tokens in legacy `hsl(...)` helpers—check `tailwindVersion` and `tailwindCssFile` first.
+- **RSC `"use client"` Boundary Leaks**: Importing Radix/Base interactive primitives (`Dialog`, `Select`, `Tabs`, `Command`) directly into Next.js App Router Server Components (`isRSC: true`) without a `"use client"` leaf wrapper triggers runtime hook errors. Keep server data fetching in RSC parents and isolate interactive shadcn compositions in leaf client components.
+- **Portal Stacking & Third-Party Registry Hygiene**: Overriding `z-index` on `Dialog`/`Popover`/`Sheet` portals causes dropdowns inside modals to render behind backdrops; let native portals stack naturally and audit `@namespace` registry pulls for hardcoded `@/components/ui/...` imports or mismatched `iconLibrary` icons.
+- **Verification Gate**: Inspect `git diff` on `resolvedPaths.ui`, run `npx tsc --noEmit` and `npm run build`, and verify showcase coverage with `node scripts/showcase-coverage.mjs` when authoring design-system pages.
+
+## Workflow Hooks (`/grill-me`, `/learn`, `/boost`, `/automatic-choose-skills`)
+- **`/grill-me`**: Before scaffolding or switching presets, ask one clarifying question at a time (with a default): primitive base (`base` vs `radix`), preset code or `DESIGN.md` token source, and preset-switch strategy (`overwrite`, `partial --only theme,font`, `merge`, or `skip`).
+- **`/learn`**: Log tricky Base UI vs Radix migration diffs, custom `cva` variant extensions, and community registry import rewrites into `learning_proposal.md`.
+- **`/boost`**: Escalate when building custom multi-brand registries (`registry:base`/`registry:font`), complex `Command` + async combobox keyboards, or full `DESIGN.md`-to-showcase design system builds.
+- **`/automatic-choose-skills`**: Chain `frontend-craft-design-engineering` for art direction and bespoke aesthetic craft, `design-audit` for 9-state/CWV pre-merge audits, `web-accessibility-wcag` for custom composite widget APG checks, and `react-nextjs-pro` for App Router RSC/Server Action architecture around shadcn forms.

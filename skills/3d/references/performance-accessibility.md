@@ -34,15 +34,20 @@ Standard PNG/JPEG textures decompress fully into CPU/GPU memory, spiking VRAM. *
 - **`gltfpack`** (`meshoptimizer`): Fast single-command simplification, quantization, Meshopt compression, and KTX2 packing.
 - **`gltf.report`**: Browser-based visual inspector for auditing draw calls, triangles, VRAM footprint, and compression results.
 
-### Runtime Loader Setup
-Initialize `DRACOLoader`, `MeshoptDecoder`, and `KTX2Loader` (with `basis_transcoder.js`/`.wasm` path) once and reuse them across scene loads.
+### Runtime Loader & VRAM Budget Math
+Initialize `DRACOLoader`, `MeshoptDecoder`, and `KTX2Loader` (with `basis_transcoder.js`/`.wasm` path) once at module scope and reuse them across scene loads.
+- **VRAM Estimation Rule**: An uncompressed RGBA8 texture with mipmaps consumes `width * height * 4 * 1.33` bytes (`~22.3 MB` for a single 2048×2048 map). Three 2K PNG maps (albedo, normal, ORM) eat `~67 MB` of GPU memory before geometry or shadow maps. KTX2 (`ETC1S`/`UASTC`) slashes that footprint by `4–8×`.
 
 ---
 
-## 3. Capability-Aware Rendering Paths
+## 3. Capability-Aware & Headless CI Rendering Paths
 1. **Desktop High**: Full PBR/TSL, IBL, soft shadows, optional subtle bloom, `dpr={[1, 2]}`.
 2. **Mobile / Reduced Effects**: `frameloop="demand"` where possible, lower shadow res or baked contact shadows, `dpr={[1, 1.5]}`, no heavy post-processing.
 3. **Non-WebGL / Failed Context**: Static high-res render + complete semantic HTML specs.
+4. **Headless WebGL / WebGPU CI Traps (Playwright / Chromium)**:
+   - Standard headless Linux runners lack physical GPUs; launch Chromium with `--use-gl=angle --use-angle=swiftshader` for WebGL 2, and `--enable-unsafe-webgpu --enable-features=Vulkan` (or Mesa Lavapipe) when testing WebGPU pipelines—verify `navigator.gpu?.requestAdapter()` fallback cleanly so CI does not hang on a null adapter.
+   - Software SwiftShader renders 10–30× slower than discrete GPUs; never assert `FPS >= 60` in headless CI—assert non-blank framebuffer pixels, zero `webglcontextlost`/`device.lost` console errors, and bounded draw-call counts via `renderer.info.render.calls`.
+   - Backgrounded or hidden tabs throttle `requestAnimationFrame` to `<= 1 Hz`; pause physics accumulation (`Math.min(delta, 0.1)`) on `visibilitychange` so restoring the tab never teleports rigid bodies.
 
 ---
 

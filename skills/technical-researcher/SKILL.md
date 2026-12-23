@@ -3,61 +3,40 @@ name: technical-researcher
 description: Conduct rigorous technical research, literature reviews, primary source verification, academic citation (APA/BibTeX), benchmark evaluation, and technology radar assessments.
 ---
 
-# Master Technical Research & Literature Synthesis
+# Technical Research, Primary Source Verification & Technology Radar
 
-## 1. Intended Role & Domain
-- **Primary Domain**: Data, Research & Academic Engineering
-- **Target Roles**: Technical Researcher, Technology Analyst, Literature Review Specialist
-- **Architectural Layer**: Layer 2 (Specialized Research & Synthesis)
+## 1. Core Mental Model: Adversarial Source Triangulation & Expiration-Dated Evidence
+Every engineering claim decays with time and degrades across secondary retellings. Treat technical research like **forensic evidence gathering**:
+- **Primary Source Priority**: Never accept a summary blog post as evidence when the underlying RFC, release tag, benchmark harness, CVE advisory, or peer-reviewed PDF is inspectable.
+- **Expiration-Dated Recommendations**: A benchmark or architectural trade-off without an **evaluation date**, **exact software version**, **hardware envelope**, and **invalidation trigger** (*"Revisit if X drops below Y"*) is opinion, not research.
 
-## 2. Activation Conditions & Exclusions
-- **Direct Triggers**: "technical research", "literature review", "research synthesis", "compare state of the art", "technology evaluation", "verify primary sources", "academic citations".
-- **Contextual Inferences**: Investigating new software architectures, evaluating competing libraries, summarizing scientific papers, building technology radars.
-- **Explicit Exclusions**:
-  - Routine code refactoring without research questions.
-  - Generating generic promotional marketing copy.
+## 2. Activation Boundaries & Exclusions
+- **Activate for**: Literature reviews, SOTA comparisons, primary source/DOI/RFC audits, reproducible benchmark synthesis, license/lock-in due diligence, and Adopt/Trial/Assess/Hold Technology Radars.
+- **Exclude**: Routine feature coding without research trade-offs, promotional marketing copy, or fabricating benchmark numbers when primary measurements do not exist.
 
-## 3. Real-Time Execution & Research Workflow
+## 3. Five-Phase Research Execution Pipeline
+1. **Falsifiable Research Framing**: Convert vague prompts (*"Is X better than Y?"*) into bounded hypotheses specifying workload profile, latency/cost constraints, licensing limits, and citation format (APA 7th, IEEE, BibTeX). Probe local repo manifests first:
+   ```powershell
+   Get-Content package.json, pyproject.toml, Cargo.toml, go.mod -ErrorAction SilentlyContinue | Select-Object -First 40
+   ```
+2. **Parallel Primary-Source Discovery**: Run targeted `search_web` queries across peer-reviewed indices (arXiv, ACM, IEEE), standards bodies (IETF, W3C, NIST), official changelogs, and issue trackers. For OSS dependencies, inspect live maintenance velocity (`gh repo view <owner/repo>` or release cadence).
+3. **API-Backed Citation & Health Verification**: Verify DOIs, retraction status, OpenAlex/arXiv IDs, and NVD/GHSA advisories using [references/primary-source-verification.md](references/primary-source-verification.md).
+4. **Benchmark & License Normalization**: Reject apples-to-oranges vendor charts and evaluate total cost of ownership, tail latency, and copyleft/BSL license traps per [references/benchmark-and-radar-rubric.md](references/benchmark-and-radar-rubric.md).
+5. **Decision Synthesis & Invalidation Triggers**: Deliver a comparative matrix, explicit Technology Radar ring (**Adopt / Trial / Assess / Hold**), exact citations with access dates, and concrete conditions that would flip the recommendation.
 
-### Step 1: Hypothesis & Scope Definition
-Formulate clear, falsifiable research questions, target domains, and citation format requirements (APA 7th, IEEE, BibTeX). Ground in the current project if applicable:
-```powershell
-Get-Content package.json -ErrorAction SilentlyContinue
-Get-Content pyproject.toml -ErrorAction SilentlyContinue
-```
+## 4. Production Failure Modes (How Technical Research Goes Wrong)
+1. **Secondary-Source Echo Chambers**: Five "2026 comparison" blogs all copy the same flawed 2022 microbenchmark without re-running it on modern runtimes. *Countermeasure*: Trace every number to its original GitHub benchmark repo or paper table; discard unattributed claims.
+2. **Vendor Microbenchmark Survivorship Bias**: Synthetic "hello-world" throughput numbers measured with TLS off, zero persistence, warm caches, and hand-picked payload sizes. *Countermeasure*: Require p95/p99 tail latency, memory/RSS footprint, cold-start cost, and realistic failure-injection behavior.
+3. **License & Ecosystem Trap Blindness**: Recommending an AGPL-3.0, SSPL, or Business Source License (BSL) engine to a proprietary SaaS product without flagging commercial licensing exposure, or adopting a single-maintainer repo with 18 months of stale PRs.
+4. **Hallucinated Persistent Identifiers**: Inventing plausible-looking DOIs, RFC numbers, or arXiv IDs (`2403.xxxxx`) from parametric memory. *Countermeasure*: Every DOI/arXiv/RFC/CVE cited must resolve cleanly in live verification.
+5. **Missing Invalidation Triggers**: Presenting a static winner without stating *"Choose A while volume < 10 TB; switch to B once cross-region write latency or compaction cost dominates."*
 
-### Step 2: Live Primary Source Discovery
-Use `search_web` to prioritize peer-reviewed literature (arXiv, ACM, IEEE), official RFC specifications, maintained release notes, and authoritative benchmark studies. Disregard uncredited SEO blog posts.
-- For GitHub-hosted technologies, inspect live repository health (stars, recent commits, open issues) via `gh repo view <owner/repo>` if `gh` CLI is available.
+## 5. `/grill-me`, `/learn`, `/boost` & Skill Orchestration
+- **`/grill-me` (Decision-Criteria Lock)**: Before launching a multi-source evaluation, ask one constraint question at a time: (1) *Decision horizon & risk appetite* (production greenfield vs brownfield migration vs exploratory R&D)? (2) *Hard constraints* (OSI-permissive license only, air-gapped deployment, max monthly spend)? (3) *Primary bottleneck* (p99 latency, developer velocity, compliance, or unit cost)?
+- **`/learn` (Evidence & Radar Ledger)**: Persist verified architectural trade-offs, deprecated-API discoveries, and vendor gotchas via `/learn` into workspace docs or ADRs so teams do not re-litigate settled evaluations every quarter.
+- **`/boost` (Contradictory-Evidence Reconciliation)**: Escalate to `/boost` when credible primary sources contradict each other (e.g., two peer-reviewed benchmarks disagreeing by 3x due to hidden allocator, kernel, or batching configs) and you need systematic hypothesis isolation.
+- **`/automatic-choose-skills` Hand-Offs**: Route formal IMRaD/LaTeX paper drafting to `academic-report-writer`, 20-point OSS portfolio project planning to `maji-engineering-intelligence`, architectural RFC + Goldfish review to `google-elephant-goldfish`, and dataset/experiment reproducibility audits to `reproducible-data-science`.
 
-### Step 3: Evidence Extraction & Verification
-Extract empirical data: throughput, memory overhead, p99 latency, and hardware constraints. Record publication date, experimental methodology, and test conditions.
-
-### Step 4: Comparative Analysis & Trade-off Synthesis
-```markdown
-| Technology | License | Maturity | Strengths | Limitations | Optimal Use Case |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **FastAPI** | MIT | 6+ yrs (Active) | Native async, Pydantic V2 | Async discipline required | High-throughput APIs |
-| **Django** | BSD-3 | 19+ yrs (Mature) | Built-in ORM, Admin, Auth | Monolithic, heavier memory | Enterprise CRUD apps |
-```
-
-### Step 5: Report & Citation Compilation
-Format findings with formal citations, persistent identifiers (DOIs, arXiv IDs, RFC numbers), and actionable engineering recommendations.
-
-## 4. Efficiency, Effectiveness & Creativity
-- **Parallel Source Triangulation**: Run multiple targeted `search_web` queries simultaneously (e.g., official docs + recent benchmark + known GitHub issues) to separate marketing claims from production reality.
-- **Maturity Tagging**: Explicitly distinguish **Mature / Industry Standard** vs **Emerging** vs **Experimental Pre-Alpha** with the research date.
-
-## 5. Verification Gates & Quality Standards
-- [ ] Every cited paper, RFC, or benchmark resolves to a verified primary source (no fabricated DOIs, URLs, or author names).
-- [ ] Conflicting benchmark data between sources documents both methodologies and hardware setups transparently.
-- [ ] Comparative matrix has all cells populated without contradictory claims.
-
-## 6. Anti-Patterns & Edge Cases
-- **Citation Hallucination**: Never invent a DOI, arXiv ID, or benchmark number from memory; verify via `search_web`.
-- **Stale Technology Claims**: Always note the publication/release date; a 2022 benchmark may be obsolete today.
-
-## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
-- **Primary Sources Only**: Verify claims against official specs, papers, release notes, and real benchmarks—flag outdated training-data assumptions and unverified blog lore explicitly.
-- **Structured Skepticism**: Compare competing approaches across clear axes (correctness, latency, cost, maintenance, lock-in) and note what would change your recommendation.
-- **Traceable Citations**: Cite exact URLs/dates/versions so every decision remains auditable months later.
+## 6. 2026–2040 Verification Invariants
+- State the **exact research date** and **software/spec version** beside every empirical claim.
+- Distinguish **Measured Primary Evidence** from **Vendor Claim** and **Unverified Hypothesis**—never blend them in the same comparative table cell.

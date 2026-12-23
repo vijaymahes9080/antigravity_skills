@@ -1,74 +1,68 @@
 ---
 name: site-reliability-sre
-description: Site Reliability Engineering (SRE), Service Level Indicators (SLIs), Service Level Objectives (SLOs), error budgets, Prometheus metrics, Grafana alerting rules, and blameless incident postmortems.
+description: >-
+  Site Reliability Engineering (SRE) with user-journey SLIs/SLOs, error-budget
+  governance, multi-window multi-burn-rate alerting, OpenTelemetry/Prometheus
+  cardinality hygiene, graceful degradation, chaos game days, and blameless
+  incident postmortems.
 ---
 
-# Master Site Reliability Engineering (SRE) & Observability
+# Site Reliability Engineering (SRE) & Resilience
 
-## 1. Intended Role & Domain
-- **Primary Domain**: Infrastructure, Production Operations & Reliability
-- **Target Roles**: Site Reliability Engineer (SRE), Platform Engineer, DevOps Lead
-- **Architectural Layer**: Layer 2 (Specialized Reliability & Observability)
+Pages should wake a human only when **real users are burning through an error budget fast enough to matter**. Thirty years of keeping distributed systems alive teaches a hard truth: 100% reliability is the wrong target, dashboards without SLOs are pretty wall art, and every "one-off human hero fix" that isn't turned into automation or a guardrail guarantees a repeat outage six months later.
 
-## 2. Activation Conditions & Exclusions
-- **Direct Triggers**: "sre", "sli slo", "error budget", "prometheus alerting", "grafana dashboard", "postmortem", "incident response", "system reliability".
-- **Contextual Inferences**: Production outages, high latency alerts, designing reliability targets for microservices.
-- **Explicit Exclusions**:
-  - Local UI styling fixes without production infrastructure or metrics context.
-  - Low-level chip firmware without networked service infrastructure.
+## 1. Boundary Scope & Activation
+- **Activate For**: SLI/SLO design, error-budget policies, Prometheus/Alertmanager rules, OpenTelemetry collector hygiene, Grafana dashboards, incident response runbooks, chaos testing, and blameless postmortems.
+- **Skip / Hand Off**: Hand off pure query/index tuning to `database-postgresql-performance-optimization`, cloud bill optimization to `finops-cloud-cost-engineering`, single-bug RCA code patches to `root-cause-debugging`, and CI workflows to `devops-ci-cd-github`.
 
-## 3. Real-Time Execution & Research Workflow
+## 2. Veteran Mental Model: User-Impact Physics & Control Loops
+Treat reliability as **measurable engineering economics**:
+- **CUJ-First Telemetry**: Measure what customers feel (checkout success rate, p99 search latency, data freshness), never proxy noise (CPU at 82%).
+- **Error-Budget Contract**: Agree *before* incidents what happens when the 30-day budget hits 0% (freeze risky launches, fund reliability debt, tighten rollout canaries).
+- **Load Shedding Over Collapse**: Healthy systems gracefully degrade (drop optional recommendations, return stale-while-revalidate cache, shed excess traffic with `429` + `Retry-After`) instead of entering retry-storm death spirals.
 
-### Step 1: Discover Existing Telemetry & Alerting
-```powershell
-Get-ChildItem -Path . -Include "*alert*.yaml","*alert*.yml","*prometheus*" -Recurse -Depth 3 -ErrorAction SilentlyContinue | Select-Object FullName
-```
-Use `search_web` if verifying current Prometheus/Alertmanager or OpenTelemetry collector schema syntax.
+## 3. Production War Stories & Failure Modes
+1. **The Cardinality Explosion**: Putting `user_id`, `request_id`, or raw unnormalized URL paths inside a Prometheus label silently balloons TSDB memory until the monitoring stack dies *right during the outage*.
+2. **Retry Storms & Thundering Herds**: Three layers of services each retrying 3× with zero jitter turns a 1-second blip into a `27×` self-inflicted DDoS that takes hours to drain.
+3. **Pager Fatigue Numbness**: Alerting on non-actionable warnings teaches on-call engineers to acknowledge pages in their sleep—so the one real outage gets ignored for 40 minutes.
+4. **Silent Alert Failure (Dead-Man's Switch Missing)**: If the alerting pipeline itself breaks during a network partition, nobody knows the entire product is dark. Always pair alerts with an external heartbeat watchdog.
 
-### Step 2: Define Critical User Journeys (CUJs) & SLIs
-- **Availability SLI**: `count(successful_requests) / count(total_valid_requests)`
-- **Latency SLI**: `count(requests_faster_than_threshold) / count(total_valid_requests)`
+## 4. 2026–2040 SRE Invariants
+- **Multi-Window Multi-Burn-Rate Alerting**: Fire fast pages on `14.4×` burn (5m + 1h windows) and tickets on slow `3×` burn (6h + 3d windows); handle sparse traffic safely (`or vector(0)` carefully scoped).
+- **OpenTelemetry-Native Signals**: Correlate metrics, traces, and structured logs via `trace_id` + exemplars so clicking a latency spike jumps directly to the slow span.
+- **Automated Toil Elimination & Game Days**: Run periodic failure-injection drills (kill a zone, slow a DB replica, expire a cert) so recovery playbooks are exercised calmly during daylight.
 
-### Step 3: Set SLO Targets & Error Budgets
-Example: `99.9%` over a rolling 30-day window = `0.1%` error budget = `43.2 minutes` downtime/month. Establish an error budget freeze policy when exhausted.
-
-### Step 4: Multi-Window Multi-Burn-Rate Alerting
-Alert on user impact (SLO burn rate), never raw CPU/RAM alone:
 ```yaml
 groups:
-  - name: slo_alerts
+  - name: slo_burn_rate
     rules:
-      - alert: HighErrorRateBurnRate
-        expr: (
-            sum(rate(http_requests_total{status=~"5.."}[1h]))
-            / sum(rate(http_requests_total[1h]))
-          ) > (1 - 0.999) * 14.4
+      - alert: CheckoutHighBurnRatePage
+        expr: |
+          (sum(rate(http_requests_total{service="checkout",status=~"5.."}[1h]))
+           / clamp_min(sum(rate(http_requests_total{service="checkout"}[1h])), 0.001))
+            > (1 - 0.999) * 14.4
+          and
+          (sum(rate(http_requests_total{service="checkout",status=~"5.."}[5m]))
+           / clamp_min(sum(rate(http_requests_total{service="checkout"}[5m])), 0.001))
+            > (1 - 0.999) * 14.4
         for: 2m
-        labels:
-          severity: page
+        labels: { severity: page, service: checkout }
         annotations:
-          summary: "Service error budget burning at 14.4x rate (2% budget consumed in 1h)"
+          summary: "Checkout burning 30d error budget at >14.4x"
+          runbook_url: "https://runbooks.internal/checkout-burn-rate"
 ```
 
-### Step 5: Validate Alert Rules
-```powershell
+## 5. Deep Reference Guides
+- Burn-rate table, Alertmanager inhibition patterns, retry/load-shedding math, and blameless postmortem template: [references/slo-alerting-and-postmortems.md](references/slo-alerting-and-postmortems.md)
+
+## 6. Verification Gates & Commands
+```bash
 promtool check rules alerts.yaml
 ```
+- **Pass Criteria**: Zero `promtool` syntax warnings, zero high-cardinality or PII labels, every `page` alert carries a tested `runbook_url`, and inhibition rules suppress downstream noise when upstream gateways fail.
 
-## 4. Efficiency, Effectiveness & Creativity
-- **Sparse Traffic Protection**: Use `or vector(0)` in PromQL denominators/numerators where appropriate to prevent alerts from breaking on sparse traffic.
-- **Alert Storm Suppression**: Configure `inhibit_rules` in Alertmanager to suppress downstream leaf-service pages when the root gateway is down.
-
-## 5. Verification Gates & Quality Standards
-- [ ] `promtool check rules alerts.yaml` passes with zero syntax errors.
-- [ ] Metric labels contain ZERO PII, user emails, or unhashed account IDs (prevents cardinality explosion).
-- [ ] Blameless postmortem template includes causal timeline, root cause, and action items.
-
-## 6. Anti-Patterns & Edge Cases
-- **Pager Fatigue**: Never page on non-actionable warnings, transient spikes, or raw CPU thresholds.
-- **High-Cardinality Labels**: Never put `user_id`, `request_id`, or raw URLs with query strings into Prometheus labels.
-
-## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
-- **SLOs Drive Priorities**: Measure user-facing SLIs (availability, latency, correctness) and spend error budgets intentionally—balance velocity against reliability with math, not emotion.
-- **Eliminate Toil Systematically**: If you do the same manual operational fix twice, automate it with guardrails and observability.
-- **Blameless Learning**: Postmortems fix *systems and feedback loops*, never individuals—every incident leaves behind a permanent detector or safeguard.
+## 7. Antigravity Workflow Integration
+- **Pre-Design `/grill-me`**: Clarify exact Critical User Journeys, realistic SLO target (99.9% vs 99.99% cost curve), and on-call escalation ownership before writing rules.
+- **Post-Incident `/learn`**: Convert every postmortem's root-cause lesson into an automated detector, alert invariant, or `learning_proposal.md` entry.
+- **Deep `/boost`**: Escalate during cascading multi-service outages, retry-storm modeling, or subtle memory/TSDB cardinality investigations.
+- **Cross-Domain `/automatic-choose-skills`**: Chain `root-cause-debugging` for live code triage, `finops-cloud-cost-engineering` for telemetry retention cost, and `platform-engineering` for golden-path telemetry defaults.

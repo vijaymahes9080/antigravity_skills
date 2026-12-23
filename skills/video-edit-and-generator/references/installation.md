@@ -3,9 +3,9 @@
 ## 1. Run Environment Inspection First
 
 ```powershell
-python "C:\Users\vijay\.gemini\config\skills\video-edit-and-generator\scripts\env_check.py"
+python scripts/env_check.py
 ```
-`env_check.py`, `media_inspector.py`, and `render_validator.py` automatically resolve `ffmpeg` and `ffprobe` from system `PATH` as well as WinGet (`Gyan.FFmpeg`), Chocolatey, Scoop, and standard Windows/POSIX install paths.
+`scripts/env_check.py`, `scripts/media_inspector.py`, and `scripts/render_validator.py` automatically resolve `ffmpeg` and `ffprobe` from system `PATH` as well as WinGet (`Gyan.FFmpeg`), Chocolatey, Scoop, and standard Windows/POSIX install paths.
 
 ## 2. Core Dependencies (Required for Local Rendering & QA)
 

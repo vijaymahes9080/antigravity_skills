@@ -32,7 +32,7 @@ Every rendered deliverable **must** pass `scripts/render_validator.py` (Checks 1
 Automated container checks cannot see cropped letters or ugly sticker boxes. Generate a labeled contact sheet and inspect it (plus full-resolution frames at key text/title peaks) via `read_file`:
 
 ```powershell
-python "C:\Users\vijay\.gemini\config\skills\video-edit-and-generator\scripts\render_validator.py" output.mp4 --contact-sheet reports/contact_sheet.png --report reports/video_quality_report.md
+python scripts/render_validator.py output.mp4 --contact-sheet reports/contact_sheet.png --report reports/video_quality_report.md
 ```
 
 Verify every tile against these 5 visual criteria:

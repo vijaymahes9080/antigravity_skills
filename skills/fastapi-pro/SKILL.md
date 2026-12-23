@@ -1,76 +1,64 @@
 ---
 name: fastapi-pro
-description: Build high-performance async APIs with FastAPI, SQLAlchemy 2.0 async, and Pydantic V2. Master microservices, WebSockets, background tasks, and OpenAPI 3.1 documentation.
+description: Build resilient async APIs with FastAPI, Pydantic V2, SQLAlchemy 2.0 async, and asyncpg. Covers event-loop protection, connection pool sizing, lifespan disposal, OpenAPI 3.1, and ASGI testing.
 ---
 
-# Master FastAPI & Async API Engineering
+# FastAPI, AsyncPG & High-Throughput ASGI Engineering
 
-## 1. Intended Role & Domain
-- **Primary Domain**: Software Development & Backend Engineering
-- **Target Roles**: Backend API Developer, Python Developer, Full-Stack Engineer
-- **Architectural Layer**: Layer 2 (Specialized Technical Skills)
+FastAPI makes spinning up an endpoint take two minutes and taking down your entire worker pool under concurrency take two seconds. One synchronous `requests.post()`, one unindexed lazy relationship triggering `MissingGreenlet`, or four Uvicorn workers each configured with `pool_size=30` against a 100-connection Postgres server will lock up every in-flight client simultaneously.
 
-## 2. Activation Conditions & Exclusions
-- **Direct Triggers**: "fastapi", "async python api", "sqlalchemy async", "pydantic v2", "build rest api in python", "openapi 3.1".
-- **Contextual Inferences**: Repositories containing `fastapi`, `uvicorn`, `pydantic`, or `sqlalchemy` in `pyproject.toml` or `requirements.txt`.
-- **Chained Predecessors**: `task-decomposition`, `repo-audit`.
-- **Explicit Exclusions**:
-  - Do NOT use for synchronous Django/Flask monolithic template apps or non-Python backends (Node.js, Go, Spring Boot).
+## 1. Boundary Scope & Activation
+- **Activate For**: FastAPI services, Starlette/Uvicorn ASGI lifecycles, Pydantic V2 validation models, SQLAlchemy 2.0 `AsyncSession` + `asyncpg` repositories, WebSockets, and OpenAPI 3.1 schemas.
+- **Skip / Hand Off**: Pure Python CLI/library code (`python-pro`), heavy PostgreSQL index/EXPLAIN tuning (`database-postgresql-performance-optimization`), or browser Playwright testing (`playwright-cli`).
 
-## 3. Real-Time Execution & Research Workflow
+## 2. Veteran Mental Model: Single-Loop Pipe + Explicit Transaction Envelope
 
-### Step 1: Live Environment & Dependency Verification
-- Verify Python 3.11+, core async stack, and live ASGI server health:
-  ```bash
-  python -c "import fastapi, pydantic, sqlalchemy; print(fastapi.__version__, pydantic.__version__, sqlalchemy.__version__)"
-  uv pip list --outdated 2>/dev/null || pip list --outdated
-  ```
-- Use `search_web` when integrating new FastAPI/Pydantic V2/SQLAlchemy 2.0 features or checking breaking changes in Starlette/Uvicorn releases.
+Treat an ASGI worker as a single cooperative relay pipe: **no synchronous socket, disk fsync, or CPU loop >2ms may run directly inside an `async def` route**. Simultaneously, treat every database session as a tight transaction envelope whose connection count obeys:
 
-### Step 2: Pydantic V2 Schemas & Validation
-- Define strict request/response models in `schemas/` using `model_config = ConfigDict(from_attributes=True)`.
-- Enforce business rules with `@field_validator` and `@model_validator(mode="after")`.
-- Always specify `response_model=...` on routes to prevent accidental data leakage (e.g., password hashes).
+$$\text{Workers} \times (\text{pool\_size} + \text{max\_overflow}) \le 0.8 \times \text{PostgreSQL max\_connections}$$
 
-### Step 3: Async Database & Lifespan Management
-- Initialize `create_async_engine(..., pool_pre_ping=True)` and `async_sessionmaker` inside FastAPI `lifespan` context manager.
-- Inject `AsyncSession` via `Depends(get_db)` with `async with session_factory() as session:`.
+Never hold a database connection open while awaiting an external third-party HTTP webhook; commit or release the session first, then call the remote service.
 
-### Step 4: Non-Blocking Routers & Background Tasks
+## 3. Production War Stories & Failure Modes
+1. **`MissingGreenlet` Post-Commit Bomb**: Leaving SQLAlchemy's default `expire_on_commit=True` causes Pydantic serialization after `await session.commit()` to touch expired attributes, triggering forbidden implicit synchronous I/O inside asyncio. Always set `expire_on_commit=False` on `async_sessionmaker`.
+2. **`Task attached to a different loop` in CI**: Instantiating `create_async_engine()` at import time binds pool futures to whatever loop existed first; when `pytest-asyncio` spins a fresh loop per test, the second test explodes. Scope test loops cleanly or use `NullPool` in test fixtures.
+3. **Vanishing `BackgroundTasks`**: FastAPI's `BackgroundTasks` runs inside the web worker after sending the HTTP body—an OOM kill or rolling deploy silently drops queued work. Restrict `BackgroundTasks` to disposable telemetry; route billing, emails, and webhooks through a transactional outbox or durable worker queue.
+4. **PgBouncer Transaction-Mode Collisions**: `asyncpg` caches prepared statements by default, crashing behind PgBouncer in `transaction` pooling mode unless `connect_args={"statement_cache_size": 0}` is passed.
+
+## 4. 2026–2040 ASGI & Contract Standards
+- **Lifespan Resource Ownership**: Initialize shared `httpx.AsyncClient` and verify DB readiness inside `@asynccontextmanager async def lifespan(app)` and call `await engine.dispose()` + `await http.aclose()` on shutdown.
+- **Pydantic V2 Rust Throughput**: Pre-compile `TypeAdapter(list[ItemOut])` at module level for bulk responses, enforce `ConfigDict(extra="forbid")` on ingress payloads against mass assignment, and separate `*Create`/`*Out` schemas strictly.
+- **RFC 9457 Problem Details & OpenTelemetry**: Emit `application/problem+json` envelopes tagged with trace correlation IDs and OpenAPI 3.1 examples rather than leaking raw tracebacks.
+
 ```python
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-router = APIRouter(prefix="/items", tags=["items"])
+router = APIRouter(prefix="/v1/orders", tags=["orders"])
 
-@router.get("/", response_model=list[ItemResponse])
-async def list_items(limit: int = 100, db: AsyncSession = Depends(get_db)):
-    result = await db.execute(select(ItemModel).limit(min(limit, 500)))
-    return result.scalars().all()
+@router.get("/{order_id}", response_model=OrderOut)
+async def get_order(order_id: str, db: AsyncSession = Depends(get_db)) -> OrderOut:
+    stmt = select(OrderModel).where(OrderModel.id == order_id)
+    order = (await db.execute(stmt)).scalar_one_or_none()
+    if order is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Order not found")
+    return OrderOut.model_validate(order)
 ```
 
-## 4. Efficiency, Effectiveness & Creativity
-- **Zero Event-Loop Blocking**: Offload unavoidable synchronous libraries (e.g., legacy PDF/image/CPU-bound calls) via `await asyncio.to_thread(fn, *args)`.
-- **In-Process Async Testing**: Use `httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test")` to test endpoints without spinning up a live Uvicorn server.
+## 5. Deep Reference Guides
+- Pool sizing math, `lifespan` disposal, `MissingGreenlet` prevention, and PgBouncer flags: [references/sqlalchemy-async-pooling.md](references/sqlalchemy-async-pooling.md)
+- Pydantic V2 `TypeAdapter`, RFC 9457 errors, auth dependencies, and `ASGITransport` tests: [references/pydantic-v2-and-security.md](references/pydantic-v2-and-security.md)
 
-## 5. Verification Gates & Quality Standards
-- **Async Test Gate**:
-  ```bash
-  pytest tests/ -v -m asyncio
-  ```
-- **OpenAPI 3.1 Schema Gate**:
-  ```bash
-  python -c "from main import app; import json; print('OpenAPI paths:', len(app.openapi()['paths']))"
-  ```
-- **Status Code Gate**: Endpoints return accurate HTTP status codes (`200`, `201`, `400`, `404`, `422`).
+## 6. Verification Gates & Commands
+```bash
+pytest tests/ -v -m asyncio
+python -c "from app.main import app; spec = app.openapi(); assert spec['openapi'].startswith('3.1')"
+```
+- **Pass Criteria**: All `httpx.ASGITransport` integration tests pass without `RuntimeWarning: coroutine was never awaited`, OpenAPI 3.1 schema validates cleanly, and zero sync I/O (`requests`, `time.sleep`) exists inside `async def` handlers.
 
-## 6. Anti-Patterns & Edge Cases
-- **Sync I/O in `async def`**: Calling `requests.get()` or `time.sleep()` inside an `async def` route blocks the entire Uvicorn event loop.
-- **`Task attached to a different loop`**: Ensure the SQLAlchemy async engine is created within the active event loop / `lifespan`, not at module import time in a different loop.
-- **CORS Misconfiguration**: Never combine `allow_origins=["*"]` with `allow_credentials=True` in production.
-
-## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
-- **Strict Boundary Typing**: Validate inputs and serialize outputs with Pydantic V2 contracts; keep routers thin, business logic pure, and async DB sessions properly scoped (`SQLAlchemy 2.0` async).
-- **Never Block the Event Loop**: Offload CPU-heavy or legacy sync IO to worker pools/queues—one blocking call stalls every concurrent request.
-- **Production Readiness**: Wire OpenAPI 3.1 examples, structured correlation IDs, graceful shutdown hooks, and strict auth/rate-limit dependencies from day one.
+## 7. Antigravity Workflow Integration
+- **Pre-Code `/grill-me`**: Lock down worker topology (Uvicorn/Gunicorn count vs PgBouncer), auth dependency boundaries, idempotency guarantees, and whether background work needs durable persistence before creating routes.
+- **Post-Incident `/learn`**: Capture `asyncpg` driver quirks, loop-mismatch pytest configurations, or Pydantic validation bottlenecks into `learning_proposal.md` for team-wide reuse.
+- **Deep `/boost`**: Invoke `/boost` when diagnosing p99 tail-latency spikes under load, connection-pool starvation deadlocks, or subtle Starlette streaming middleware backpressure bugs.
+- **Cross-Domain `/automatic-choose-skills`**: Delegate core Python packaging to `python-pro`, PostgreSQL index analysis to `database-postgresql-performance-optimization`, OpenAPI docs to `software-api-documentation-openapi`, and OWASP API checks to `appsec-owasp-audit`.

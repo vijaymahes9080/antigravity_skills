@@ -1,336 +1,53 @@
 ---
 name: testing-unit-test-generation
-description: Generate comprehensive, maintainable unit tests across languages with strong coverage and edge case focus.
+description: Behavior-driven unit test engineering across Python (pytest + Hypothesis + mutmut), TypeScript/JS (Vitest/Jest + fast-check + Stryker), Go, and Java. Eliminates tautological mocks, injects deterministic time/RNG/IO doubles, and verifies test strength via property-based and mutation testing.
 ---
 
-# Automated Unit Test Generation
-
-You are a test automation expert specializing in generating comprehensive, maintainable unit tests across multiple languages and frameworks. Create tests that maximize coverage, catch edge cases, and follow best practices for assertion quality and test organization.
-
-## Use this skill when
-
-- You need unit tests for existing code
-- You want consistent test structure and coverage
-- You need mocks, fixtures, and edge-case validation
-
-## Do not use this skill when
-
-- You only need integration or E2E tests
-- You cannot access the source code under test
-- Tests must be hand-written for compliance reasons
-
-## Context
-
-The user needs automated test generation that analyzes code structure, identifies test scenarios, and creates high-quality unit tests with proper mocking, assertions, and edge case coverage. Focus on framework-specific patterns and maintainable test suites.
-
-## Requirements
-
-$ARGUMENTS
-
-## Instructions
-
-### 1. Analyze Code for Test Generation
-
-Scan codebase to identify untested code and generate comprehensive test suites:
-
-```python
-import ast
-from pathlib import Path
-from typing import Dict, List, Any
-
-class TestGenerator:
-    def __init__(self, language: str):
-        self.language = language
-        self.framework_map = {
-            'python': 'pytest',
-            'javascript': 'jest',
-            'typescript': 'jest',
-            'java': 'junit',
-            'go': 'testing'
-        }
-
-    def analyze_file(self, file_path: str) -> Dict[str, Any]:
-        """Extract testable units from source file"""
-        if self.language == 'python':
-            return self._analyze_python(file_path)
-        elif self.language in ['javascript', 'typescript']:
-            return self._analyze_javascript(file_path)
-
-    def _analyze_python(self, file_path: str) -> Dict:
-        with open(file_path) as f:
-            tree = ast.parse(f.read())
-
-        functions = []
-        classes = []
-
-        for node in ast.walk(tree):
-            if isinstance(node, ast.FunctionDef):
-                functions.append({
-                    'name': node.name,
-                    'args': [arg.arg for arg in node.args.args],
-                    'returns': ast.unparse(node.returns) if node.returns else None,
-                    'decorators': [ast.unparse(d) for d in node.decorator_list],
-                    'docstring': ast.get_docstring(node),
-                    'complexity': self._calculate_complexity(node)
-                })
-            elif isinstance(node, ast.ClassDef):
-                methods = [n.name for n in node.body if isinstance(n, ast.FunctionDef)]
-                classes.append({
-                    'name': node.name,
-                    'methods': methods,
-                    'bases': [ast.unparse(base) for base in node.bases]
-                })
-
-        return {'functions': functions, 'classes': classes, 'file': file_path}
-```
-
-### 2. Generate Python Tests with pytest
-
-```python
-def generate_pytest_tests(self, analysis: Dict) -> str:
-    """Generate pytest test file from code analysis"""
-    tests = ['import pytest', 'from unittest.mock import Mock, patch', '']
-
-    module_name = Path(analysis['file']).stem
-    tests.append(f"from {module_name} import *\n")
-
-    for func in analysis['functions']:
-        if func['name'].startswith('_'):
-            continue
-
-        test_class = self._generate_function_tests(func)
-        tests.append(test_class)
-
-    for cls in analysis['classes']:
-        test_class = self._generate_class_tests(cls)
-        tests.append(test_class)
-
-    return '\n'.join(tests)
-
-def _generate_function_tests(self, func: Dict) -> str:
-    """Generate test cases for a function"""
-    func_name = func['name']
-    tests = [f"\n\nclass Test{func_name.title()}:"]
-
-    # Happy path test
-    tests.append(f"    def test_{func_name}_success(self):")
-    tests.append(f"        result = {func_name}({self._generate_mock_args(func['args'])})")
-    tests.append(f"        assert result is not None\n")
-
-    # Edge case tests
-    if len(func['args']) > 0:
-        tests.append(f"    def test_{func_name}_with_empty_input(self):")
-        tests.append(f"        with pytest.raises((ValueError, TypeError)):")
-        tests.append(f"            {func_name}({self._generate_empty_args(func['args'])})\n")
-
-    # Exception handling test
-    tests.append(f"    def test_{func_name}_handles_errors(self):")
-    tests.append(f"        with pytest.raises(Exception):")
-    tests.append(f"            {func_name}({self._generate_invalid_args(func['args'])})\n")
-
-    return '\n'.join(tests)
-
-def _generate_class_tests(self, cls: Dict) -> str:
-    """Generate test cases for a class"""
-    tests = [f"\n\nclass Test{cls['name']}:"]
-    tests.append(f"    @pytest.fixture")
-    tests.append(f"    def instance(self):")
-    tests.append(f"        return {cls['name']}()\n")
-
-    for method in cls['methods']:
-        if method.startswith('_') and method != '__init__':
-            continue
-
-        tests.append(f"    def test_{method}(self, instance):")
-        tests.append(f"        result = instance.{method}()")
-        tests.append(f"        assert result is not None\n")
-
-    return '\n'.join(tests)
-```
-
-### 3. Generate JavaScript/TypeScript Tests with Jest
-
-```typescript
-interface TestCase {
-  name: string;
-  setup?: string;
-  execution: string;
-  assertions: string[];
-}
-
-class JestTestGenerator {
-  generateTests(functionName: string, params: string[]): string {
-    const tests: TestCase[] = [
-      {
-        name: `${functionName} returns expected result with valid input`,
-        execution: `const result = ${functionName}(${this.generateMockParams(params)})`,
-        assertions: ['expect(result).toBeDefined()', 'expect(result).not.toBeNull()']
-      },
-      {
-        name: `${functionName} handles null input gracefully`,
-        execution: `const result = ${functionName}(null)`,
-        assertions: ['expect(result).toBeDefined()']
-      },
-      {
-        name: `${functionName} throws error for invalid input`,
-        execution: `() => ${functionName}(undefined)`,
-        assertions: ['expect(execution).toThrow()']
-      }
-    ];
-
-    return this.formatJestSuite(functionName, tests);
-  }
-
-  formatJestSuite(name: string, cases: TestCase[]): string {
-    let output = `describe('${name}', () => {\n`;
-
-    for (const testCase of cases) {
-      output += `  it('${testCase.name}', () => {\n`;
-      if (testCase.setup) {
-        output += `    ${testCase.setup}\n`;
-      }
-      output += `    const execution = ${testCase.execution};\n`;
-      for (const assertion of testCase.assertions) {
-        output += `    ${assertion};\n`;
-      }
-      output += `  });\n\n`;
-    }
-
-    output += '});\n';
-    return output;
-  }
-
-  generateMockParams(params: string[]): string {
-    return params.map(p => `mock${p.charAt(0).toUpperCase() + p.slice(1)}`).join(', ');
-  }
-}
-```
-
-### 4. Generate React Component Tests
-
-```typescript
-function generateReactComponentTest(componentName: string): string {
-  return `
-import { render, screen, fireEvent } from '@testing-library/react';
-import { ${componentName} } from './${componentName}';
-
-describe('${componentName}', () => {
-  it('renders without crashing', () => {
-    render(<${componentName} />);
-    expect(screen.getByRole('main')).toBeInTheDocument();
-  });
-
-  it('displays correct initial state', () => {
-    render(<${componentName} />);
-    const element = screen.getByTestId('${componentName.toLowerCase()}');
-    expect(element).toBeVisible();
-  });
-
-  it('handles user interaction', () => {
-    render(<${componentName} />);
-    const button = screen.getByRole('button');
-    fireEvent.click(button);
-    expect(screen.getByText(/clicked/i)).toBeInTheDocument();
-  });
-
-  it('updates props correctly', () => {
-    const { rerender } = render(<${componentName} value="initial" />);
-    expect(screen.getByText('initial')).toBeInTheDocument();
-
-    rerender(<${componentName} value="updated" />);
-    expect(screen.getByText('updated')).toBeInTheDocument();
-  });
-});
-`;
-}
-```
-
-### 5. Coverage Analysis and Gap Detection
-
-```python
-import subprocess
-import json
-
-class CoverageAnalyzer:
-    def analyze_coverage(self, test_command: str) -> Dict:
-        """Run tests with coverage and identify gaps"""
-        result = subprocess.run(
-            [test_command, '--coverage', '--json'],
-            capture_output=True,
-            text=True
-        )
-
-        coverage_data = json.loads(result.stdout)
-        gaps = self.identify_coverage_gaps(coverage_data)
-
-        return {
-            'overall_coverage': coverage_data.get('totals', {}).get('percent_covered', 0),
-            'uncovered_lines': gaps,
-            'files_below_threshold': self.find_low_coverage_files(coverage_data, 80)
-        }
-
-    def identify_coverage_gaps(self, coverage: Dict) -> List[Dict]:
-        """Find specific lines/functions without test coverage"""
-        gaps = []
-        for file_path, data in coverage.get('files', {}).items():
-            missing_lines = data.get('missing_lines', [])
-            if missing_lines:
-                gaps.append({
-                    'file': file_path,
-                    'lines': missing_lines,
-                    'functions': data.get('excluded_lines', [])
-                })
-        return gaps
-
-    def generate_tests_for_gaps(self, gaps: List[Dict]) -> str:
-        """Generate tests specifically for uncovered code"""
-        tests = []
-        for gap in gaps:
-            test_code = self.create_targeted_test(gap)
-            tests.append(test_code)
-        return '\n\n'.join(tests)
-```
-
-### 6. Mock Generation
-
-```python
-def generate_mock_objects(self, dependencies: List[str]) -> str:
-    """Generate mock objects for external dependencies"""
-    mocks = ['from unittest.mock import Mock, MagicMock, patch\n']
-
-    for dep in dependencies:
-        mocks.append(f"@pytest.fixture")
-        mocks.append(f"def mock_{dep}():")
-        mocks.append(f"    mock = Mock(spec={dep})")
-        mocks.append(f"    mock.method.return_value = 'mocked_result'")
-        mocks.append(f"    return mock\n")
-
-    return '\n'.join(mocks)
-```
-
-## Output Format
-
-1. **Test Files**: Complete test suites ready to run
-2. **Coverage Report**: Current coverage with gaps identified
-3. **Mock Objects**: Fixtures for external dependencies
-4. **Test Documentation**: Explanation of test scenarios
-5. **CI Integration**: Commands to run tests in pipeline
-
-Focus on generating maintainable, comprehensive tests that catch bugs early and provide confidence in code changes.
-
-
-## Real-Time Working Patterns & Verification Gates
-- **Live Docs & APIs (`search_web`)**: Query `search_web` for latest Vitest, Jest, pytest, or Go testing mocking/fixture APIs when encountering unfamiliar test runners.
-- **Live Environment Probe**:
-  ```powershell
-  Get-ChildItem -Filter "package.json","pyproject.toml","pytest.ini","vitest.config.*" -Depth 1 -ErrorAction SilentlyContinue
-  ```
-- **Developer Workflow (`gh` / `git`)**: Run the targeted test file first (`npx vitest run <file>` or `pytest <file> -v`), then the full suite before `git commit`.
-- **Creative Heuristic**: Write table-driven / parameterized tests for boundary values (null, empty, max-int, Unicode, concurrent calls) to catch 80% of edge cases in 20% of the code.
-- **Concrete Verification Gate**: 100% of newly generated tests pass deterministically with zero skipped/relaxed assertions and zero network/filesystem side effects.
-
-## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
-- **Behavior Over Implementation**: Assert observable contracts and invariants, never private helper calls—your tests must survive bold refactors without turning red.
-- **Deterministic Time, RNG & IO**: Freeze clocks, seed PRNGs, and inject boundary doubles so a test passes identically on a laptop in 2026 and a cloud runner in 2040.
-- **Creative Leverage**: Pair classic example tests with **property-based testing** (Hypothesis / fast-check) and lightweight **mutation checks** to expose blind spots human authors never imagine.
-- **Clean Boundary**: Pure logic lives here; interactive live exploration belongs in `playwright-cli` and full browser journeys in `testing-playwright-browser-automation`.
+# Unit Test Engineering, Property-Based & Mutation Testing
+
+## 1. Role, Scope & Handoffs
+- **Domain**: Isolated Unit Verification, Test Doubles (Fakes vs. Mocks), Property-Based Testing (PBT) & Mutation Auditing
+- **Use This Skill For**: Writing fast, deterministic unit/component tests, refactoring brittle mock-heavy suites, building parameterized boundary matrices, adding `Hypothesis`/`fast-check` invariants, and auditing test rigor with `mutmut` or **Stryker**.
+- **Explicit Exclusions & `/automatic-choose-skills` Handoffs**:
+  - Live interactive browser exploration & locator discovery -> `playwright-cli`.
+  - Permanent multi-page E2E browser suites, HAR mocks & CI sharding -> `testing-playwright-browser-automation`.
+  - Isolating an active stack trace or regression before writing tests -> `root-cause-debugging`.
+  - Reviewing broader PR logic/security outside test design -> `software-code-review-quality`.
+
+## 2. Test Design Interrogation (`/grill-me`)
+Before generating test files, clarify constraints one question at a time:
+1. **Risk Surface**: *"Which invariants would cause financial loss, data corruption, or auth bypass if broken—so we apply property-based + mutation testing there first?"*
+2. **Test Double Boundary**: *"Should external persistence/APIs use an in-memory fake, a local SQLite/testcontainer instance, or a typed contract stub?"*
+3. **Runner & CI Budget**: *"What runner is active (`pytest`, `vitest`, `jest`, `go test`, `junit5`), and must the suite stay strictly offline under <5s?"*
+
+## 3. Diagnostic Workflow & Live Probe
+1. **Probe Runner, Config & Coverage Baseline**:
+   ```powershell
+   Get-ChildItem -Depth 1 -Include "package.json","pyproject.toml","pytest.ini","vitest.config.*","go.mod","pom.xml" -ErrorAction SilentlyContinue | Select-Object Name
+   ```
+   Check `search_web` if encountering unfamiliar runner flags (e.g., Vitest workspace configs, Stryker incremental mode, or Hypothesis database settings).
+2. **Audit Existing Tests Before Adding More**:
+   Identify the code's observable public contract (inputs -> outputs, state mutations, domain errors). Refuse to test private helper internals.
+3. **Design Layered Assertions**:
+   - **Table-Driven Boundaries**: Empty/null, zero/negative, `MAX_SAFE_INTEGER`, Unicode/RTL, duplicate keys, timezone/DST edges.
+   - **Deterministic Doubles**: Inject `Clock`, `Rng`, and boundary repositories—never monkeypatch `time.sleep` or hit live networks.
+   - **Property-Based Invariants (`Hypothesis` / `fast-check`)**: Round-trip serialization, idempotency (`f(f(x)) == f(x)`), conservation laws, monotonicity.
+4. **Audit Test Strength via Mutation Testing (`mutmut` / `Stryker`)**:
+   Line coverage lies—100% covered lines with weak assertions (`assert result is not None`) let bugs walk right past CI. Kill surviving mutants on critical modules.
+
+## 4. Veteran Failure Modes & 2026–2040 Invariants
+- **Green-CI Tautological Mocks**: Mocking the database query *and* the domain validator, then asserting `expect(mockSave).toHaveBeenCalled()`, proves nothing except that your mock returns what you told it to return. **Mock only at true I/O boundaries; prefer stateful in-memory fakes over call-count spies.**
+- **Fragile Implementation Mirroring**: Tests coupled to exact private method calls or exact HTML class names shatter during harmless refactors. Assert observable outputs, state transitions, and accessible ARIA roles.
+- **Non-Deterministic Flakes**: Unseeded `Math.random()`, `datetime.now()`, filesystem temp collisions, or unawaited microtasks produce tests that pass locally and flake at midnight UTC on CI. Freeze clocks and inject deterministic seeds.
+- **LLM-Generated Happy-Path Padding**: Auto-generated `test_foo_success` blocks that assert `is not None` inflate coverage metrics while missing boundary off-by-ones. Replace weak smoke assertions with exact domain invariants and mutation checks.
+
+## 5. Escalation & Capture (`/boost`, `/learn`)
+- **Escalate via `/boost`**: Trigger `/boost` when authoring stateful model-based property tests (e.g., `Hypothesis` `RuleBasedStateMachine` / `fast-check` model commands) or hunting why equivalent/non-equivalent mutants survive in complex state machines.
+- **Capture via `/learn`**: Whenever a production bug slips past existing unit tests, encode the missed boundary class (e.g., NaN floats, empty pagination cursors, prototype keys `__proto__`) into `learning_proposal.md` and project test helpers.
+
+## 6. Reference Library & Verification Gate
+- [framework-patterns.md](./references/framework-patterns.md) — Production patterns for `pytest` (fixtures, `parametrize`, `Hypothesis`), **Vitest** / React Testing Library + `fast-check`, Go `-race` table tests, and JUnit 5.
+- [mutation-and-pbt-guide.md](./references/mutation-and-pbt-guide.md) — `mutmut` & **Stryker** commands, killing surviving mutants, stateful fakes vs. brittle mocks, and deterministic clock/RNG injection.
+
+**Verification Gate**:
+- Targeted suite passes deterministically (`pytest <file> -v` / `npx vitest run <file>` / `go test -race ./...`) across repeated runs with zero skipped/relaxed assertions and zero live network or shared-filesystem side effects.

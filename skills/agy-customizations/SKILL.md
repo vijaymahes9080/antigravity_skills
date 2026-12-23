@@ -6,65 +6,60 @@ description: >-
   and to guide the creation of skills, rules, plugins, hooks, and MCP servers.
 ---
 
-# Master Antigravity Customization System Engineering
+# Antigravity Customization Compiler & Extension Architecture
 
-## 1. Intended Role & Domain
-- **Primary Domain**: Agentic Platform Architecture & Developer Tooling (Antigravity / AGY)
-- **Target Roles**: Platform Engineer, AI Tooling Architect, Developer Experience (DevEx) Engineer
-- **Architectural Layer**: Layer 1 (Core Platform Configuration & Extensibility)
-- **Supported Invocations**: `/agy-customizations`
+## 1. Mental Model: The Five-Layer Customization Stack
+Antigravity customizations behave like a **layered configuration compiler**: higher-precedence workspace definitions shadow global defaults, while progressive disclosure keeps cold-start context lean. Every customization primitive trades off **token cost**, **determinism**, and **trigger latency**:
 
-## 2. Activation Conditions & Exclusions
-- **Direct Triggers**: "antigravity customization", "create agy skill", "agy rules", "hooks.json", "mcp_config.json", "skills.json", "plugins.json", "progressive disclosure".
-- **Contextual Inferences**: User asks how Antigravity discovers, prioritizes, or loads skills, rules, plugins, hooks, or MCP servers; user wants to author or debug a custom `SKILL.md` or `.agents/rules/*.md`.
-- **Explicit Exclusions**:
-  - Do NOT use for general application code unrelated to Antigravity configuration.
-  - Do NOT invent undocumented Antigravity config keys—verify against the local `./docs/` references.
-
-## 3. Real-Time Execution & Research Workflow
-
-### Step 1: Select the Right Customization Type
-| Type | Config File / Folder | Scope | Best For | Reference |
+| Primitive | Discovery Root | Context Cost | Determinism | Guide |
 | :--- | :--- | :--- | :--- | :--- |
-| **Rules** | `GEMINI.md`, `AGENTS.md`, `.agents/rules/*.md` | Contextual / Hierarchical | Enforcing coding styles, API restrictions, local guidelines | [Rules Guide](./docs/rules.md) |
-| **Skills** | `skills/<name>/SKILL.md` | On-Demand (Progressive) | Teaching multi-step procedures, runbooks, tool workflows | [Skills Guide](./docs/skills.md) |
-| **Plugins** | `plugins/<name>/plugin.json` | Bundle | Packaging related skills, rules, and MCP configs | [Plugins Guide](./docs/plugins.md) |
-| **Hooks** | `hooks.json` | Lifecycle Event | Running scripts at lifecycle points (e.g., pre-tool execution) | [Hooks Guide](./docs/hooks.md) |
-| **MCP Servers** | `mcp_config.json` | Tool Integration | Connecting external services and custom tool providers | [MCP Guide](./docs/mcp_servers.md) |
+| **Rules** | `GEMINI.md`, `AGENTS.md`, `.agents/rules/*.md` | Always injected (for directory-scoped) or on-demand (`model_decision`) | High (prose constraint) | [docs/rules.md](./docs/rules.md) |
+| **Skills** | `skills/<name>/SKILL.md` | `name` + `description` always loaded; body loaded on trigger | Medium–High (procedural runbook) | [docs/skills.md](./docs/skills.md) |
+| **Plugins** | `plugins/<name>/plugin.json` | Aggregates skills, rules, hooks, and MCP servers | High (namespaced bundle) | [docs/plugins.md](./docs/plugins.md) |
+| **Hooks** | `hooks.json` | Zero prompt tokens until `injectSteps` fires | **Absolute** (shell/process gate) | [docs/hooks.md](./docs/hooks.md) |
+| **MCP Servers** | `mcp_config.json` | Tool schemas injected on server connect | **Absolute** (typed tool RPC) | [docs/mcp_servers.md](./docs/mcp_servers.md) |
+| **JSON Registries** | `skills.json`, `plugins.json` | Filters external paths via `include_only` / `exclude` regexes | High (explicit manifest) | [docs/json_configs.md](./docs/json_configs.md) |
 
-### Step 2: Inspect Discovery & Loading Precedence
-1. **Workspace Project** (highest priority): `.agents/` (or `.agent/`, `_agents/`, `_agent/`) walking up from CWD to repository root (`.git`).
-2. **Declared Configurations**: Explicitly listed in `skills.json` or `plugins.json` in the workspace.
-3. **Global Discovery**: `~/.gemini/config/` (machine-local, applies across all workspaces).
-4. **Built-in Customizations**: Default skills bundled with Antigravity.
-5. **Global Declared Configurations**: Explicitly listed in global JSON configs ([JSON Configs Guide](./docs/json_configs.md)).
+## 2. Activation Scope & Exclusions
+- **Activate when**: Authoring, debugging, refactoring, or auditing `SKILL.md`, `GEMINI.md`/`AGENTS.md`, `.agents/rules/*.md`, `hooks.json`, `mcp_config.json`, `plugin.json`, `skills.json`, `plugins.json`, or diagnosing shadowing/token-budget issues.
+- **Exclude**: General application code outside Antigravity configuration, or inventing undocumented schema fields not grounded in `./docs/`. Surface-level `agy` CLI flags or IDE shortcuts belong in `antigravity_guide`.
 
-### Step 3: Author or Audit Customizations
-- **Skills**: Place `SKILL.md` in `.agents/skills/<name>/SKILL.md` (workspace) or `~/.gemini/config/skills/<name>/SKILL.md` (global) with valid YAML frontmatter (`name:` matching the directory name, and a clear `description:`).
-- **Rules**: Use `always_on` only for universal invariants; use `trigger: model_decision` for contextual rules so they load via progressive disclosure.
-- **Inspect existing configs** before creating duplicates:
-  ```powershell
-  Get-ChildItem -Path "$env:USERPROFILE\.gemini\config\skills" -Directory | Select-Object Name
-  Get-ChildItem -Path ".agents" -Recurse -ErrorAction SilentlyContinue | Select-Object FullName
-  ```
-- **Live Schema & Spec Check**: When authoring `hooks.json`, `mcp_config.json`, or `plugin.json`, verify against the local `./docs/` references first, and use `search_web` if checking newly released MCP transport or Antigravity CLI flags.
+## 3. Precedence & Discovery Audit Procedure
+Before writing a new customization, inspect the active resolution chain (workspace `.agents/` -> declared `skills.json`/`plugins.json` -> global `~/.gemini/config/` -> built-ins):
 
-## 4. Efficiency, Effectiveness & Creativity
-- **Progressive Disclosure**: Skills inject only `name` and `description` at startup; keep `description` crisp and trigger-rich so the model activates it accurately without bloating the base context.
-- **Deduplication Awareness**: Antigravity deduplicates rules by resolved file path—never worry about a rule loading twice if it matches multiple triggers.
-- **Modularize Large Skills**: Keep `SKILL.md` focused (~120–200 lines) and offload deep reference tables or scripts into `./docs/`, `./references/`, or `./scripts/` alongside `SKILL.md`.
+```powershell
+# 1. Inspect global skills, plugins, hooks, and MCP config
+Get-ChildItem "$env:USERPROFILE\.gemini\config\skills" -Directory -ErrorAction SilentlyContinue | Select-Object Name
+Get-Content "$env:USERPROFILE\.gemini\config\mcp_config.json" -ErrorAction SilentlyContinue
 
-## 5. Verification Gates & Quality Standards
-- **Frontmatter Gate**: Every `SKILL.md` starts with `---`, has `name:` matching its parent folder, and a non-empty `description:`.
-- **Path Resolution Gate**: All relative links (`./docs/...`, `./scripts/...`) resolve to existing files.
-- **Precedence Check**: Confirm no unintended shadowing between workspace `.agents/` and global `~/.gemini/config/`.
+# 2. Inspect workspace overrides walking up to repo root
+Get-ChildItem ".agents" -Recurse -ErrorAction SilentlyContinue | Select-Object FullName
 
-## 6. Anti-Patterns & Edge Cases
-- **Context Bloat**: Marking every rule `always_on` instead of `model_decision`, exhausting the context window.
-- **Name Mismatch**: Setting `name:` in `SKILL.md` frontmatter different from the directory name, causing discovery/override mismatches.
-- **Stale References**: Linking to moved or deleted `./docs/*.md` files without verifying their existence.
+# 3. Validate JSON configs (hooks.json, mcp_config.json, skills.json) syntax cleanly
+Get-ChildItem ".agents","$env:USERPROFILE\.gemini\config" -Include "hooks.json","mcp_config.json","skills.json","plugins.json" -Recurse -ErrorAction SilentlyContinue |
+  ForEach-Object { try { $_ | Get-Content -Raw | ConvertFrom-Json | Out-Null; "$($_.FullName): VALID" } catch { "$($_.FullName): INVALID - $_" } }
+```
 
-## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
-- **Progressive Disclosure Discipline**: Keep `SKILL.md` concise (~120–200 lines) with trigger-rich `description:` frontmatter; push deep catalogs and scripts into `./references/` and `./scripts/`.
-- **Minimal `always_on` Surface**: Reserve `always_on` rules strictly for universal invariants—scope domain rules with `model_decision` to protect the context window.
-- **Zero Shadowing Bugs**: Audit workspace `.agents/` vs. global `~/.gemini/config/` precedence and verify `name:` matches the directory name exactly.
+## 4. Production Failure Modes & Veteran Guardrails
+1. **Hook Infinite Loop (`Stop` / `PostInvocation`)**: Returning `{"decision": "continue"}` in a `Stop` hook or `{"terminationBehavior": "force_continue"}` in `PostInvocation` without reading `executionNum` / `invocationNum` or checking a bounded retry counter traps the agent loop until `max_steps_exceeded`. **Invariant**: Always cap hook-forced retries (`executionNum <= 3`) and emit a concrete diagnostic reason.
+2. **Grouped vs. Flat Hook Schema Mismatch**: `PreToolUse` and `PostToolUse` require `[{"matcher": "...", "hooks": [...]}]` wrappers, whereas `PreInvocation`, `PostInvocation`, and `Stop` expect a **flat array** of handler objects directly. Nesting `"hooks": [...]` inside `Stop` triggers silent or language-server parse failures.
+3. **Shallow `PreToolUse` `overwrite` Clobbering**: The `overwrite` object in `PreToolUse` performs a **top-level shallow merge** into `toolCall.args`. Overwriting a nested dictionary replaces the entire nested object wholesale—read the incoming `toolCall.args` from `stdin` and merge sub-keys in your hook script before returning `overwrite`.
+4. **Windows `cmd /c` vs. Unix `sh -c` Hook Traps**: Hook commands run via `cmd /c` on Windows and `sh -c` on Unix with CWD set to the directory containing `hooks.json`. Bash-isms (`./script.sh`, `&&`, single-quoted JSON) fail on Windows; invoke `python scripts/check.py` or `node scripts/check.mjs` for portable execution.
+5. **Skill Name-vs-Directory Shadowing**: When `SKILL.md` frontmatter `name:` differs from its parent folder name, discovery, `include_only`/`exclude` regex filtering in `skills.json`, and workspace overrides diverge unpredictably. Enforce `name == directory_name` via CI validation.
+6. **Global `always_on` & Description Budget Creep**: Marking domain-specific rules `always_on` or writing 300-word `SKILL.md` `description:` blocks taxes every single turn across every repo. Keep universal invariants tiny, scope domain rules to subdirectories or `model_decision`, and keep `SKILL.md` descriptions crisp (<80 words) while moving bulk tables into `references/` or `docs/`.
+7. **Deprecated Dual-Endpoint MCP `/sse` Configs**: New remote MCP servers follow the 2025/2026 **Streamable HTTP** single-endpoint spec (`/mcp`) rather than legacy stateful `/sse` + `/messages`; verify whether a remote server requires `serverUrl` or Streamable HTTP headers before deploying behind serverless gateways.
+
+## 5. `/grill-me`, `/learn`, `/boost` & Skill Persistence Workflows
+- **`/grill-me` Before Scaffolding**: Ask one constraint question at a time before generating customizations: (1) *Scope*: project `.agents/` (committed for team) vs global `~/.gemini/config/`? (2) *Enforcement*: advisory (`AGENTS.md` rule), procedural (`SKILL.md`), or deterministic (`PreToolUse`/`Stop` hook)? (3) *Failure impact*: what happens if the hook times out (default 30s) or blocks a valid command?
+- **`/learn` Persistence Architecture**: When `/learn` captures a new project convention or debugging lesson, route it intentionally:
+  - One-paragraph directory invariant (e.g., *"Never use `&&` in Windows PowerShell scripts"*) -> append to `<subdir>/AGENTS.md` or `.agents/rules/`.
+  - Multi-step workflow with scripts/checks -> author or update a skill under `.agents/skills/<name>/SKILL.md` (with `references/` for bulky catalogs).
+  - Hard security/lint gate -> implement a `hooks.json` script with bounded retry checks.
+- **`/boost` Escalation**: Use `/boost` when debugging cross-plugin hook ordering conflicts, `stdio` MCP JSON-RPC framing crashes (`stdout` pollution by debug `print()`), or `skills.json` `inherits` regex collisions.
+- **`/automatic-choose-skills` Hand-Offs**: Route custom MCP server coding to `mcp-server-developer`, external API/MCP connection testing to `tool-integration-intelligence`, and surface-specific `agy` CLI/IDE questions to `antigravity_guide`.
+
+## 6. 2026–2040 Verification Checklist
+- [ ] `SKILL.md` YAML frontmatter parses cleanly and `name` matches the directory name verbatim.
+- [ ] All relative links to `./docs/`, `./references/`, and `./scripts/` resolve to existing files.
+- [ ] `hooks.json` separates grouped (`PreToolUse`/`PostToolUse`) from flat (`PreInvocation`/`PostInvocation`/`Stop`) schemas, uses camelCase stdin fields (`conversationId`, `stepIdx`, `executionNum`), and bounds loop continuations.
+- [ ] Zero secrets or raw tokens committed inside `mcp_config.json`—reference environment variables instead.

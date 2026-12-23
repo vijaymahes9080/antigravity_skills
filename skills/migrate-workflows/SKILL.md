@@ -1,60 +1,80 @@
 ---
 name: migrate-workflows
-description: Automatically migrate legacy workflows to modern skills across global and workspace configurations. Scans for existing workflows, creates target SKILL.md files, and safely archives old workflow files.
+description: >-
+  Automatically migrate legacy Antigravity workflows (.agents/workflows/*.md,
+  global_workflows/*.md, workflows.json) to modern Agent Skills (skills/<name>/SKILL.md)
+  across global and workspace scopes. Performs lossless conversion, YAML frontmatter
+  sanitization, trigger deduplication, and reversible .bak archiving. Do not use to author
+  greenfield skills without legacy workflow sources (use agy-customizations instead).
 ---
 
-# Master Workflow-to-Skill Migration
+# Legacy Workflow-to-Skill Migration
 
-## 1. Intended Role & Domain
-- **Primary Domain**: Antigravity Configuration & Legacy Migration Automation
-- **Target Roles**: Workspace Maintainer, Platform Engineer, Antigravity Power User
-- **Architectural Layer**: Layer 1 (Core System & Configuration)
+## 1. Mental Model: Strangler-Fig Lossless Cutover
 
-## 2. Activation Conditions & Exclusions
-- **Direct Triggers**: `"migrate workflows"`, `"convert legacy workflows"`, `"upgrade .agents/workflows to skills"`.
-- **Contextual Inferences**: Discovering deprecated `.agents/workflows/*.md`, `_agents/workflows/*.md`, or `workflows.json` manifests in global or workspace configs.
-- **Explicit Exclusions**:
-  - Creating brand-new skills from scratch without legacy workflow sources -> use `agy-customizations`.
+Migrating legacy `.md` workflows into structured Agent Skills is a **reversible state transition**, never a destructive cleanup:
 
-## 3. Real-Time Execution & Research Workflow
-1. **Discover Legacy Workflows** (adapt paths to host OS—`%USERPROFILE%` on Windows, `$HOME` on macOS/Linux):
-   - Global: `~/.gemini/config/global_workflows/*.md`, `~/.gemini/config/workflows/*.md`, `~/.gemini/config/workflows.json`
-   - Workspace: `<root>/{.agents,_agents,.agent,_agent}/workflows/*.md` and `workflows.json`
-   ```powershell
-   Get-ChildItem -Path "$env:USERPROFILE\.gemini\config\global_workflows", "$env:USERPROFILE\.gemini\config\workflows" -Filter *.md -ErrorAction SilentlyContinue
-   ```
-2. **Check Idempotency & Present Plan**:
-   - For each `<name>.md`, check if `<target_skills_dir>/<name>/SKILL.md` already exists (`Pending` vs `Already Migrated`).
-3. **Convert & Write `SKILL.md`** (only if target does NOT exist):
-   - Extract title/purpose, wrap in standard YAML frontmatter (`name`, `description`), and preserve all original instructions.
-   - Write to `<target_skills_dir>/<name>/SKILL.md`.
-4. **Archive Legacy Files Safely**:
-   - Rename `<name>.md` to `<name>.md.bak` (never permanently delete).
-   - Remove migrated entries from `workflows.json` if present.
+$$\text{Discover All Scopes} \longrightarrow \text{Shadow-Generate SKILL.md} \longrightarrow \text{Validate YAML \& Links} \longrightarrow \text{Archive .md.bak + Prune workflows.json}$$
 
-## 4. Efficiency, Effectiveness & Creativity
-- **Overwrite Protection**: Never overwrite an existing `SKILL.md`—skip conversion and proceed directly to archiving the legacy `.md` as `.md.bak`.
-- **Batch Processing**: Process all discovered workflows in a single pass and present a unified summary table.
-- **Git-Safe Migration**: When migrating workspace workflows inside a git repo, run `git status -s` first and stage `.bak` renames + new `SKILL.md` files cleanly so history is preserved (`git mv` where appropriate).
+Legacy workflows must remain untouched until the target `SKILL.md` passes frontmatter, path-normalization, and trigger-collision validation. Only then are old workflow files moved to `.md.bak`—never permanently deleted (`rm` / `Remove-Item`).
 
-## 5. Verification Gates & Quality Standards
-- Confirm every `Pending` workflow now has a valid `<target_skills_dir>/<name>/SKILL.md` with YAML frontmatter.
-- Confirm every legacy `.md` workflow file has been safely renamed to `.md.bak`.
-- Verify no broken JSON in any updated `workflows.json`.
+See [Workflow-to-Skill Mapping & YAML Sanitization Patterns](references/workflow-to-skill-mapping-patterns.md) for frontmatter quoting rules, `$ARGUMENTS` conversion, `workflows.json` cleanup, and instant rollback steps.
 
-## 6. Anti-Patterns & Edge Cases
-- **Destructive Deletion**: Never `rm` / `Remove-Item` legacy workflow files; always rename to `.md.bak`.
-- **Path Separator Mismatch**: Always display Windows paths with `\` on Windows and `/` on POSIX.
-- **Clean State**: If no legacy workflows exist, report that global and workspace configs are already clean and exit.
+---
 
-## Master-Level Verification Gates
-- **Frontmatter & Trigger Gate**: Every migrated `SKILL.md` must have valid YAML frontmatter (`name:` matching its folder, concise `description:`).
-- **Safe Archive Gate**: Legacy workflow files are archived rather than deleted until the migrated skill is verified.
+## 2. Production Failure Modes (Antigravity Migration Traps)
 
-## Anti-Patterns to Avoid
-- **Duplicate Triggers**: Leaving both the legacy workflow and the new skill active with overlapping names or triggers.
+1. **Silent Trigger-Collision Shadowing**: Leaving `deploy.md` active inside `.agents/workflows/` after creating `skills/deploy/SKILL.md` causes Antigravity's slash-command/router resolver to load duplicate or stale instructions. Always atomically pair `SKILL.md` creation with `.md -> .md.bak` archiving and `workflows.json` pruning.
+2. **Unquoted YAML Colon Parse Failure**: Legacy workflow headers like `# Deploy: Staging -> Prod` copied verbatim into `description: Deploy: Staging -> Prod` without YAML block scalars (`>-`) or quotes fail strict YAML frontmatter parsers silently, causing the skill to vanish from discovery.
+3. **Symlink & Windows Junction Double-Discovery**: Global `~/.gemini/config/skills` is often a Windows Directory Junction (`mklink /J`) pointing into a git repository's `skills/` tree. Scanning both global and workspace paths blindly without resolving canonical `realpath` causes duplicate migration plans or accidental overwriting of tracked repo skills.
+4. **CWD-Relative Reference Drift**: Legacy single-file workflows often reference `./scripts/check.ps1` assuming workspace-root execution. Inside a modular skill (`skills/<name>/SKILL.md`), helper docs and scripts live inside the skill directory (`references/`, `scripts/`) while project files live in workspace root—explicitly disambiguate skill-relative vs. workspace-relative paths during conversion.
+5. **Clobbering Upgraded Skills**: Blindly converting an older `foo.md` workflow when `skills/foo/SKILL.md` already exists overwrites months of refined skill engineering. Enforce **strict skip-on-exists**: mark existing targets as `Already Migrated` and only archive the stale legacy `.md`.
 
-## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
-- **Lossless, Reversible Migration**: Archive legacy workflow files safely *only* after verifying the new `SKILL.md` passes frontmatter, trigger, and relative-link validation.
-- **Zero Duplicate Triggers**: Consolidate overlapping legacy workflows into a single crisp skill rather than creating noisy look-alikes.
-- **Verify Discovery**: Confirm each migrated skill appears cleanly with accurate name and description.
+---
+
+## 3. Migration Execution Workflow
+
+### Step 1: Cross-OS Discovery Scan (Read-Only)
+Adapt paths to host OS (`%USERPROFILE%` on Windows, `$HOME` on macOS/Linux) and check both legacy directories and `workflows.json` manifests:
+```powershell
+$globalRoots = @("$env:USERPROFILE\.gemini\config\global_workflows", "$env:USERPROFILE\.gemini\config\workflows")
+$wsRoots = @(".agents\workflows", "_agents\workflows", ".agent\workflows", "_agent\workflows")
+($globalRoots + $wsRoots) | Where-Object { Test-Path $_ } | ForEach-Object {
+    Get-ChildItem -Path $_ -Filter *.md -File | Select-Object FullName, Length, LastWriteTime
+}
+```
+Resolve the canonical skills destination via `Resolve-Path` (detecting whether `~/.gemini/config/skills` is a junction to a git repo).
+
+### Step 2: Dry-Run Migration Plan & Collision Audit
+Before writing a single file, present a unified status table to the user:
+- **`Pending`**: Legacy `<name>.md` has no matching `<skills_dir>/<name>/SKILL.md`.
+- **`Already Migrated (Archive Only)`**: Target `SKILL.md` already exists; preserve target untouched and only archive `<name>.md` -> `<name>.md.bak`.
+- **`Merge Candidate`**: Legacy workflow overlaps semantically with an existing skill (flag for consolidation rather than creating noisy duplicates).
+
+### Step 3: Convert, Sanitize & Validate
+For each `Pending` workflow:
+1. Normalize folder slug (`lowercase-kebab-case`) and set YAML `name: <slug>` matching the directory name exactly.
+2. Wrap `description:` in `>-` folded scalar (avoiding colon/quote breakage) summarizing *when to trigger* and *when not to trigger*.
+3. Convert legacy `$ARGUMENTS` / placeholder prompts into explicit structured parameters or interactive `/grill-me` questions.
+4. Write `<skills_dir>/<slug>/SKILL.md` (and extract long checklists into `references/` if `>150` lines).
+
+### Step 4: Verify Before Archiving & Git Hygiene
+Run frontmatter + discovery verification on every generated `SKILL.md`, **then** rename legacy `<name>.md` to `<name>.md.bak` (via `git mv` if tracked inside git) and prune migrated keys from `workflows.json` (validating valid JSON afterward).
+
+---
+
+## 4. Verification Gates
+
+- **Zero-Loss Archive Gate**: Every migrated `.md` exists as `.md.bak`; zero files deleted permanently.
+- **Frontmatter & Discovery Gate**: Python/YAML check confirms every new `SKILL.md` starts with `---`, `name == dir_name`, non-empty `description`, and zero broken relative Markdown links.
+- **JSON Integrity Gate**: Any modified `workflows.json` parses cleanly (`python -m json.tool workflows.json`) with no trailing commas.
+- **Clean State Exit**: If zero legacy `.md` or `workflows.json` entries exist, report `Already Clean` and exit without touching files.
+
+---
+
+## 5. Interactive Workflow Integration
+
+- **`/grill-me` (Pre-Migration Interrogation)**: When legacy workflows overlap with existing skills or target both global and workspace scopes, ask one question at a time with defaults: *"Legacy workflow `release.md` overlaps with `git-release-prep`—archive it as a duplicate or merge its custom checklist into a local project reference (default: merge custom steps, then archive `.md.bak`)?"*, *"Should global workflows migrate into `~/.gemini/config/skills/` or into your active workspace's `.agents/skills/`?"*
+- **`/boost` (Deep Migration Escalation)**: Escalate to `/boost` when migrating 20+ intertwined workspace workflows containing cross-workflow calls, custom MCP tool dependencies, or broken relative scripts that require refactoring into a cohesive multi-skill architecture.
+- **`/learn` (Pattern-to-Rule Capture)**: Whenever a legacy workflow encodes hard-won team guardrails (e.g., forbidden deploy branches or mandatory test flags), decide via `/learn` whether those belong in an always-on workspace rule (`AGENTS.md` / `.gemini/rules/`) vs. an on-demand skill.
+- **`/automatic-choose-skills` (Cross-Domain Handoffs)**: Delegate fresh skill authoring, plugin packaging, and discovery priority questions to `agy-customizations`, Antigravity IDE/CLI directory layout checks to `antigravity_guide`, and git commit hygiene during workspace migrations to `git-release-prep`.

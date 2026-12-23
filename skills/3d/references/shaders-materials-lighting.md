@@ -42,11 +42,13 @@ const raymarchNode = Fn(() => {
 });
 ```
 
-### Procedural Noise & Volumetric Effects
-- **SDF Smooth Union (`smin`)**: Blend organic spheres, tori, and liquid blobs smoothly on the GPU.
+### Procedural Noise, Compute & Volumetric Effects
+- **TSL Compute & Ping-Pong Buffers**: For GPU particle advection, fluid grids, or parallel splat key generation, pair two `StorageBufferNode` instances (read-current, write-next) and swap uniforms per frame rather than mutating a single buffer concurrently across workgroups (`[64, 1, 1]`).
+- **SDF Smooth Union (`smin`) & Lipschitz Bounds**: Blend organic primitives smoothly on the GPU, but when layering high-frequency fBm displacement onto an SDF, the gradient exceeds `1.0`—multiply step distance by a `0.5`–`0.75` safety factor inside the raymarch `Loop` to avoid thin-wall tunneling and banding.
 - **fBm & Worley/Voronoi Noise**: Drive terrain displacement, animated water ripples, and web-like caustic networks.
 - **Beer-Lambert Absorption**: Attenuate light exponentially with water/medium depth (`exp(-absorption * depth)`) for convincing underwater scattering and light shafts.
 - **Projected / Analytical Caustics**: Layer counter-scrolling Voronoi/Simplex patterns or refraction-intersected SDF projections onto submerged surfaces.
+- **Color-Management Hygiene**: Use `THREE.AgXToneMapping` or `THREE.ACESFilmicToneMapping` for beauty renders, but keep offscreen data/ID/normal render targets at `NoToneMapping` + `LinearSRGBColorSpace` so screen-space post-processing and USD/MaterialX parity checks read exact physical values.
 
 ---
 

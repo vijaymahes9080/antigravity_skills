@@ -7,64 +7,51 @@ metadata:
 
 # Master Frontend Craft & Design Engineering
 
-## 1. Intended Role & Domain
-- **Primary Domain**: Full-Spectrum Frontend Craft, UI/UX Engineering & Design Direction
-- **Target Roles**: Award-Winning Design Director, Staff Design Engineer
-- **Architectural Layer**: Layer 2 (Orchestrated Frontend Craft)
-
-Approach every design task with production-grade code, peak creativity, a clear POV, and exceptional craft. No hedging, no shortcuts.
-
-## 2. Activation Conditions & Exclusions
-- **Direct Triggers**: Design, redesign, shape, critique, audit, polish, clarify, distill, harden, optimize, adapt, animate, colorize, extract, or improve any frontend interface (websites, landing pages, dashboards, product UI, app shells, components, forms, settings, onboarding, empty states).
+## 1. Role, Mental Model & Scope
+- **Domain**: Full-Spectrum Frontend Craft, Design Direction & Modern CSS Systems Engineering
+- **Veteran Mental Model — Taste Is Physics & Constraints, Not Decoration**: Every strong interface declares a deliberate visual world (`PRODUCT.md` + `DESIGN.md`), enforces one primary reading path per viewport, and derives color, elevation, spacing, and motion from a tight semantic token system rather than ad-hoc utility stacking.
 - **Explicit Exclusions**:
-  - Not for backend-only, database, or non-UI tasks.
-  - Never repair `CONTEXT_STALE` drift as a side effect of a design task unless the user asks (except findings marked `auto`).
+  - Backend-only APIs, database schemas, or non-UI scripts.
+  - Pure compliance/regression auditing without creative redesign -> route to `design-audit` or `web-accessibility-wcag`.
+  - Repairing `CONTEXT_STALE` drift as an unasked side effect during a scoped UI task (except findings marked `auto`).
 
-## 3. Real-Time Execution & Research Workflow
+## 2. Session Context & Playbook Routing
 
-### Step 1: Context & Playbook Setup
-1. Run `<skill-base-dir>/scripts/impeccable context` once per session (on Windows without `sh`, call `.agents/skills/impeccable/scripts/impeccable.cmd`). Pass `--target <path>` if targeting a named file/route.
-   - *Fallback*: If launcher is unavailable, state *"Context loading did not run; I'll read the existing project context directly."* and read `PRODUCT.md` and `DESIGN.md` directly.
-2. Load the matching playbook: `reference/new-work.md` for new surfaces, or the specific command reference (`critique`, `audit`, `polish`, `bolder`, `quieter`, `distill`, `harden`, `onboard`, `animate`, `colorize`, `typeset`, `layout`, `delight`, `overdrive`, `clarify`, `adapt`, `optimize`, `live`, `generate`).
-3. Immediately before any UI edit, read `reference/craft-floor.md` for the quality floor and absolute bans.
-4. For unfamiliar CSS/browser APIs (e.g., `@starting-style`, `scroll-timeline`, View Transitions API), use `search_web` to verify current browser support and syntax.
+1. **Initialize Session Context**: Run `<skill-base-dir>/scripts/impeccable context` once per session (on Windows without `sh`, invoke `scripts/impeccable.cmd`, passing `--target <path>` when scoped to a route/file).
+   - *Fallback*: If the launcher is unavailable, state *"Context loading did not run; I'll read the existing project context directly."* and inspect `PRODUCT.md`, `DESIGN.md`, and `package.json` directly.
+2. **Load Command & Mode Playbooks**: Read [reference/new-work.md](./reference/new-work.md) for greenfield surfaces, [reference/routing.md](./reference/routing.md) for context-aware `$impeccable` suggestions, and [reference/craft-floor.md](./reference/craft-floor.md) immediately before any UI edit.
+3. **Select Surface Mode**:
+   - **Persuade** ([reference/mode-persuade.md](./reference/mode-persuade.md)): Landing pages, marketing, pricing—earn attention and conversion.
+   - **Operate** ([reference/mode-operate.md](./reference/mode-operate.md)): App UI, dashboards, editors, settings—scanability and predictability outrank ornament.
+   - **Read** ([reference/mode-read.md](./reference/mode-read.md)): Docs, articles, changelogs—editorial measure (`60–75ch`) and typographic rhythm.
+   - **Experience**: Portfolios and showcases—let the artifact lead while chrome recedes.
 
-### Step 2: Select Surface Mode
-Choose the mode from the requested surface (not the product):
-- **Persuade**: Landing pages, marketing, campaigns, pricing. Earn attention and action.
-- **Operate**: App UI, dashboards, editors, admin, settings, tools. Scanability, consistency, and native expectations outrank expression.
-- **Read**: Docs, articles, guides, help, changelogs. Structure for comprehension.
-- **Experience**: Portfolios, galleries, showcases. Let the artifact lead; the interface recedes.
+## 3. 2026–2040 Frontend Craft Invariants
+- **Tailwind CSS v4 & OKLCH Semantic Tokens**: Author tokens CSS-first inside `@theme` with perceptually uniform `oklch()` ramps and `color-mix()` surface tints so hover, disabled, and dark-mode surfaces stay harmonious without manual hex guesswork.
+- **Component-Driven Container Queries (`@container`)**: Size cards, metric rows, and toolbars to their container (`container-type: inline-size`) rather than viewport breakpoints so components survive sidebars, split-panes, and grids cleanly.
+- **Baseline Motion & Top-Layer Primitives**: Use `@starting-style` for zero-JS DOM entry transitions, CSS Anchor Positioning (`position-anchor` / `@position-try`) for tooltips/menus without `z-index` wars, and View Transitions API (`view-transition-name`) for state continuity—always gated behind `@media (prefers-reduced-motion: reduce)`.
+- **Browser Surface Polish**: Style text `::selection`, `caret-color`, `scrollbar-gutter: stable`, `text-underline-offset`, `:focus-visible`, and `font-variant-numeric: tabular-nums`—the details that separate handcrafted software from assembled templates.
+- **Refinement vs. Redesign**: Refinement preserves incumbent identity and copy; redesign treats the discarded aesthetic as anti-reference and updates `DESIGN.md` cleanly. Never embed loaded militaristic or hate symbols as decorative motifs.
 
-### Step 3: Design & Build
-- **The brief wins**: Honor pinned aesthetics, eras, materials, fonts, and palettes.
-- **Refinement preserves; redesign replaces**: Refinement keeps incumbent identity, copy, and out-of-scope behavior. Redesign treats the old look as anti-reference and replaces `DESIGN.md`.
-- **Loaded symbols stay out of decoration**: Never use emblems tied to militarism, supremacy, or hate movements as motifs/badges.
+## 4. Production Failure Modes (Veteran Field Notes)
+- **The Unstyled Browser-Default Tell**: Shipping custom cards while leaving native `<select>`, scrollbars, blue focus outlines, and jittering proportional numbers in live metrics reveals an uncrafted template immediately.
+- **Motion Soup & Backdrop-Filter Stutter**: Animating `width`/`height`/`top` or layering 6 overlapping `backdrop-filter: blur(24px)` surfaces tanks frame pacing on integrated GPUs. Animate `transform`, `opacity`, and `clip-path` only, with one authored focal motion moment per view.
+- **Infinite Polish Loops**: Making 8 micro-tweaks without a batched inspection wastes tokens. Build completely -> inspect desktop + mobile together in 1 pass -> fix all issues in 1 batch -> confirm once and stop.
 
-## 4. Efficiency, Effectiveness & Creativity
-- **Bounded Verification Passes**: Build fully, inspect once with a batched round (desktop + mobile together on web), fix everything in one batch, confirm with at most one more round, and stop polishing. Open-ended self-QA burns time and tokens.
-- **Command Routing**:
-  - `init` / `teach`: Capture durable product context in `PRODUCT.md`.
-  - `document` / `extract`: Generate `DESIGN.md` or pull reusable tokens.
-  - `pin <pin|unpin> <command>` / `hooks` / `doctor`: Manage shortcuts, detector hooks, and artifact drift.
+## 5. Verification Gates
+- [ ] `PRODUCT.md`, `DESIGN.md`, and [reference/craft-floor.md](./reference/craft-floor.md) invariants verified.
+- [ ] Batched desktop (`1440px`) + mobile (`375px`) visual check via `playwright-cli` / browser (max 2 rounds) with zero horizontal overflow and all states (hover, focus-visible, loading, empty, error) rendered cleanly.
+- [ ] Typecheck and production build pass (`npx tsc --noEmit` and `npm run build`).
 
-## 5. Verification Gates & Quality Standards
-- [ ] `PRODUCT.md` / `DESIGN.md` / `craft-floor.md` constraints respected.
-- [ ] Batched desktop + mobile visual/functional inspection completed (max 2 rounds).
-- [ ] Zero banned anti-patterns, accessible contrast/keyboard navigation, and clean responsive behavior.
-- [ ] TypeScript/build check passes (`npm run build` or `npx tsc --noEmit`).
+## 6. Workflow Hooks (`/grill-me`, `/learn`, `/boost`, `/automatic-choose-skills`)
+- **`/grill-me`**: Before building a new surface, ask one clarifying question at a time (with a default): surface mode (Persuade vs Operate vs Read), visual world/polarity (daylight editorial vs low-glare studio), and hard brand/font constraints.
+- **`/learn`**: Promote project-specific aesthetic decisions, banned slop patterns, and detector waivers into `DESIGN.md`, `.impeccable/config.json`, and `learning_proposal.md`.
+- **`/boost`**: Escalate when choreographing complex View Transitions, custom WebGL/shader hero moments, or multi-direction visual prototypes.
+- **`/automatic-choose-skills`**: Chain `frontend-shadcn-component-library` when `components.json` is active, `design-audit` for exhaustive 9-state/CWV pre-merge audits, `web-accessibility-wcag` for strict WCAG 2.2 AA/APG sign-off, `3d` for Three.js/WebGPU hero scenes, `image-generate` for custom art assets, and `playwright-cli` for live pixel verification.
 
-## 6. Anti-Patterns & Edge Cases
-- **Splitting the Difference on Redesigns**: Never polish a discarded look; commit to the replacement visual world.
-- **Infinite Polish Loops**: Stop after the bounded confirmation pass.
-
-## Consolidated Capabilities (Master UI/UX & Design System)
-This Master skill unifies:
-- **Design System & Tokens**: Token initialization (`design-init`), persistent design memory (`design-memory`), semantic color & dark-mode parity (`design-colorize`), and typographic scale/pairings (`design-typeset`).
-- **Aesthetic Direction & Prototyping**: Anti-slop landing/product UI (`design-taste-frontend`), minimalist editorial & bento grids (`frontend-minimalist-ui-design`), Apple-style physical spring motion (`frontend-apple-design-system`), and multi-direction prototyping (`design-prototype`).
-- **Interaction & Polish**: Micro-interactions, `150ms–250ms` ease-out transitions, optical alignment (`design-polish`, `frontend-interaction-design-polish`), and intentional animation architecture (`frontend-ui-animation-design`).
-
-## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
-- **Taste Is Systematic**: Anchor every layout in deliberate typographic hierarchy, disciplined spacing scales, authentic motion physics, and restrained palettes—zero generic template slop.
-- **Details Create Trust**: Nail micro-interactions, empty/loading/error states, hover/focus polish, and optical alignment across both desktop and mobile viewports.
-- **Live Visual Proof**: Always inspect rendered pixels across real breakpoints (paired with `playwright-cli screenshot`) rather than assuming CSS looks right in your head.
+## 7. Reference Playbook Index
+- **Core Setup & Surface Modes**: [new-work.md](./reference/new-work.md) | [craft-floor.md](./reference/craft-floor.md) | [routing.md](./reference/routing.md) | [init.md](./reference/init.md) | [onboard.md](./reference/onboard.md) | [mode-operate.md](./reference/mode-operate.md) | [mode-persuade.md](./reference/mode-persuade.md) | [mode-read.md](./reference/mode-read.md)
+- **Design Direction & Refinement**: [craft.md](./reference/craft.md) | [shape.md](./reference/shape.md) | [bolder.md](./reference/bolder.md) | [quieter.md](./reference/quieter.md) | [distill.md](./reference/distill.md) | [clarify.md](./reference/clarify.md) | [delight.md](./reference/delight.md) | [overdrive.md](./reference/overdrive.md) | [polish.md](./reference/polish.md) | [harden.md](./reference/harden.md)
+- **Systems, Typography, Color, Layout & Motion**: [extract.md](./reference/extract.md) | [document.md](./reference/document.md) | [typeset.md](./reference/typeset.md) | [colorize.md](./reference/colorize.md) | [layout.md](./reference/layout.md) | [animate.md](./reference/animate.md) | [operate.md](./reference/operate.md) | [optimize.md](./reference/optimize.md) | [visualize.md](./reference/visualize.md) | [generate.md](./reference/generate.md)
+- **Inspection, Hooks, Native & Adaptation**: [audit.md](./reference/audit.md) | [audit.native.md](./reference/audit.native.md) | [critique.md](./reference/critique.md) | [component-review.md](./reference/component-review.md) | [adapt.md](./reference/adapt.md) | [adapt.native.md](./reference/adapt.native.md) | [android.md](./reference/android.md) | [ios.md](./reference/ios.md) | [live.md](./reference/live.md) | [live-setup.md](./reference/live-setup.md) | [hooks.md](./reference/hooks.md) | [doctor.md](./reference/doctor.md) | [region-map.md](./reference/region-map.md)
+- **Inline Role Fallbacks (No-Subagent Mode)**: [degraded/asset-producer.md](./reference/degraded/asset-producer.md) | [degraded/documenter.md](./reference/degraded/documenter.md) | [degraded/finish-reviewer.md](./reference/degraded/finish-reviewer.md) | [degraded/manual-edit-applier.md](./reference/degraded/manual-edit-applier.md)

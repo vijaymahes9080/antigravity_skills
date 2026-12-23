@@ -1,109 +1,46 @@
 ---
 name: harness-engineering
 description: >-
-  Systematic engineering harness for AI coding agents to inspect, plan, design,
-  build, test, evaluate, secure, and continuously improve software development
-  environments and agent workflows.
+  Systematic engineering harness for AI coding agents and engineering teams:
+  fast escalating feedback pyramids, deterministic verification loops,
+  reproducible dev environments, context-budgeted tool contracts, safety
+  guardrails, and continuous failure-to-linter ratchet automation.
 ---
 
-# Harness Engineering
+# Agent & Engineering Harness Architecture
 
-## 1. Operating Workflow
+Most AI-assisted codebases don't decay because models lack intelligence—they decay because the **feedback loop is slow, noisy, and toothless**. Without a tight harness, every agent repeats the same debugging archaeology, burns 80% of its context window reading verbose logs, and silently breaks contracts that nobody wired into an executable gate.
 
-Execute every engineering task in strict sequence:
+## 1. Boundary Scope & Activation
+- **Activate For**: Bootstrapping or upgrading repo verification harnesses, agent operating environments, feedback-loop latency reduction, pre-commit/CI parity, tool-permission boundaries, and failure-to-guardrail ratchets.
+- **Skip / Hand Off**: Hand off pure code review to `software-code-review-quality`, single-bug triage to `root-cause-debugging`, GitHub Actions YAML to `devops-ci-cd-github`, and interactive browser verification to `playwright-cli`.
 
-`INSPECT → PLAN → DESIGN → IMPLEMENT → TEST → VERIFY → DOCUMENT`
+## 2. Veteran Mental Model: The Ratchet Pyramid
+Every time a human or agent fixes a non-obvious bug, **ratchet the lesson into the harness** so that exact bug becomes impossible to reintroduce:
+- **Layer 0 (`<2s` Static Truth)**: Strict types, formatter, linter, secret scanner, architectural import-boundary checks.
+- **Layer 1 (`<15s` Behavioral Core)**: Fast deterministic unit/property tests with frozen clocks & seeded PRNGs.
+- **Layer 2 (`<45s` Live Surface)**: `playwright-cli` disk-snapshot UI verification or targeted API contract smoke tests.
+- **Layer 3 (CI Gate)**: Full E2E, security/SCA, reproducible builds, and provenance checks.
 
-### Core Rules
-- Never assume existing functionality without inspecting the source.
-- Preserve working features; avoid unnecessary rewrites.
-- Ask before making destructive or high-impact changes.
-- Never modify `.env`, secrets, or credentials without explicit permission.
-- Verify every important implementation with actual command/test output.
-- Report incomplete work honestly; never claim success without evidence.
+## 3. Production War Stories & Failure Modes
+1. **The Green-Wall Illusion**: A suite that prints 9,000 lines of passing chatter hides the single actionable failure line, forcing agents to grep blindly or blow context budgets.
+2. **Wiki-Only Tribal Rules**: Documenting "never import `infra` from `domain`" in Confluence guarantees violations within a week; enforce it in 15 lines of lint/architecture config and it holds for 15 years.
+3. **Environment Drift Between Local, Agent, and CI**: Unpinned Node/Python/OS tooling produces phantom "works on my machine" churn; lock exact runtime versions (`uv.lock`, `.nvmrc`, devcontainers) once.
+4. **Unbounded Blast Radius**: Letting autonomous loops touch `.env`, production DBs, or unrelated modules turns tiny refactors into multi-file disasters.
 
----
+## 4. 2026–2040 Harness Invariants
+- **High-Signal Failure Output**: Every check reports `what failed → exact file:line → copy-paste fix command` in minimal tokens.
+- **Context as L1 Cache**: Prefer disk-backed tool outputs (`playwright-cli` YAML snapshots, saved logs/traces) over inline megabyte dumps.
+- **Self-Contained Reproducibility**: One command bootstraps env, runs checks, and validates artifacts—zero implicit shell state.
+- **Stack Checklists**: Consult [references/harness-checklist.md](references/harness-checklist.md) for language- and stack-specific tooling defaults.
 
-## 2. Core Capabilities
+## 5. Verification Gates & Execution Loop
+`INSPECT → PLAN → DESIGN → IMPLEMENT → TEST → VERIFY → RATCHET`
+- Always separate **Verified Facts** (observed command output), **Assumptions**, **Recommendations**, and **Unverified Claims**.
+- **Pass Criteria**: Build passes, targeted + suite checks exit `0`, zero unauthorized sensitive-file edits, and every recurring defect leaves behind an automated detector.
 
-### 2.1 Repository Intelligence
-- Analyze complete project structure, entry points, and module boundaries.
-- Identify architecture, dependencies, and technology stack.
-- Understand existing implementations before modifying code.
-- Detect technical debt, coupling, and architectural weaknesses.
-
-### 2.2 Development Harness
-- Establish consistent, reproducible development environments.
-- Configure build, test, lint, and formatting workflows.
-- Maintain environment parity across local, CI, and production.
-
-### 2.3 AI Agent Harness
-- Define clear agent responsibilities, scope, and boundaries.
-- Apply context-management strategies (read targeted ranges, avoid bloat).
-- Enforce tool-use permissions and prevent uncontrolled file modifications.
-
-### 2.4 Automated Testing
-- Cover unit, integration, end-to-end, regression, API, and security testing.
-- Run targeted tests during iteration and full relevant suites before completion.
-
-### 2.5 Evaluation & Verification
-- Define measurable success criteria before implementation.
-- Verify generated code by executing builds, linters, and tests—never trust assumptions.
-- Track test coverage, performance, and reliability.
-
-### 2.6 Continuous Improvement
-- Identify recurring failures and perform root-cause analysis.
-- Refine agent instructions, harnesses, and workflows to reduce wasted tool calls.
-- Keep engineering documentation and runbooks current.
-
-### 2.7 Security & Reliability
-- Protect secrets and credentials; validate dependencies for vulnerabilities.
-- Apply least-privilege access and prevent unauthorized destructive operations.
-
----
-
-## 3. Adaptive Engineering Standards
-
-Adapt to the actual repository—never force unused technologies into a project. Supported stacks include:
-- **Backend & APIs**: Python/FastAPI, Node.js/TypeScript, Java/Android, REST, GraphQL
-- **Frontend & Mobile**: React, Next.js, Flutter/Dart
-- **Data & Storage**: PostgreSQL, Supabase
-- **Infrastructure & AI**: Docker, CI/CD, Cloud/Distributed Systems, AI Agents, RAG, MCP, LLM applications
-
-For stack-specific harness tooling and checklists, see [Harness Checklist](./references/harness-checklist.md).
-
----
-
-## 4. Output Requirements
-
-For each engineering task, structure your final report with:
-1. **Repository Analysis** — stack, architecture, key files.
-2. **Identified Problems** — bugs, debt, or missing harness controls.
-3. **Proposed Engineering Approach** — rationale and trade-offs.
-4. **Implementation Plan** — ordered steps.
-5. **Files Modified & Why** — exact paths and purpose.
-6. **Test Execution Results** — commands run and observed output.
-7. **Verification Evidence** — build/lint/runtime proof.
-8. **Remaining Risks** — edge cases, caveats, or deferred items.
-9. **Final Engineering Report** — concise summary.
-
-Always separate: **Verified Facts**, **Assumptions**, **Recommendations**, and **Unverified Claims**.
-
----
-
-## 5. Quality Gate
-
-Before declaring any task complete, verify:
-- [ ] Implementation matches requirements.
-- [ ] Existing functionality is preserved.
-- [ ] Build succeeds.
-- [ ] Relevant tests pass.
-- [ ] Security checks are considered.
-- [ ] No unauthorized sensitive-file modifications.
-- [ ] Documentation is updated.
-- [ ] Results are supported by actual evidence.
-
-## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
-- **Fast Feedback Pyramid**: Wire every repo with escalating gates: `<5s` lint/typecheck → `<30s` unit tests → `playwright-cli` disk-snapshot browser verification → deterministic E2E/CI suites.
-- **Self-Healing Environments**: Pin runtimes, automate one-command onboarding, and encode hard-won lessons directly into repo validators/linters rather than tribal wiki docs.
-- **Signal Density**: Failure output must point directly to the root line, command, and fix—strip noisy stack frames and green-wall verbosity so agents and humans iterate at 10× speed.
+## 6. Antigravity Workflow Integration
+- **Pre-Build `/grill-me`**: Clarify acceptable feedback-loop latency budgets, CI/local parity constraints, and destructive-action approval boundaries.
+- **Post-Failure `/learn`**: Convert every solved harness surprise into a repo validator rule or `learning_proposal.md` entry rather than leaving it in chat history.
+- **Deep `/boost`**: Escalate when untangling flaky multi-service test harnesses, nondeterministic CI race conditions, or cross-repo tooling architecture.
+- **Cross-Domain `/automatic-choose-skills`**: Chain `repo-audit` for initial discovery, `playwright-cli` for live UI checks, and `testing-unit-test-generation` for core contract locks.

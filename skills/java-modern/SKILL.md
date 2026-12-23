@@ -1,71 +1,60 @@
 ---
 name: java-modern
-description: Master Java 21+ and Java 25 modern features including Virtual Threads (Project Loom), Pattern Matching, Record patterns, Spring Boot 3.x, and high-throughput backend services.
+description: Master Java 21–25+ engineering with Virtual Threads (JEP 444/491), ScopedValue (JEP 506), StructuredTaskScope, records, sealed pattern matching, Generational ZGC, JFR profiling, and Spring Boot 3.4+/4.
 ---
 
-# Master Modern Java (Java 21+) & Spring Boot Engineering
+# Modern JVM (Java 21–25+) & High-Throughput Backend Craft
 
-## 1. Intended Role & Domain
-- **Primary Domain**: Software Development & Enterprise Backend Engineering
-- **Target Roles**: Java Developer, Backend Architect, High-Throughput Systems Engineer
-- **Architectural Layer**: Layer 2 (Specialized Technical Skills)
+Enabling virtual threads is a one-line boolean in Spring Boot, and crashing your downstream PostgreSQL cluster five minutes later is just as easy. Moving from platform thread pools to Project Loom removes the JVM thread ceiling, exposing every hidden lock, `ThreadLocal` buffer leak, and undersized HikariCP pool that thread scarcity used to throttle silently.
 
-## 2. Activation Conditions & Exclusions
-- **Direct Triggers**: "modern java", "java 21", "java 25", "virtual threads loom", "spring boot 3", "record patterns java", "pattern matching java".
-- **Contextual Inferences**: Repositories with `pom.xml`, `build.gradle`, or `build.gradle.kts` targeting Java 17+.
-- **Chained Predecessors**: `task-decomposition`, `repo-audit`.
-- **Explicit Exclusions**:
-  - Do NOT use for legacy Java 6/7/8 codebases with strict restrictions against upgrading language standards, or non-JVM languages.
+## 1. Boundary Scope & Activation
+- **Activate For**: Java 21–25+ backend services, Maven/Gradle builds, Project Loom virtual threads, `ScopedValue`, `StructuredTaskScope`, records/sealed hierarchies, Spring Boot 3.4+/4, and JVM GC/JFR tuning.
+- **Skip / Hand Off**: Legacy Java 8 monoliths locked against upgrades, Android/Flutter UI (`mobile-flutter-application-engineering`), or C++/firmware targets (`modern-cpp`, `embedded-firmware-c`).
 
-## 3. Real-Time Execution & Research Workflow
+## 2. Veteran Mental Model: Virtual Threads Are Free, Downstream Pools Are Not
 
-### Step 1: Live JDK, Build Toolchain & CVE Inspection
-- Verify JDK version, build configuration, and recent dependency changes non-destructively:
-  ```bash
-  java --version
-  ./mvnw -v 2>/dev/null || gradle -v
-  git log -n 3 --oneline -- pom.xml build.gradle*
-  ```
-- Use `search_web` to check Spring Boot 3.x / Java 21–25 release notes and CVE advisories (e.g., Jackson, Spring Security, Netty) before upgrading dependencies.
+Platform threads cost ~1MB of stack plus OS scheduling; virtual threads cost ~few hundred bytes. Never wrap virtual threads in fixed thread pools (`Executors.newFixedThreadPool`). Instead, let `Executors.newVirtualThreadPerTaskExecutor()` spawn per-request tasks freely—and place explicit **`Semaphore` backpressure gates** in front of scarce downstream sockets, JDBC pools, and rate-limited APIs so bursts queue cleanly instead of timing out inside HikariCP.
 
-### Step 2: Domain Modeling with Records & Sealed Interfaces
-- Replace boilerplate POJOs with immutable `record`s and finite domain hierarchies with `sealed interface` + exhaustive `switch` pattern matching:
-  ```java
-  public sealed interface OrderState permits Pending, Shipped, Cancelled {}
-  public record Pending(String orderId, double amount) implements OrderState {}
-  public record Shipped(String orderId, String trackingNumber) implements OrderState {}
-  public record Cancelled(String orderId, String reason) implements OrderState {}
+## 3. Production War Stories & Failure Modes
+1. **Java 21 Carrier-Thread Pinning Outage**: Under Java 21 LTS, blocking on JDBC sockets or `Logback` inside a `synchronized` block pinned the virtual thread to its ForkJoinPool carrier thread, freezing unrelated requests. Java 24 (`JEP 491`) fixed monitor pinning—if stuck on Java 21, swap `synchronized` around I/O for `ReentrantLock` and audit JFR `jdk.VirtualThreadPinned`.
+2. **`ThreadLocal` Heap Exhaustion at 100k Virtual Threads**: Caching 64KB formatters or mutable request buffers in `ThreadLocal` across 100,000 virtual threads silently consumes gigabytes of heap and leaks across pooled tasks. Migrate request/tenant context to **Java 25 `ScopedValue` (`JEP 506`)**, which is immutable and auto-scoped.
+3. **Hardcoded `-Xmx` Ignoring Container Cgroups**: Setting static heap flags inside Kubernetes without reserving headroom for Metaspace, thread stacks, and Netty direct buffers triggers Linux OOMKills (`Exit 137`); use `-XX:MaxRAMPercentage=75.0`.
+4. **Jackson Polymorphic Deserialization & XXE**: Enabling `activateDefaultTyping()` on untrusted JSON or leaving `DocumentBuilderFactory` external DTDs enabled remains a classic enterprise RCE vector.
 
-  public String processState(OrderState state) {
-      return switch (state) {
-          case Pending(var id, var amt) -> "Order " + id + " pending: $" + amt;
-          case Shipped(var id, var tracking) -> "Order " + id + " shipped: " + tracking;
-          case Cancelled(var id, var reason) -> "Order " + id + " cancelled: " + reason;
-      };
-  }
-  ```
+## 4. 2026–2040 JVM Standards & Idioms
+- **Data-Oriented Modeling**: Replace Lombok `@Data` boilerplate with native **`record`**, **`sealed interface`**, and exhaustive `switch` expressions with guarded patterns (`when`) and unnamed patterns (`_`).
+- **Java 24–25+ Concurrency Stack**: Combine `JEP 491` unpinned monitors, `JEP 506` `ScopedValue`, and `StructuredTaskScope` for parallel fan-out with automatic sibling cancellation.
+- **Telemetry & Collectors**: Run continuous JFR (`settings=profile`) in staging/prod, evaluate Generational ZGC (`-XX:+UseZGC`, default generational in Java 23+) for sub-millisecond p99.9 latency, and test Compact Object Headers (`-XX:+UseCompactObjectHeaders`) on Java 24/25 builds.
 
-### Step 3: Virtual Threads & Structured Concurrency
-- Enable Virtual Threads in Spring Boot 3.2+ (`spring.threads.virtual.enabled=true`) or via `Executors.newVirtualThreadPerTaskExecutor()`.
-- Use `StructuredTaskScope` for parallel subtask coordination with automatic cancellation on failure.
+```java
+public sealed interface DispatchOutcome permits Delivered, Retrying, DeadLettered {}
+public record Delivered(String messageId, long latencyMs) implements DispatchOutcome {}
+public record Retrying(String messageId, int attempt) implements DispatchOutcome {}
+public record DeadLettered(String messageId, String reason) implements DispatchOutcome {}
 
-## 4. Efficiency, Effectiveness & Creativity
-- **Zero-Lombok Modernity**: Prefer native Java `record`s over Lombok `@Data`/`@Value` for immutable DTOs.
-- **Pinning-Free Concurrency**: Replace `synchronized` blocks around blocking I/O with `ReentrantLock` to prevent carrier thread pinning.
+public static int exitMetric(DispatchOutcome outcome) {
+    return switch (outcome) {
+        case Delivered(_, var ms) when ms > 1_000 -> 2;
+        case Delivered(_, _) -> 0;
+        case Retrying(_, var attempt) -> attempt;
+        case DeadLettered(_, _) -> -1;
+    };
+}
+```
 
-## 5. Verification Gates & Quality Standards
-- **Test & Build Gate**:
-  ```bash
-  ./mvnw test || ./gradlew test
-  ```
-- **Pinning Check**: Run with `-Djdk.tracePinnedThreads=full` in staging/tests to confirm zero carrier-thread pinning.
-- **Security Gate**: Enforce Jakarta Validation (`@NotNull`, `@Size`) on DTOs and disable XXE on `DocumentBuilderFactory`.
+## 5. Deep Reference Guides
+- Java 21 vs Java 24 JEP 491 pinning, Java 25 JEP 506 `ScopedValue`, and `Semaphore` pool protection: [references/virtual-threads-and-scoped-values.md](references/virtual-threads-and-scoped-values.md)
+- Sealed ADTs, Generational ZGC, Compact Object Headers, JFR triage, and Spring Boot security: [references/jvm-records-gc-and-spring.md](references/jvm-records-gc-and-spring.md)
 
-## 6. Anti-Patterns & Edge Cases
-- **Pooling Virtual Threads**: Wrapping virtual threads in `Executors.newFixedThreadPool()` defeats Project Loom's lightweight task-per-request model.
-- **`synchronized` + Blocking I/O**: Causes carrier thread pinning in Java 21 (mitigated in Java 24+, but still avoid in Java 21 LTS).
+## 6. Verification Gates & Commands
+```bash
+./mvnw test || ./gradlew test
+java -XX:StartFlightRecording=filename=trace.jfr,settings=profile -Djdk.tracePinnedThreads=full -jar target/app.jar
+```
+- **Pass Criteria**: Zero test/compile failures, zero `jdk.VirtualThreadPinned` carrier stalls on Java 21 (or verify JDK 24+ JEP 491 runtime), and Jakarta Validation + constructor injection enforced on all Spring boundaries.
 
-## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
-- **Modern Simplicity**: Leverage records, sealed interfaces, pattern matching, and Java 21+/25 Virtual Threads to write crisp, maintainable high-throughput code without reactive-callback gymnastics.
-- **Memory & GC Hygiene**: Profile allocation rates, pin thread-locals safely with Scoped Values, keep connection pools bounded, and monitor p99 tail latency under real load.
-- **Cloud-Native Packaging**: Tune container CPU/memory limits, health/readiness probes, and startup time (AOT/CRaC where justified).
+## 7. Antigravity Workflow Integration
+- **Pre-Code `/grill-me`**: Confirm target JDK baseline (`21 LTS` vs `25 LTS`), blocking JDBC vs reactive drivers, GC latency SLOs (`G1` vs `ZGC`), and packaging (`JVM` vs `CRaC`/GraalVM Native) before scaffolding modules.
+- **Post-Incident `/learn`**: Capture carrier-pinning stack traces, HikariCP pool-sizing ratios, or Jackson deserialization catches in `learning_proposal.md`.
+- **Deep `/boost`**: Invoke `/boost` for JFR flamegraph diagnosis, subtle memory leaks in direct ByteBuffers, or complex `StructuredTaskScope` cancellation policies.
+- **Cross-Domain `/automatic-choose-skills`**: Coordinate DB schema/query optimization with `database-postgresql-performance-optimization`, container layering with `docker-containerization`, and SLO alerting with `site-reliability-sre`.

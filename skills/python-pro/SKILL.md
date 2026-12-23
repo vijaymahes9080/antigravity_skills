@@ -1,74 +1,65 @@
 ---
 name: python-pro
-description: Master Python 3.12+ and Python 3.13 features, modern type hinting (PEP 695 type parameter syntax), async/await concurrency, high-performance package management with uv, and pytest suites.
+description: Master Python 3.12–3.14+ engineering, free-threading (PEP 703/779), PEP 695 native generics, PEP 750 t-strings, structured asyncio TaskGroups, uv workspaces, ruff, pyright/mypy, and pytest.
 ---
 
-# Master Modern Python (3.12+/3.13) Architecture & Engineering
+# Modern Python Systems & Runtime Craft
 
-## 1. Intended Role & Domain
-- **Primary Domain**: Software Development & Backend Architecture
-- **Target Roles**: Python Developer, Backend Engineer, Data Platform Engineer
-- **Architectural Layer**: Layer 2 (Specialized Technical Skills)
+A Python service rarely fails because a developer forgot `list` comprehension syntax—it fails at 2 AM because an unawaited background task got garbage-collected mid-flight, an unported C-extension quietly re-enabled the GIL on a `3.14t` worker, or an `asyncio.gather()` call left zombie coroutines holding database locks after the first task blew up.
 
-## 2. Activation Conditions & Exclusions
-- **Direct Triggers**: "python", "modern python", "python 3.12", "python type hints", "uv package manager", "pytest", "asyncio python", "structural pattern matching".
-- **Contextual Inferences**: Repositories with `pyproject.toml`, `requirements.txt`, or Python virtual environments.
-- **Chained Predecessors**: `task-decomposition`, `repo-audit`.
-- **Explicit Exclusions**:
-  - Do NOT use for pure JS/TS, Go, Rust, or C/C++ tasks without Python, or basic bash scripting where Python is unavailable.
+## 1. Boundary Scope & Activation
+- **Activate For**: Python 3.12–3.14+ services, CLI tools, SDKs, `pyproject.toml`/`uv.lock` workspaces, `asyncio` pipelines, PEP 695 typing refactors, PEP 750 `t`-strings, and `pytest` suites.
+- **Skip / Hand Off**: Delegate HTTP/ASGI database routing to `fastapi-pro`, ML model evaluation to `reproducible-data-science`, and raw SQL query tuning to `database-postgresql-performance-optimization`.
 
-## 3. Real-Time Execution & Research Workflow
+## 2. Veteran Mental Model: Core-Shell Isolation + Concurrency Taxonomy
 
-### Step 1: Live Runtime, Virtualenv & Dependency Inspection
-- Verify Python version (`>=3.11` for `TaskGroup`, `>=3.12` for PEP 695), active virtualenv, and project config:
-  ```bash
-  python --version; which python 2>/dev/null || where.exe python
-  cat pyproject.toml 2>/dev/null || cat requirements.txt 2>/dev/null
-  ```
-- Use `search_web` to check Python 3.12/3.13 PEPs, `uv` CLI flags, or breaking changes in `ruff`/`mypy`/`pytest` plugins.
+Keep domain rules in pure, synchronous, side-effect-free functions ("the core") and push HTTP, disk, and subprocess I/O to a thin outer shell. Before touching `async` or threads, classify the bottleneck:
+- **Network / I/O Fan-out**: `asyncio.TaskGroup` with explicit `asyncio.timeout(...)` envelopes and `except*` `ExceptionGroup` handlers.
+- **Legacy Blocking Sync Drivers**: Bounded `asyncio.to_thread()` behind a `Semaphore`—never unbounded, or you saturate the default thread pool.
+- **CPU-Bound Pure Python (3.14t+)**: `threading` on free-threaded builds (`uv venv --python 3.14t`), verifying `sys._is_gil_enabled() is False` after all third-party imports.
+- **CPU-Bound on Standard GIL Builds**: `ProcessPoolExecutor`, `concurrent.interpreters` (3.14+), or native Rust/C extensions (`PyO3`).
 
-### Step 2: Modern Typing (PEP 695) & Structured Concurrency
-- Use native generic syntax (`def first[T](items: list[T]) -> T:`), `type` aliases, `match/case`, and `asyncio.TaskGroup`:
-  ```python
-  import asyncio
-  from typing import Sequence
+## 3. Production War Stories & Failure Modes
+1. **The Disappearing Background Task**: Scheduling `asyncio.create_task(send_webhook())` without storing a strong reference lets CPython's cycle/refcount GC destroy the coroutine mid-await because the loop retains only a weak ref. Keep a module-level `set[asyncio.Task]` with `task.add_done_callback(tasks.discard)`.
+2. **Silent GIL Re-Activation on `python3.13t`/`3.14t`**: Importing a single compiled wheel that lacks `Py_MOD_GIL_NOT_USED` drops the entire interpreter back into GIL serialization without raising an exception, obliterating multi-core throughput benchmarks.
+3. **Half-Initialized Circular Imports & `except Exception:` Swallowing Cancellation**: Catching broad `Exception` without re-raising `asyncio.CancelledError` (or trapping `BaseException`) breaks structured cancellation during pod shutdowns.
+4. **Unsafe Deserialization & Path Joins**: `pickle.loads()`, `yaml.load()` without `SafeLoader`, and naive `base / user_path` joins (`../` escapes) are remote-code and filesystem traps; enforce Pydantic/JSON parsing and `Path.resolve().is_relative_to(base)`.
 
-  type UserID = int
-  type UserRecord = dict[str, str | int]
+## 4. 2026–2040 Python Invariants & Idioms
+- **PEP 695 & PEP 649/749**: Write `def first[T](items: Sequence[T]) -> T:` and `type TenantId = str` directly; drop `TypeVar` boilerplate and `from __future__ import annotations` shims on 3.12+ targets.
+- **PEP 750 `t`-Strings (Python 3.14+)**: Use `Template` literals (`t"SELECT * FROM users WHERE id = {uid}"`) for SQL, HTML, and shell DSLs so static text and interpolated bindings stay structurally separated before sanitization.
+- **`uv` Deterministic Supply Chain**: Pin Python versions (`uv python pin`), lock dependencies via `uv.lock`, deploy with `uv sync --locked`, and isolate ad-hoc ops scripts via PEP 723 `# /// script` headers (`uv run`).
 
-  async def fetch_profile(user_id: UserID) -> UserRecord:
-      await asyncio.sleep(0.01)
-      return {"id": user_id, "name": f"User_{user_id}"}
+```python
+import asyncio
+from collections.abc import Sequence
 
-  async def fetch_all_users(user_ids: Sequence[UserID]) -> list[UserRecord]:
-      async with asyncio.TaskGroup() as tg:
-          tasks = [tg.create_task(fetch_profile(uid)) for uid in user_ids]
-      return [t.result() for t in tasks]
-  ```
+type OrderId = str
 
-### Step 3: Lint, Type-Check & Test
-- Use `uv` for fast environment/dependency resolution, `ruff` for linting/formatting, `mypy --strict`, and `pytest`:
-  ```bash
-  ruff check src/
-  mypy src/ --strict
-  pytest tests/ -v
-  ```
+async def hydrate_orders(ids: Sequence[OrderId]) -> list[dict[str, str]]:
+    async with asyncio.timeout(3.0):
+        try:
+            async with asyncio.TaskGroup() as tg:
+                tasks = [tg.create_task(_load_order(oid)) for oid in ids]
+            return [t.result() for t in tasks]
+        except* KeyError as missing:
+            raise LookupError(f"Missing {len(missing.exceptions)} orders") from missing
+```
 
-## 4. Efficiency, Effectiveness & Creativity
-- **`uv` Speedups**: Use `uv venv` and `uv pip install` / `uv sync` for 10x–100x faster dependency resolution.
-- **`except*` ExceptionGroups**: Handle partial failures in `asyncio.TaskGroup` cleanly with `except* ValueError as eg:`.
+## 5. Deep Reference Guides
+- Concurrency matrices, `TaskGroup` cancellation semantics, and free-threading (`3.14t`) safety checks: [references/free-threading-and-concurrency.md](references/free-threading-and-concurrency.md)
+- PEP 695 typing, PEP 750 `t`-strings, `uv` lockfile workflows, and CI commands: [references/typing-packaging-and-uv.md](references/typing-packaging-and-uv.md)
 
-## 5. Verification Gates & Quality Standards
-- **Type Gate**: Zero errors under `mypy src/ --strict` (or `pyright`).
-- **Lint Gate**: Zero errors under `ruff check src/`.
-- **Test Gate**: 100% passing `pytest tests/ -v`.
+## 6. Verification Gates & Commands
+```bash
+uv run ruff check --select E,F,I,UP,B,ASYNC,S src/ tests/
+uv run mypy src/ --strict
+uv run pytest tests/ -v --cov=src
+```
+- **Pass Criteria**: Zero `ruff` warnings (including `ASYNC` and `S` security rules), zero `mypy --strict` or `pyright` errors, and 100% passing `pytest` suite with no unawaited coroutine warnings (`PYTHONASYNCIODEBUG=1`).
 
-## 6. Anti-Patterns & Edge Cases
-- **Unsafe Deserialization**: Never use `pickle.loads()` on untrusted input; use `json` or Pydantic.
-- **Path Traversal**: Always validate user-supplied paths with `Path.resolve().is_relative_to(base_dir)`.
-- **Legacy Shims**: Avoid `six` or `from __future__ import` boilerplate when targeting Python 3.12+.
-
-## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
-- **Clarity & Modern Ergonomics**: Use Python 3.12+/3.13 typing (PEP 695), dataclasses/Pydantic, `pathlib`, `uv` lockfiles, and `ruff`+`pyright`/`mypy` gates—explicit beats clever every time.
-- **Structured Concurrency**: Use `asyncio.TaskGroup`, proper cancellation, and multiprocessing/native extensions for CPU-bound work instead of fighting the GIL blindly.
-- **Clean Architecture**: Isolate pure core logic from IO so unit tests stay blazing fast and codebases stay readable a decade later.
+## 7. Antigravity Workflow Integration
+- **Pre-Code `/grill-me`**: Before scaffolding a Python package or concurrency layer, clarify target CPython build (`3.12`/`3.13` GIL vs `3.14t` free-threaded), pure-sync vs `asyncio` boundary, and packaging topology (`uv` workspace vs single wheel).
+- **Post-Incident `/learn`**: Whenever a flaky `pytest-asyncio` loop mismatch, C-extension ABI snag, or Ruff rule exception occurs, record the invariant in `learning_proposal.md` or project rules so future runs avoid repeating the diagnosis.
+- **Deep `/boost`**: Escalate to `/boost` when hunting subtle reference cycles, multi-interpreter state leaks, or race conditions exposed under `python3.14t`.
+- **Cross-Domain `/automatic-choose-skills`**: Hand off FastAPI ASGI routing to `fastapi-pro`, container image hardening to `docker-containerization`, and deep security audits to `appsec-owasp-audit`.

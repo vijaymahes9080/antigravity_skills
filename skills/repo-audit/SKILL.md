@@ -1,70 +1,83 @@
 ---
 name: repo-audit
-description: Master 360-degree repository audit, architecture reconstruction, dependency vulnerability scanning, license compliance, code hygiene, and prioritized technical debt remediation ledger (P0-P3).
+description: Non-destructive 360-degree repository archaeology, runtime boundary reconstruction, CycloneDX/SPDX SBOM and OSV-Scanner supply-chain audit, secret hygiene scan, and evidence-backed P0-P3 remediation ledger. Use when onboarding, assessing M&A/production readiness, or mapping technical debt.
 ---
 
-# Master Repository Audit & 360-Degree Architecture Reconstruction
+# Repository Audit & 360-Degree Archaeology
 
-## 1. Intended Role & Domain
-- **Primary Domain**: Software Engineering Leadership, Architecture & Quality
-- **Target Roles**: Software Architect, Principal Engineer, Technical Lead, Security Auditor
-- **Architectural Layer**: Layer 1 (Core Engineering Standards & System Discovery)
+A repository audit is **forensic engineering under strict non-interference**: inspect everything, mutate nothing, verify runtime truth over directory illusions, and deliver a risk-ranked ledger that engineers can act on Monday morning instead of a 40-page wall of scanner noise.
+
+---
+
+## 1. Role, Scope & `/automatic-choose-skills` Handoffs
+- **Primary Domain**: Non-Destructive Codebase Archaeology, Supply-Chain SBOM/CVE Triage & Risk-Ranked Debt Ledgers
 - **Supported Invocations**: `/repo-audit`, `/task-full-repo-audit`
+- **Strict Non-Mutation Invariant**: Never edit, reformat, commit, or write temporary artifacts inside the audited repository. Write any scratch SBOM files strictly to system temp/scratch storage.
+- **Use This Skill For**:
+  - Rapid unfamiliar-codebase onboarding and runtime entrypoint mapping
+  - Pre-refactor risk assessment, production-readiness gates, or M&A / EU CRA supply-chain audits
+  - Generating evidence-cited **P0–P3** technical debt ledgers with a 90-day sequence
+- **Explicit Exclusions & Routing**:
+  - Diagnosing and patching an active failing test or crash -> `root-cause-debugging`
+  - Designing a multi-service target architecture or ADR -> `architecture-system-design-review`
+  - Deep exploit-focused penetration or SAST rule tuning -> `appsec-owasp-audit` / `cybersecurity-sast-vulnerability-scan`
+  - Converting an approved P0–P3 ledger into parallel work stages -> `task-decomposition`
 
-## 2. Activation Conditions & Exclusions
-- **Direct Triggers**: "audit repository", "inspect codebase", "repo health check", "evaluate project architecture", "codebase overview", "full repo audit", "360 code audit".
-- **Contextual Inferences**: First turn in a new codebase, onboarding to unfamiliar repositories, quarterly technical debt audits, pre-refactoring risk assessments.
-- **Explicit Exclusions**:
-  - Simple 1-line localized syntax fix or typo fix.
-  - Active destructive refactoring requested without an audit requirement.
+---
 
-## 3. Real-Time Execution & Research Workflow
+## 2. Pre-Audit Interrogation (`/grill-me`)
+Clarify audit goals **one question at a time** (with a sensible default) before running heavy scans:
+1. **Audit Objective**: *"Is this optimized for engineering onboarding, pre-release production readiness, or M&A / compliance (EU CRA / SOC2) due diligence?"*
+2. **Primary Runtime Target**: *"Which deployable artifact carries the highest business risk (core API, background worker, CLI, or shared monorepo packages)?"*
 
-### Step 1: Pre-flight & Topology Mapping (Non-Destructive)
+---
+
+## 3. 5-Phase Archaeological Workflow
+
+### Phase 1: Topology & Runtime Entrypoint Mapping
 ```powershell
-git status -s
-git log -n 5 --oneline
+git status -s; git log -n 8 --oneline
 Get-ChildItem -Directory -Depth 2 | Where-Object { $_.Name -notin @('node_modules','.git','venv','.venv','target','dist','build') } | Select-Object FullName
 ```
+Trace actual execution entrypoints (`Dockerfile` `CMD`, `package.json` `scripts`, `pyproject.toml` `[project.scripts]`, `cmd/*/main.go`, CI workflows). Directory trees often contain abandoned v1 folders that never run.
 
-### Step 2: Manifest & Dependency Extraction
-Inspect `package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod`, `pom.xml`, and lockfiles to identify frameworks, runtimes, and backing services.
+### Phase 2: Lockfile & SBOM / OSV Supply-Chain Audit
+Inspect lockfiles (`package-lock.json`, `uv.lock`, `go.sum`, `Cargo.lock`)—70%+ of supply-chain exposure hides 3–4 transitive hops below top-level manifests. Run **OSV-Scanner** and/or generate a **CycloneDX / SPDX SBOM** (see reference); verify critical CVEs and fixed versions via `search_web` before recommending bumps.
 
-### Step 3: Architecture & Boundary Tracing
-Map separation of concerns across API routes, controllers, business services, data models, and database access layers. Produce a Mermaid topology diagram.
+### Phase 3: Module Boundary & Coupling Reconstruction
+Trace controllers/routes -> domain logic -> persistence/external adapters into a Mermaid topology diagram where **every node maps to a verified repository directory**. Flag circular dependencies, >800-line god modules, and unowned background cron jobs.
 
-### Step 4: Security, Vulnerability & Supply Chain Scan
-```powershell
-if (Test-Path package.json) { npm audit --json 2>$null | Out-String -Stream | Select-Object -First 40 }
-if (Test-Path pyproject.toml) { pip-audit 2>$null }
-if (Test-Path Cargo.toml) { cargo audit 2>$null }
-```
-- Scan for hardcoded credentials and high-entropy secrets using `rg -n "(api_key|secret|password|token)\s*="`.
-- For flagged critical CVEs, use `search_web` to verify current CVE severity, affected version ranges, and patched releases.
+### Phase 4: Secret, CI & Test-Harness Hygiene
+Probe for committed credentials, unpinned GitHub Actions (`@main` or mutable `@v4` tags instead of commit SHAs), disabled tests (`.skip`, `@pytest.mark.skip`), and silent `catch {}` hotspots.
 
-### Step 5: Code Quality & Test Coverage Assessment
-Check test harness presence, coverage metrics, dead code, unhandled exceptions, and unmaintained legacy shims.
+### Phase 5: Risk-Ranked P0–P3 Ledger & 90-Day Roadmap
+Deliver findings ranked `P0` (Blocker) through `P3` (Hygiene), each citing exact `file:line` evidence, blast radius, and `S`/`M`/`L` remediation effort, sequenced into **Week 1 / Month 1 / Quarter 1**.
 
-### Step 6: Synthesis & Remediation Ledger Delivery
-- **P0 / Blocker**: Immediate security hazard, exposed credentials, active data loss vulnerability.
-- **P1 / High**: Severe performance bottleneck, missing auth on sensitive routes, zero test coverage on core logic.
-- **P2 / Medium**: Deprecated library versions, unindexed DB queries, inconsistent error handling.
-- **P3 / Low**: Cosmetic lint warnings, minor doc gaps, dead helper functions.
+---
 
-## 4. Efficiency, Effectiveness & Creativity
-- **Evidence-First Citations**: Every finding must cite exact file paths and line numbers (`rg -n "pattern" path/to/file`).
-- **90-Day Roadmap**: Group P0–P3 items into Immediate (Week 1), Short-Term (Month 1), and Structural (Quarter 1) phases.
+## 4. Severity Triage & Veteran Judgment
 
-## 5. Verification Gates & Quality Standards
-- [ ] Non-destructive execution ONLY: zero files modified, deleted, or committed during audit.
-- [ ] Redaction Rule: zero plaintext API keys, passwords, or secrets printed in logs or reports.
-- [ ] Every architecture layer in the Mermaid diagram maps to an actual directory in the repository.
+| Severity | Criteria | Real Examples |
+| :--- | :--- | :--- |
+| **P0 (Blocker)** | Active credential exposure, unauthenticated admin/data route, reachable RCE CVE, silent data loss | Hardcoded prod key in git; missing authZ middleware; unguarded destructive migration |
+| **P1 (High)** | Severe outage/perf risk, missing timeouts/retries, zero tests on billing/auth core | Unbounded `Promise.all` saturating DB; zero regression suite on checkout |
+| **P2 (Medium)** | Unsupported runtime/EOL deps, N+1 queries, tangled god files blocking safe edits | Node 16 / Python 3.8 EOL; 900-line controller mixing HTTP + SQL |
+| **P3 (Low)** | Mutable CI action tags, dead helper files, minor docs/lint drift | `uses: actions/checkout@v4` without SHA pin; unused util modules |
 
-## 6. Anti-Patterns & Edge Cases
-- **Modifying Code During Audit**: Never refactor or "fix" files while running an audit pass.
-- **Generic Advice**: Avoid vague findings like "improve test coverage"; specify the exact untested module and risk.
+**Anti-Panic Rule**: One reachable `P0` auth bypass outweighs 40 unreachable `High` CVEs in an offline dev-only build plugin. Separate **reachable production risk** from raw scanner counts, and acknowledge deliberate pragmatic trade-offs (like a clean modular monolith) instead of lecturing teams to rewrite working code.
 
-## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
-- **Architecture First, Details Second**: Map module boundaries, dependency direction, runtime entrypoints, and data flows before listing micro-nits.
-- **Risk-Ranked Remediation Ledger**: Prioritize `P0` security/correctness/data-loss risks ahead of `P1` reliability, `P2` perf/debt, and `P3` style—every finding carries exact file/line evidence and fix effort.
-- **Preserve Working Flow**: Distinguish real defects from intentional trade-offs so audits unblock teams instead of demoralizing them.
+---
+
+## 5. Escalation & Institutional Memory (`/boost`, `/learn`)
+- **Escalate via `/boost`**: Invoke `/boost` when untangling undocumented polyglot monorepos, cross-repo implicit database contracts, or multi-stage legacy build pipelines.
+- **Capture via `/learn`**: Promote unearthed tribal knowledge (e.g., hidden worker entrypoints, undocumented required env vars, fragile shared tables) into onboarding docs and `learning_proposal.md`.
+
+---
+
+## 6. Reference & Verification Gate
+- [sbom-osv-and-ledger-template.md](./references/sbom-osv-and-ledger-template.md) — `osv-scanner`, CycloneDX/SPDX SBOM commands, ripgrep secret/skip/CI probes, and the copy-ready P0–P3 Ledger table.
+
+**Verification Gate**:
+- `git status` confirms zero files created, modified, or staged inside the audited repo.
+- Zero plaintext secrets or tokens printed in reports (redact values; cite `file:line` only).
+- 100% of architectural claims and ledger rows cite verified file paths, line numbers, and observed command outputs.

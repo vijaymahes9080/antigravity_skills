@@ -1,79 +1,67 @@
 ---
 name: embedded-firmware-c
-description: Embedded C and firmware engineering for ARM Cortex-M microcontrollers, FreeRTOS task scheduling, hardware register manipulation, SPI/I2C/UART protocols, and deterministic low-power design.
+description: Deterministic Embedded C firmware for ARM Cortex-M7/M33/M4 microcontrollers, FreeRTOS real-time scheduling, DMA D-Cache coherency, MPU protection, MISRA C:2023/2025 safety, and host-testable HAL design.
 ---
 
-# Master Embedded Systems & ARM Cortex-M Firmware Engineering
+# Bare-Metal Embedded C & Real-Time Cortex-M Firmware
 
-## 1. Intended Role & Domain
-- **Primary Domain**: Embedded Systems & Hardware-Software Co-Design
-- **Target Roles**: Embedded Firmware Engineer, IoT Systems Architect, Real-Time Systems Engineer
-- **Architectural Layer**: Layer 2 (Specialized Technical Skills)
+On a desktop, a race condition throws an exception or logs a stack trace. On an ARM Cortex-M7 motor controller or medical sensor, forgetting that DMA bypasses the CPU D-Cache or placing one `xQueueSendFromISR()` inside an interrupt with NVIC priority `0` causes silent corruption that disappears the moment you attach a debugger.
 
-## 2. Activation Conditions & Exclusions
-- **Direct Triggers**: "embedded c", "firmware", "arm cortex", "freertos", "microcontroller", "spi i2c uart", "register level programming", "stm32", "esp32", "nrf52".
-- **Contextual Inferences**: Bare-metal C repositories, HAL/LL drivers, `FreeRTOSConfig.h`, `.ld` linker scripts, Keil/PlatformIO/CMake embedded targets.
-- **Chained Predecessors**: `task-decomposition`, `root-cause-debugging`.
-- **Explicit Exclusions**:
-  - Do NOT use for high-level web applications, cloud container orchestration, or managed runtimes (Node.js/Python) on full OSes.
+## 1. Boundary Scope & Activation
+- **Activate For**: Bare-metal and RTOS C firmware (ARM Cortex-M0+/M4/M7/M33, STM32, nRF52/53, ESP32), FreeRTOS task/ISR design, DMA + MPU + cache coherency, linker scripts (`.ld`), MISRA C static analysis, and SWO/RTT telemetry.
+- **Skip / Hand Off**: Desktop/server C++20/23 (`modern-cpp`), Linux user-space applications, or TinyML model quantization (`edge-ai-tinyml`—collaborate at the inference buffer boundary).
 
-## 3. Real-Time Execution & Research Workflow
+## 2. Veteran Mental Model: Bus-Matrix Truth Over CPU Illusion
 
-### Step 1: Toolchain, Target & Live Errata Inspection
-- Verify compiler, linker scripts, and RTOS configuration non-destructively:
-  ```bash
-  arm-none-eabi-gcc --version 2>/dev/null || echo "GCC ARM toolchain not in path"
-  openocd --version 2>/dev/null; st-info --probe 2>/dev/null
-  find . -name "*.ld" -o -name "FreeRTOSConfig.h" 2>/dev/null
-  ```
-- Use `search_web` to check silicon errata sheets (e.g., STM32/nRF52/ESP32 peripheral bugs) and exact CMSIS/HAL register bitfields before writing low-level workarounds.
+What the CPU core sees inside registers and L1 D-Cache is **not** always what lives in physical SRAM on the AHB/AXI bus matrix. Every hardware-software seam—ISRs, DMA descriptors, dual-core mailboxes, Flash banks—requires an explicit **memory-ordering, cache-coherency, and bounded-WCET (Worst-Case Execution Time) contract**:
+- Never allocate heap dynamically (`malloc`/`free`) after `vTaskStartScheduler()`.
+- Never spin indefinitely on a peripheral status bit without a hardware-timed cycle/tick escape.
+- Keep ISRs microsecond-short: clear the hardware flag, push/notify via `FromISR`, and exit.
 
-### Step 2: Clock Tree & Peripheral Initialization
-- Configure PLL and AHB/APB bus prescalers for deterministic `SysTick` timing.
-- Enable peripheral clocks in RCC before accessing any peripheral register.
+## 3. Production War Stories & Failure Modes
+1. **The Phantom Cortex-M7 DMA Corruption**: A 250-byte SPI RX buffer sat adjacent to a `bool packet_ready` flag on the same 32-byte D-Cache line. Calling `SCB_InvalidateDCache_by_Addr()` discarded the flag write back to SRAM, turning a 99.9% reliable link into an unreproducible field freeze. Align and pad every cacheable DMA buffer to 32-byte multiples—or isolate DMA rings in an MPU Non-Cacheable SRAM section.
+2. **Inverted NVIC Priority Corrupting FreeRTOS Kernel Lists**: ARM assigns lower numbers to *higher* hardware priorities (`0` = highest). Configuring a timer ISR at NVIC `1` when `configLIBRARY_MAX_SYSCALL_INTERRUPT_PRIORITY` is `5` lets that ISR bypass `BASEPRI` critical sections and corrupt `pxReadyTasksLists`.
+3. **Binary Semaphore Priority Inversion**: Guarding a shared SPI bus with a binary semaphore instead of `xSemaphoreCreateMutex()` allowed a medium-priority telemetry task to preempt the low-priority bus holder indefinitely, starving the high-priority control loop until the Independent Watchdog reset the board.
+4. **Unclocked Peripheral `PRECISERR` BusFault**: Writing a UART/TIM register before enabling its RCC clock bit triggers an immediate HardFault (`SCB->CFSR` `BFARVALID` pointing straight at the peripheral base address).
 
-### Step 3: Deterministic Memory & ISR Architecture
-- Forbid dynamic allocation (`malloc`/`free`) in real-time control loops; use static ring buffers and `xTaskCreateStatic`.
-- Keep ISRs minimal: clear hardware interrupt flags, push data to a ring buffer/queue, and defer processing via `xSemaphoreGiveFromISR` / `xQueueSendFromISR`.
-  ```c
-  #include <stdint.h>
+## 4. 2026–2040 Embedded Safety & Architecture Standards
+- **MISRA C:2023 / 2025 Discipline**: Use fixed-width `<stdint.h>` types, unsigned constants (`1UL << 7`) for bit-shifts, `volatile` only on MMIO/shared flags (plus `__DMB()`/`__DSB()` barriers), and verify every FreeRTOS/HAL return status.
+- **Cortex-M33 TrustZone & MPU Isolation**: Enforce hardware stack limits (`PSPLIM`), place task/DMA guards in MPU regions, and verify signed firmware images (ECDSA P-256 / Ed25519 via MCUboot) with atomic A/B rollback before locking SWD debug ports.
+- **Host-Testable State Machines**: Isolate register pokes behind thin `hal_*.c` adapters so protocol parsers, CRC checks, and PID control loops run on desktop CI under `-fsanitize=address,undefined` before touching silicon.
 
-  #define UART_STATUS_REG   (*(volatile uint32_t *)(0x40013800UL))
-  #define UART_DATA_REG     (*(volatile uint32_t *)(0x40013804UL))
-  #define UART_TXE_FLAG     (1U << 7)
+```c
+#include <stdint.h>
+#include <stdbool.h>
 
-  void UART_TransmitByte(uint8_t data, uint32_t timeout_cycles) {
-      while (!(UART_STATUS_REG & UART_TXE_FLAG)) {
-          if (--timeout_cycles == 0U) { return; } // Bounded wait, no infinite hang
-      }
-      UART_DATA_REG = data;
-  }
-  ```
+#define UART_SR   (*(volatile uint32_t *)0x40013800UL)
+#define UART_DR   (*(volatile uint32_t *)0x40013804UL)
+#define UART_TXE  (1UL << 7)
 
-### Step 4: DMA, Watchdog & Low-Power Integration
-- Offload high-throughput SPI/I2C/UART transfers to DMA to minimize CPU polling.
-- Refresh Independent Watchdog (IWDG) in a supervised health-check task; enter Sleep/Stop modes in `vApplicationIdleHook()`.
+bool uart_write_byte_bounded(uint8_t byte, uint32_t max_polls) {
+    while ((UART_SR & UART_TXE) == 0UL) {
+        if (max_polls == 0UL) {
+            return false;
+        }
+        --max_polls;
+    }
+    UART_DR = (uint32_t)byte;
+    return true;
+}
+```
 
-## 4. Efficiency, Effectiveness & Creativity
-- **Static Analysis First**: Compile with `-Wall -Wextra -Werror -pedantic -Wconversion` to catch signed/unsigned and width-truncation bugs at compile time.
-- **Hardware-in-the-Loop (HIL) & Semihosting**: Use SWO/RTT (Segger RTT) for non-blocking microsecond-level trace logging instead of blocking `printf` over UART.
-- **MISRA-C Discipline**: Enforce `<stdint.h>` fixed-width types (`uint8_t`, `uint32_t`) and `volatile` on all memory-mapped registers.
+## 5. Deep Reference Guides
+- Cortex-M7/M33 DMA D-Cache coherency, 32-byte padding rules, and MPU non-cacheable sections: [references/dma-cache-and-mpu.md](references/dma-cache-and-mpu.md)
+- FreeRTOS NVIC `BASEPRI` traps, priority-inheritance mutexes, `CFSR` HardFault triage, and MISRA C:2023/2025 checklists: [references/freertos-determinism-and-misra.md](references/freertos-determinism-and-misra.md)
 
-## 5. Verification Gates & Quality Standards
-- **Zero-Warning Build Gate**: `arm-none-eabi-gcc` compiles with zero warnings under `-Wall -Wextra -Werror`.
-- **Memory Budget Gate**: Inspect Flash (`.text` + `.rodata`) and SRAM (`.data` + `.bss`) usage:
-  ```bash
-  arm-none-eabi-size build/firmware.elf
-  ```
-- **Stack Safety Gate**: `configCHECK_FOR_STACK_OVERFLOW = 2` enabled with `vApplicationStackOverflowHook()` implemented.
+## 6. Verification Gates & Commands
+```bash
+arm-none-eabi-gcc -Wall -Wextra -Werror -pedantic -Wconversion -mcpu=cortex-m7 -c src/driver.c
+arm-none-eabi-size build/firmware.elf
+```
+- **Pass Criteria**: Zero warnings under `-Werror -Wconversion`, Flash/SRAM budgets verified via `arm-none-eabi-size` (stack headroom checked with `configCHECK_FOR_STACK_OVERFLOW = 2` + `uxTaskGetStackHighWaterMark()`), and host-compiled unit tests green under ASan/UBSan.
 
-## 6. Anti-Patterns & Edge Cases
-- **Blocking in ISRs**: Calling `vTaskDelay()`, `printf()`, or unbounded `while` loops inside an ISR—causes priority inversion or system lockup.
-- **Missing `volatile`**: Compiler optimizes away polling loops on hardware status registers.
-- **HardFault Debugging**: Inspect `LR`, `MSP`/`PSP`, and `CFSR` (Configurable Fault Status Register) to isolate unaligned access, bus faults, or stack overflows.
-- **Production Security**: Verify ECDSA P-256 firmware signatures in Secure Boot and disable JTAG/SWD in production option bytes.
-
-## 30-Year Veteran Mastery, Innovation & 2026–2040 Invariants
-- **Determinism Over Cleverness**: Avoid unbounded heap allocation in real-time loops, keep ISRs ultra-short (defer work to FreeRTOS tasks/queues), and treat volatile/memory barriers with surgical precision.
-- **Hardware-First Defensive Design**: Configure watchdogs, brown-out detection, CRC-protected storage, and fail-safe bootloaders with atomic A/B rollback for field reliability.
-- **Host-Testable Core**: Decouple hardware registers behind thin HAL interfaces so protocol/state-machine logic runs under unit tests on desktop CI.
+## 7. Antigravity Workflow Integration
+- **Pre-Code `/grill-me`**: Pin down exact MCU silicon & errata revision, RTOS vs bare-metal superloop, cache/MPU availability, memory/WCET budgets, and watchdog/bootloader safety rules before writing drivers.
+- **Post-Incident `/learn`**: Record silicon errata workarounds, `CFSR` HardFault root causes, or DMA alignment catches in `learning_proposal.md`.
+- **Deep `/boost`**: Trigger `/boost` when hunting intermittent bus faults, subtle ISR/DMA race conditions, or tight fixed-point DSP/control-loop timing overruns.
+- **Cross-Domain `/automatic-choose-skills`**: Hand off on-device quantized neural models to `edge-ai-tinyml`, desktop C++ tooling to `modern-cpp`, and post-quantum firmware signing planning to `quantum-computing-readiness`.
