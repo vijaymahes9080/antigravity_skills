@@ -68,6 +68,7 @@ Classifies `ffmpeg`, `ffprobe` (automatically resolving `PATH`, WinGet `Gyan.FFm
 | **3D animation / VFX** | `blender-vfx`, `cinematic-color-grading` | Blender CLI (`--background --python`) |
 | **Voiceover / subtitles / mix** | `audio-production`, `subtitles`, `ffmpeg-processing` | `faster-whisper`, Kokoro/`edge-tts`, `loudnorm` |
 | **Validate / QA existing render** | `video-quality-control` | `scripts/render_validator.py` + Contact Sheet |
+| **Editable VN project / Style pack / Remake** | `vn-design` + `video-editing` | VN MCP + `vn-design` CLI (`doctor`, `plan`, `build`, `svg audit`, `verify-export`) |
 
 ### Step 3: Multi-Agent Manifest & Subskill Execution
 Coordinate via `templates/project-manifest.json` (`project_name`, `aspect_ratio`, `resolution`, `fps`, `duration_sec`, `scenes[]`, `audio_tracks[]`, `subtitles`, `render_settings`, `qa_results`). Load only the needed subskill from `./subskills/<name>/SKILL.md`, and consult [editing-plan.md](./templates/editing-plan.md), [storyboard-template.md](./templates/storyboard-template.md), and [quality-report.md](./templates/quality-report.md). Use `search_web` if verifying new Remotion, FFmpeg filter, or ComfyUI node APIs.
@@ -85,6 +86,7 @@ Load **only** the reference matching the active pipeline stage:
 - **Cinematography, VFR-to-CFR & HDR Tone-Mapping**: [cinematography.md](./references/cinematography.md)
 - **Audio Mixing, Ducking & Voice Ethics**: [audio-engineering.md](./references/audio-engineering.md)
 - **Motion Design (Remotion / HyperFrames / VN MCP)**: [motion-design.md](./references/motion-design.md)
+- **VN-Design Pro-Max Editable NLE Workflow**: Installed sibling skill `vn-design` (`C:\Users\vijay\.gemini\config\skills\vn-design\SKILL.md`) — 8 modes (`create`, `produce`, `refine`, `slice`, `explain`, `recreate`, `make-pack`, `effects-packs`), preset palettes, style packs, and VN-first/SVG-second rule.
 - **AI Video Generation & C2PA Provenance**: [generation-workflows.md](./references/generation-workflows.md)
 - **16-Point Automated QA & Visual Inspection**: [quality-assurance.md](./references/quality-assurance.md)
 

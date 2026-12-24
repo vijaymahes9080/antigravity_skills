@@ -60,3 +60,24 @@ When editing via the VN MCP server, strictly enforce these verified engine const
 - **Hierarchy:** Max 2–3 font families per project (e.g., bold geometric display + serif/clean sans/mono).
 - **Readability:** Minimum `48px` body / `72–120px` headline at `1080p` (`16:9`), or safe-wrapped `fontSize <= 54` (`<= 12` chars/line) at `1080x1920` (`9:16`). Contrast ratio `≥ 4.5:1` (use subtle dark scrims `rgba(0,0,0,0.45–0.72)` behind text over video).
 - **Pacing:** Hold static readable text at least `0.3s` per word + `0.5s` buffer while keeping background/camera/particle motion active. Stagger list items by `4–6 frames` at `30 fps`.
+
+---
+
+## 6. VN-Design Pro-Max Editable Workflow (Extracted from `cawcut/vn-design`)
+
+When building or editing editable VN projects alongside the `vn-design` skill (`C:\Users\vijay\.gemini\config\skills\vn-design\SKILL.md`):
+
+- **VN-First, SVG-Second Rule:** Build every word (`add_text`), caption (`import_srt` / `generate_captions_in_project`), flat background (`add_clips`), panel/bar (`add_overlay` + `color`), solid shape (`add_sticker` kind `shape`), and motion (`set_animation` / `set_keyframes`) using VN's native items so the user can retype, recolor, and retime directly on the timeline. Use SVG only with an explicit `data-vn-reason`:
+  - `undrawable` (gradients/glows inside shapes, particles, morphing paths, line charts, jointed figures)
+  - `steps` (>15 tool calls or many static overlay layers that clutter the timeline)
+  - `per-frame` (self-drawing paths, traced shapes)
+  - `group` (coupled multi-part figures/diagrams)
+  - Always audit SVGs with `node <vn-design>/scripts/vn-design.mjs svg audit <file>` before adding.
+- **3-Checkpoint Collaboration & Revision Safety:**
+  - Pause at: **(1) Rough Cut**, **(2) Styling**, **(3) Pre-Export** with `preview_frames(maxSize=480)` (or `layout="sheet"` for multi-frame overview / `reference` side-by-side).
+  - Always call `get_project_changes` with the last revision you received before resuming after a pause, and never overwrite user edits.
+- **Work Folder Memory & Evidence Discipline:**
+  - Maintain `BRIEF.md` and `PROGRESS.md` (plus `TIMELINE.md` / `ELEMENTS.md` for remakes and style packs) outside any pack folder.
+  - Tag every claim as `measured` (tool output), `seen` (inspected frame), or `inferred` (deduced).
+- **8 Production Modes:** `create` (from idea), `produce` (from style pack), `refine` (edit existing project), `slice` (long video -> shorts), `explain` (script + voice/pages), `recreate` (1:1 remake with `compare video --retime`), `make-pack` (save reusable style pack), `effects-packs`.
+- **Credit & Upload Guardrails:** Check `get_workspace` (`pro`, `signedIn`) first. Quote credit-spending calls without `maxCredits` before asking the user to approve; retry with `maxCredits` only after explicit approval. Never fake unsupported effects.
