@@ -37,20 +37,104 @@ Treat the LLM context window like **scarce CPU L1 cache**:
 | **`/grill-me`** | Material ambiguity, one-way door architecture, or conflicting user preferences | One sharp question at a time with `(Recommended)` default; skip anything answerable from repo |
 | **`/learn`** | Recurring corrections, incident war stories, or reusable workflow upgrades | Propose via `learning_proposal.md` (with `request_feedback=true`); prefer updating existing skills without duplicating rules |
 | **`/boost`** | Deep coding bugs, tricky multi-module investigations, or exhaustive verification | Choose Solo vs. Delegation (`DeepCoder` / `DeepInvestigator`), zero pre-work when delegating, independently audit output |
-| **`/plan` / `/goal`** | 3+ files, cross-layer refactors, or long-running multi-stage initiatives | Separate spec approval from mutation; lock verifiable exit gates per stage |
+| **`/plan` / `/goal`** | 3+ files, cross-layer refactors, or long-running multi-stage initiatives | **Plan-Stage Skill Binding**: During `/plan`, automatically select and bind the exact specialist skill(s) to each plan stage before execution; separate spec approval from mutation and lock verifiable exit gates per stage |
 | **`/teamwork`** | Repo-scale parallel refactors across dozens of independent modules/skills | Hand off verbatim prompt + disjoint ownership; verify quota/status and audit outputs independently |
 
-## 4. Active 70-Skill Routing Matrix
-- **Architecture, Planning & Meta**: `architecture-system-design-review`, `task-decomposition`, `deepseek-superagent`, `google-elephant-goldfish`, `harness-engineering`, `repo-audit`, `software-code-review-quality`, `maji-engineering-intelligence`, `technical-researcher`
-- **Backend, APIs & Systems Languages**: `fastapi-pro`, `node-typescript-pro`, `python-pro`, `java-modern`, `modern-cpp`, `embedded-firmware-c`, `mobile-flutter-application-engineering`, `software-api-documentation-openapi`, `mcp-server-developer`, `tool-integration-intelligence`
-- **Frontend, UI, 3D & Media**: `react-nextjs-pro`, `frontend-shadcn-component-library`, `frontend-craft-design-engineering`, `portofolio`, `generative_ui`, `3d`, `design-audit`, `web-accessibility-wcag`, `image-generate`, `video-edit-and-generator`
-- **AI, Agents & ML**: `ai-agent-architect`, `ai-production`, `ai-rag-retrieval-engineering`, `ai-evaluation-safety`, `ai-inference-infrastructure`, `local-llm-integration`, `multi-agent-orchestration`, `computer-vision-engineer`, `edge-ai-tinyml`, `explainable-ai-xai`
-- **Data & Databases**: `data-architecture-system-design`, `data-engineering-pipelines`, `database-postgresql-performance-optimization`, `reproducible-data-science`
-- **Cloud, DevOps, Git & SRE**: `docker-containerization`, `devops-ci-cd-github`, `platform-engineering`, `site-reliability-sre`, `finops-cloud-cost-engineering`, `cloud-security-hardening`, `git-release-prep`, `permissioned-github`
-- **Security, Privacy & RE**: `appsec-owasp-audit`, `cybersecurity-sast-vulnerability-scan`, `privacy-engineering`, `quantum-computing-readiness`, `reverse-engineer-anything`
-- **Testing, Browser & Debugging**: `playwright-cli`, `testing-playwright-browser-automation`, `testing-unit-test-generation`, `root-cause-debugging`
-- **Docs, Writing, Automation & Career**: `document-maker`, `academic-report-writer`, `writing-humanizer-prose-polish`, `workflow-automation-scripting`, `ats-resume-optimizer`, `github-portfolio-analyst`, `tech-interview-coach`
-- **Platform Customizations**: `antigravity_guide`, `agy-customizations`, `migrate-workflows`
+## 4. Complete 74-Skill Routing Matrix (Why & When to Use)
+
+### Architecture, Planning & Meta (9)
+- `architecture-system-design-review` — Principal-grade system design, DDD boundaries, MADR 4.0 (Full/Minimal) ADRs, CI fitness functions, and one-way vs. two-way door trade-offs.
+- `task-decomposition` — Hybrid hierarchical DAGs, vertical slicing, ready-frontier scheduling, disjoint file-ownership contracts, and stage exit gates.
+- `deepseek-superagent` — Policy-governed multi-step engineering with role-separated execution and human approval checkpoints.
+- `google-elephant-goldfish` — Elephant-Goldfish Model (EGM) for context-rich specs, fresh-eyed multi-lens reviews, and drift detection.
+- `harness-engineering` — Fast escalating feedback pyramids, deterministic verification loops, and failure-to-linter ratchets.
+- `repo-audit` — Non-destructive 360° repo archaeology, SBOM/OSV-Scanner supply-chain audit, and P0–P3 remediation ledgers.
+- `software-code-review-quality` — Staff-level PR/diff review for concurrency races, auth gaps, N+1 queries, and migration safety.
+- `maji-engineering-intelligence` — 20-point OSS portfolio project planning and engineering intelligence synthesis.
+- `technical-researcher` — PRISMA literature reviews, primary-source/DOI verification, capability-shape benchmarks, and Technology Radars.
+
+### Backend, APIs & Systems Languages (10)
+- `fastapi-pro` — Resilient async FastAPI, Pydantic V2, SQLAlchemy 2.0 async, and `asyncpg` APIs.
+- `node-typescript-pro` — Node.js 22/24+ LTS, TypeScript 5.8+, strict ESM, Zod validation, and Vitest/`node:test`.
+- `python-pro` — Python 3.12–3.14+ engineering, `uv` workspaces, `ruff`, `pyright`/`mypy`, and `pytest`.
+- `java-modern` — Java 21–25+ with Virtual Threads, `StructuredTaskScope`, records, ZGC, and Spring Boot 3.4+/4.
+- `modern-cpp` — Safe C++20/23/26 systems with RAII, `std::expected`, CMake 3.30+ modules, and Sanitizers.
+- `embedded-firmware-c` — Deterministic ARM Cortex-M firmware, FreeRTOS, DMA coherency, and MISRA C safety.
+- `mobile-flutter-application-engineering` — Flutter 3.27+ / Dart 3, Impeller rendering, Riverpod, Isolates, and Android 15 ADB checks.
+- `software-api-documentation-openapi` — Contract-first OpenAPI 3.1/3.2, Arazzo 1.0 workflows, Scalar portals, and RFC 9457 errors.
+- `mcp-server-developer` — Building/hardening TypeScript or Python MCP servers (Tools, Resources, OAuth 2.1 PKCE).
+- `tool-integration-intelligence` — MCP configuration, API integration architecture, OAuth 2.1 least-privilege, and troubleshooting.
+
+### Frontend, UI, 3D & Media (12)
+- `react-nextjs-pro` — React 19 & Next.js 15/16 App Router, `'use cache'`, PPR, Server Actions, and Core Web Vitals.
+- `frontend-shadcn-component-library` — Accessible shadcn/ui + Tailwind component composition and design-system primitives.
+- `frontend-craft-design-engineering` — High-craft interactive UI engineering, motion choreography, and visual polish.
+- `portofolio` — Coke.YS portfolio design system (light-only palette, Pretendard/Instrument Serif/JetBrains Mono, a11y).
+- `generative_ui` — Self-contained interactive HTML/SVG/Canvas widgets (`<agent-embed>`) and explorable explanations.
+- `3d` — Interactive 3D web scenes, Three.js/WebGL/React Three Fiber, shaders, and spatial rendering.
+- `design-audit` — Exhaustive UI audit for WCAG 2.2, responsive resilience, 9-state completeness, and CWV.
+- `web-accessibility-wcag` — WCAG 2.2 AA/AAA & EAA remediation, WAI-ARIA APG keyboard patterns, and `axe-core` verification.
+- `image-generate` — Zero-install AI image generation, SVG-to-PNG rasterization, WebP, and automated visual validation.
+- `video-edit-and-generator` — Multi-agent video production, AI video generation, motion graphics, audio, and QC.
+- `vn-design` — Editable VN video projects via VN MCP server (idea/script to project, style packs, remakes).
+- `vn-video-editing` — Pro-Max VN Desktop editing, local AI cutouts, beat-synced audio, HDR-to-SDR grading, and frame QA.
+
+### AI, Agents & ML (11)
+- `model-architecture-design` — Neural/foundation model architecture design (Dense, MoE, SSM/Hybrid, Multimodal), FLOPs/KV-cache budgeting, and scaling.
+- `ai-agent-architect` — Production autonomous agents with typed tool contracts, LangGraph checkpointers, and trajectory evals.
+- `ai-production` — 13-Layer Production AI App audit & hardening (Frontend, API, DB, Auth, RLS, Rate Limiting, Observability).
+- `ai-rag-retrieval-engineering` — Hybrid search (BM25 + Dense + RRF), late chunking, reranking, GraphRAG, and Recall/Faithfulness evals.
+- `ai-evaluation-safety` — LLM eval pipelines, red-teaming, prompt-injection defense, OWASP LLM Top 10, and EU AI Act gates.
+- `ai-inference-infrastructure` — High-throughput GPU serving (vLLM, SGLang, TensorRT-LLM), PagedAttention, FP8/FP4, and SLOs.
+- `local-llm-integration` — Local open-weight LLMs via `llama.cpp`, Ollama, and MLX (GGUF K-quants, VRAM budgets).
+- `multi-agent-orchestration` — DAG/supervisor/swarm topologies, A2A & MCP protocols, disjoint locks, and budget guards.
+- `computer-vision-engineer` — OpenCV, PyTorch Vision, YOLO11/12, SAM 2, ONNX Runtime, and TensorRT 10 pipelines.
+- `edge-ai-tinyml` — Microcontroller/NPU deployment with LiteRT Micro, ExecuTorch, INT8/INT4 quantization, and CMSIS-NN.
+- `explainable-ai-xai` — SHAP, Integrated Gradients, Sparse Autoencoders, counterfactual recourse, and fairness auditing.
+
+### Data & Databases (4)
+- `data-architecture-system-design` — Greenfield data layer design, SQL/NoSQL/Vector selection, schema modeling, and zero-downtime migrations.
+- `data-engineering-pipelines` — dbt, Apache Iceberg v3 / Delta Lake, Arrow Flight, DuckDB/Polars, Flink/Kafka, and data contracts.
+- `database-postgresql-performance-optimization` — PostgreSQL 16–18 tuning, MVCC/vacuum, B-Tree/GIN/HNSW indexing, `EXPLAIN (ANALYZE, BUFFERS)`.
+- `reproducible-data-science` — Converting notebooks to tested Python modules, `uv` lockfiles, Polars/DuckDB, Pandera, and DVC.
+
+### Cloud, DevOps, Git & SRE (8)
+- `docker-containerization` — BuildKit, multi-stage distroless/rootless builds, PID-1 hygiene, SBOM/SLSA, and Compose.
+- `devops-ci-cd-github` — SHA-pinned GitHub Actions, OIDC keyless auth, SLSA v1.0 provenance, and rollback pipelines.
+- `platform-engineering` — Internal Developer Platforms (Backstage/Port), Crossplane APIs, scorecards, and DevEx metrics.
+- `site-reliability-sre` — User-journey SLIs/SLOs, error budgets, burn-rate alerting, OpenTelemetry hygiene, and postmortems.
+- `finops-cloud-cost-engineering` — FOCUS 1.1/1.2+ billing, GPU/token unit economics, rightsizing, and Infracost CI gates.
+- `cloud-security-hardening` — CSPM, CIS AWS/GCP/K8s benchmarks, OIDC workload identity, Vault/OpenBao, and IaC policy gates.
+- `git-release-prep` — SemVer 2.0.0, Conventional Commits/Changesets, clean branching, release tagging, and SLSA attestations.
+- `permissioned-github` — Policy-governed GitHub operations with explicit permission boundaries and safe repo/PR workflows.
+
+### Security, Privacy & Reverse Engineering (5)
+- `appsec-owasp-audit` — Defensive AppSec, OWASP ASVS 5.0, API/LLM Top 10, OAuth2/OIDC, BOLA/BOPLA, and negative security tests.
+- `cybersecurity-sast-vulnerability-scan` — SAST with Semgrep, CodeQL, Bandit, `gosec`, SARIF v2.1.0 normalization, and CI gating.
+- `privacy-engineering` — Privacy-by-design, PII discovery/redaction, differential privacy, GDPR/CCPA/DPDP compliance, and DPIAs.
+- `quantum-computing-readiness` — Post-Quantum Cryptography (FIPS 203/204/205), hybrid TLS, CycloneDX CBOM, and HNDL defense.
+- `reverse-engineer-anything` — Reverse engineering native, Electron/JS, managed, firmware, and browser artifacts with REA.
+
+### Testing, Browser & Debugging (4)
+- `playwright-cli` — Token-efficient browser exploration via `@playwright/cli` daemon and disk-based YAML snapshots.
+- `testing-playwright-browser-automation` — Deterministic Playwright E2E suites, POMs, HAR mocking, sharding, and visual regression.
+- `testing-unit-test-generation` — Behavior-driven unit tests (`pytest`+Hypothesis, Vitest+`fast-check`, Go, Java) and mutation testing.
+- `root-cause-debugging` — Hypothesis-driven RCA, `git bisect`, `ddmin` delta debugging, minimal diffs, and regression locking.
+
+### Docs, Writing, Automation & Career (7)
+- `document-maker` — Multi-format document production (DOCX, PPTX, XLSX, PDF, HTML, SVG, MD) with 200-point QA loop.
+- `academic-report-writer` — Formal technical reports, LaTeX/Typst papers, IMRaD methodology, and publication-ready drafting.
+- `writing-humanizer-prose-polish` — De-slopping AI prose while preserving technical accuracy, voice, and meaning.
+- `workflow-automation-scripting` — Resilient batch pipelines, Excel/CSV/JSONL munging, and idempotent Python/Node CLI utilities.
+- `ats-resume-optimizer` — Optimizing SWE resumes for ATS keyword matching, Google XYZ bullets, and readability.
+- `github-portfolio-analyst` — GitHub profile/OSS portfolio auditing, README storytelling, and 6-month career roadmaps.
+- `tech-interview-coach` — DSA (UMPIRE), AI-augmented/zero-AI coding rounds, Staff+ System Design, and STAR+L behavioral prep.
+
+### Platform Customizations & Meta-Routing (4)
+- `automatic-choose-skills` — Layer 0 meta-orchestrator: classifies tasks, enforces context budgets, and binds skills to `/plan` stages.
+- `antigravity_guide` — Comprehensive guide for Antigravity (AGY, `agy` CLI, IDE, 2.0, Python SDK, slash commands).
+- `agy-customizations` — Creating and debugging Antigravity skills, rules, plugins, hooks, and MCP servers.
+- `migrate-workflows` — Lossless migration of legacy `.agents/workflows/*.md` to modern `skills/<name>/SKILL.md`.
 
 ## 5. Production War Stories & Failure Modes
 1. **Keyword-Hit Over-Selection**: Loading 6 skills because a prompt mentions 6 buzzwords floods context and produces contradictory patterns. Select the 1–3 *highest-leverage* skills for the active phase.

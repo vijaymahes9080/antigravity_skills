@@ -19,10 +19,10 @@ Every engineering claim decays with time and degrades across secondary retelling
    ```powershell
    Get-Content package.json, pyproject.toml, Cargo.toml, go.mod -ErrorAction SilentlyContinue | Select-Object -First 40
    ```
-2. **Parallel Primary-Source Discovery**: Run targeted `search_web` queries across peer-reviewed indices (arXiv, ACM, IEEE), standards bodies (IETF, W3C, NIST), official changelogs, and issue trackers. For OSS dependencies, inspect live maintenance velocity (`gh repo view <owner/repo>` or release cadence).
+2. **Parallel Primary-Source Discovery**: Run targeted `search_web` queries across peer-reviewed indices (arXiv, ACM, IEEE, OpenAlex), standards bodies (IETF, W3C, NIST), official changelogs, and issue trackers. For formal literature reviews, apply **PRISMA-compliant** screening protocols to avoid selection bias. For OSS dependencies, inspect live maintenance velocity (`gh repo view <owner/repo>` or release cadence).
 3. **API-Backed Citation & Health Verification**: Verify DOIs, retraction status, OpenAlex/arXiv IDs, and NVD/GHSA advisories using [references/primary-source-verification.md](references/primary-source-verification.md).
-4. **Benchmark & License Normalization**: Reject apples-to-oranges vendor charts and evaluate total cost of ownership, tail latency, and copyleft/BSL license traps per [references/benchmark-and-radar-rubric.md](references/benchmark-and-radar-rubric.md).
-5. **Decision Synthesis & Invalidation Triggers**: Deliver a comparative matrix, explicit Technology Radar ring (**Adopt / Trial / Assess / Hold**), exact citations with access dates, and concrete conditions that would flip the recommendation.
+4. **Benchmark & License Normalization**: Reject saturated single-number leaderboards and apples-to-oranges vendor charts. Map a **capability shape** across 3–4 production axes (correctness, p95/p99 tail latency, security/guardrails, unit cost) and evaluate copyleft/BSL license traps per [references/benchmark-and-radar-rubric.md](references/benchmark-and-radar-rubric.md).
+5. **Decision Synthesis & Invalidation Triggers**: Deliver a comparative matrix, explicit Technology Radar ring (**Adopt / Trial / Assess / Hold**) using **conservative action scoring** (where the lower of *Market Readiness* vs. *Impact* governs ring placement) and **thematic clustering**, exact citations with access dates, and concrete conditions that would flip the recommendation.
 
 ## 4. Production Failure Modes (How Technical Research Goes Wrong)
 1. **Secondary-Source Echo Chambers**: Five "2026 comparison" blogs all copy the same flawed 2022 microbenchmark without re-running it on modern runtimes. *Countermeasure*: Trace every number to its original GitHub benchmark repo or paper table; discard unattributed claims.
@@ -40,3 +40,9 @@ Every engineering claim decays with time and degrades across secondary retelling
 ## 6. 2026–2040 Verification Invariants
 - State the **exact research date** and **software/spec version** beside every empirical claim.
 - Distinguish **Measured Primary Evidence** from **Vendor Claim** and **Unverified Hypothesis**—never blend them in the same comparative table cell.
+
+## 7. Open-Source Deep Research & Literature Review Patterns
+When automating or scaling research workflows, leverage proven OSS architectures:
+- **Iterative Search-Scrape-Synthesize**: `dzhng/deep-research` (minimalist recursive query expansion) and `langchain-ai/open_deep_research` (multi-provider + MCP tool orchestration).
+- **Hybrid RAG Literature Synthesis**: `LitLLM/LitLLM` (hybrid keyword + embedding retrieval with plan-based generation for Related Work sections).
+- **Systematic Scoping & Agent Skills**: `K-Dense-AI/scientific-agent-skills` and `brycewang-stanford/lit-review-agent-tools` for structured database querying (arXiv, PubMed, Semantic Scholar) and living literature reviews.

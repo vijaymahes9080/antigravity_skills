@@ -50,7 +50,7 @@ Map module imports, database table writers, and synchronous RPC depth:
 - Flag **any synchronous chain deeper than 3 hops** (`A -> B -> C -> D`), where combined tail latency and partial failure compound exponentially.
 
 ### Step 3: Classify Doors & Draft MADR 4.0
-Record context, decision drivers, at least two rejected alternatives, and explicit **reversibility triggers** in `docs/decisions/NNNN-title.md` using MADR 4.0 metadata (`status`, `reversibility: one-way | two-way`).
+Record context, decision drivers, at least two rejected alternatives, and explicit **reversibility triggers** in `docs/decisions/NNNN-title.md` using **MADR 4.0** (`adr-template-minimal.md` for tightly scoped decisions; `adr-template.md` full variant with Decision Drivers and Pros/Cons matrices for high-stakes enterprise decisions) and standardized YAML frontmatter (`status`, `reversibility: one-way | two-way`, `decision-makers`).
 
 ### Step 4: Wire CI Fitness Functions
 Convert every verbal boundary rule into an automated CI check (`lint-imports`, `depcruise`, `ArchUnit`, or `NetArchTest`) so architectural intent survives team turnover.

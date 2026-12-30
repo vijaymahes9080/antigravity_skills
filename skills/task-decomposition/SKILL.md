@@ -30,10 +30,10 @@ Never decompose an ambiguous wish into fake precision. Walk the design tree **on
    Use `search_web` before locking stages that depend on unfamiliar external SDKs or cloud quotas.
 2. **Author Contract Substrate First (SDD)**:
    Freeze shared interfaces, DB schemas, or OpenAPI/Protobuf types in **Foundation Stage S0** so downstream tracks never invent conflicting DTOs.
-3. **Slice Vertically, Schedule as a DAG**:
-   Prefer thin end-to-end vertical slices (`schema -> service -> endpoint -> test`) over horizontal silos (`build entire UI before backend exists`). Render a Mermaid `flowchart LR` showing sequential critical paths vs. parallel leaf branches.
-4. **Enforce Disjoint File Ownership**:
-   Every parallelizable stage MUST list an **exclusive write-file set**. Two concurrent stages may *read* shared files, but MUST NEVER write to the same file (except a final sequential integration/wiring stage).
+3. **Slice Vertically & Use Hybrid Hierarchical DAGs**:
+   For large epics, use **hybrid hierarchical decomposition** (5–7 Level-1 parent milestones, with Level-2 localized execution blocks). Prefer thin end-to-end vertical slices (`schema -> service -> endpoint -> test`) over horizontal silos (`build entire UI before backend exists`). Render a Mermaid `flowchart LR` showing sequential critical paths vs. parallel leaf branches.
+4. **Enforce Disjoint File Ownership & Ready-Frontier Scheduling**:
+   Every parallelizable stage MUST list an **exclusive write-file set**. Two concurrent stages may *read* shared files, but MUST NEVER write to the same file (except a final sequential integration/wiring stage). Dispatch parallel workers on the **ready frontier** (nodes with zero unmet dependencies) using **typed data contracts** (JSON/Pydantic schemas) rather than raw prose, and cap re-planning loops with a human-in-the-loop (HITL) circuit breaker.
 5. **Attach Executable Exit Gates**:
    Every stage declares exact **Inputs**, **Owned Files**, and a **Verification Command** (`pytest`, `tsc --noEmit`, `go test ./...`) that leaves `main` green.
 

@@ -97,6 +97,12 @@ Load **only** the reference matching the active pipeline stage:
 - **Programmatic Video-as-Code**: Store edits declaratively in `project-manifest.json` with deterministic seeds so any cut, caption, or aspect-ratio variant (`16:9`, `9:16`, `1:1`) reproduces cleanly from Git.
 - **Modern Delivery Codec Ladder & Color Hygiene**: Conform VFR inputs to CFR (`-fps_mode cfr`), tone-map HDR (`PQ`/`HLG`) before compositing, tag SDR web masters strictly `bt709`, and ship universal `H.264` (`yuv420p`, `-movflags +faststart`) alongside optional `SVT-AV1` + `48 kHz` `-14 LUFS` audio.
 - **AI Provenance & Likeness Consent**: Preserve or inspect C2PA Content Credentials, declare synthetic segments in metadata, verify explicit consent for voice/likeness cloning, and default to licensed audio stems.
+- **Editor Pro Max & Cross-Agent Workflow Matrix**: Support `auto captions` / `word-by-word captions` (Whisper.cpp), `silence detection` / `dead air removal` / `jump cuts`, `J-cut / L-cut`, `speed ramp`, `Ken Burns`, `SplitScreen`, `PictureInPicture`, `ParticleField`, `LowerThird`, `ColorWash`, `sidechaincompress` audio ducking, `chroma key`, `LUTs`, `foley`, and `-14 to -16 LUFS` social delivery presets (`TikTok` / `InstagramReel` / `YouTubeShort` `1080×1920`, `YouTube` `1920×1080`, `Square` `1080×1080`). Compatible reference ecosystems: `soyenriquerocha/editor-pro-max`, `social-media-skills/video-editing-skill`, `tenfoldmarc/video-edit-skill`, and `Rajbharti06/Ultimate-Video-Editing-Skills`.
+- **Camera & Lens Control (AI/3D B-Roll)**: `anamorphic lens`, `35mm film grain`, `f/1.8 shallow depth of field`, `dolly zoom`, `low-angle tracking shot`.
+- **Lighting & Atmosphere**: `volumetric god rays`, `chiaroscuro lighting`, `subsurface scattering`, `golden hour rim light`, `cinematic color grading`.
+- **AI Inpainting Formula**: `"Replace [object] with [new object], matching ambient occlusion, photorealistic reflections, 8k resolution, seamless blend."`
+- **Transcript-Driven Editing & Retention Captions**: Cut dead air/fillers via text transcript (Descript / Kapwing / Whisper.cpp); auto-highlight high-impact spoken keywords with dynamic emphasis (CapCut-style retention captions).
+- **Creator & Stock SEO Metadata**: Intent-clustered keywords (Moz / Keyword Tool Dominator), YouTube tags (vidIQ), and IPTC/CSV stock tagging (PhotoTag.ai / Pixify Studio).
 
 ## 7. Verification Gates & Anti-Patterns
 - [ ] `python scripts/env_check.py` executed before planning renders (`ffmpeg`/`ffprobe` verified).
