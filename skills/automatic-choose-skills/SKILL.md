@@ -40,9 +40,10 @@ Treat the LLM context window like **scarce CPU L1 cache**:
 | **`/plan` / `/goal`** | 3+ files, cross-layer refactors, or long-running multi-stage initiatives | **Plan-Stage Skill Binding**: During `/plan`, automatically select and bind the exact specialist skill(s) to each plan stage before execution; separate spec approval from mutation and lock verifiable exit gates per stage |
 | **`/teamwork`** | Repo-scale parallel refactors across dozens of independent modules/skills | Hand off verbatim prompt + disjoint ownership; verify quota/status and audit outputs independently |
 
-## 4. Complete 74-Skill Routing Matrix (Why & When to Use)
+## 4. Complete 75-Skill Routing Matrix (Why & When to Use)
 
-### Architecture, Planning & Meta (9)
+### Architecture, Planning & Meta (10)
+- `hyper-deep-thinking` — Extreme test-time-compute reasoning (ToT/GoT branching, MCTS backtracking, adversarial self-critique) for the hardest problems.
 - `architecture-system-design-review` — Principal-grade system design, DDD boundaries, MADR 4.0 (Full/Minimal) ADRs, CI fitness functions, and one-way vs. two-way door trade-offs.
 - `task-decomposition` — Hybrid hierarchical DAGs, vertical slicing, ready-frontier scheduling, disjoint file-ownership contracts, and stage exit gates.
 - `deepseek-superagent` — Policy-governed multi-step engineering with role-separated execution and human approval checkpoints.
