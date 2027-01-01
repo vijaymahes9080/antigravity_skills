@@ -1,0 +1,8 @@
+interface:
+  display_name: "Rust Programming Pro Max"
+  short_description: "Version-aware Rust 2024 (1.85–1.101+), ownership, systems architecture, embedded no_std, FFI, performance, and security engineering skill."
+  default_prompt: "Use rust-programming-pro-max to inspect Cargo.toml, toolchain, edition, and target hardware, choose the right operating mode, prefer safe idiomatic Rust, and verify with real commands and zero fabrication."
+  brand_color: "#CE422B"
+
+policy:
+  allow_implicit_invocation: true

@@ -40,7 +40,7 @@ Treat the LLM context window like **scarce CPU L1 cache**:
 | **`/plan` / `/goal`** | 3+ files, cross-layer refactors, or long-running multi-stage initiatives | **Plan-Stage Skill Binding**: During `/plan`, automatically select and bind the exact specialist skill(s) to each plan stage before execution; separate spec approval from mutation and lock verifiable exit gates per stage |
 | **`/teamwork`** | Repo-scale parallel refactors across dozens of independent modules/skills | Hand off verbatim prompt + disjoint ownership; verify quota/status and audit outputs independently |
 
-## 4. Complete 75-Skill Routing Matrix (Why & When to Use)
+## 4. Complete 78-Skill Routing Matrix (Why & When to Use)
 
 ### Architecture, Planning & Meta (10)
 - `hyper-deep-thinking` — Extreme test-time-compute reasoning (ToT/GoT branching, MCTS backtracking, adversarial self-critique) for the hardest problems.
@@ -54,11 +54,14 @@ Treat the LLM context window like **scarce CPU L1 cache**:
 - `maji-engineering-intelligence` — 20-point OSS portfolio project planning and engineering intelligence synthesis.
 - `technical-researcher` — PRISMA literature reviews, primary-source/DOI verification, capability-shape benchmarks, and Technology Radars.
 
-### Backend, APIs & Systems Languages (10)
+### Backend, APIs & Systems Languages (13)
 - `fastapi-pro` — Resilient async FastAPI, Pydantic V2, SQLAlchemy 2.0 async, and `asyncpg` APIs.
 - `node-typescript-pro` — Node.js 22/24+ LTS, TypeScript 5.8+, strict ESM, Zod validation, and Vitest/`node:test`.
 - `python-pro` — Python 3.12–3.14+ engineering, `uv` workspaces, `ruff`, `pyright`/`mypy`, and `pytest`.
-- `java-modern` — Java 21–25+ with Virtual Threads, `StructuredTaskScope`, records, ZGC, and Spring Boot 3.4+/4.
+- `java-programming-pro-max` — Full-lifecycle Java 17–27 (JDK 25 LTS), OOP/SOLID, DSA, concurrency/virtual threads, Spring Boot 4/Framework 7, JPA/Hibernate, GraalVM, JUnit 6/Mockito/Testcontainers, OWASP security, and JFR/JMH tuning (10 modes: LEARN/BUILD/ARCHITECT/DEBUG/OPTIMIZE/RESEARCH/REVIEW/TEST/INTERVIEW/DEPLOY).
+- `java-modern` — Focused modern JVM (Java 21–25+) virtual threads, `ScopedValue`, records/sealed ADTs, and ZGC/JFR tuning.
+- `rust-programming-pro-max` — Full-lifecycle Rust 2024 (1.85–1.101+), ownership/lifetimes, async (`tokio`/`axum`), CLI (`clap`), embedded `no_std` (`embassy-rs`), FFI/unsafe invariants, SIMD/LTO/PGO profiling, and Clippy/Miri/fuzz/`cargo-audit` verification (12 modes).
+- `blood-programming-pro-max` — Primary-source, version-locked engineering for Anomaly's pre-alpha Blood language (`anomalyco/blood`, `blood-lang.org`): `blood guide`/`map --sig` discovery, ownership without lifetimes, typed effects (`needs`/`provides`), LLVM/WASM, compiler research, and pre-alpha safety gates (10 modes).
 - `modern-cpp` — Safe C++20/23/26 systems with RAII, `std::expected`, CMake 3.30+ modules, and Sanitizers.
 - `embedded-firmware-c` — Deterministic ARM Cortex-M firmware, FreeRTOS, DMA coherency, and MISRA C safety.
 - `mobile-flutter-application-engineering` — Flutter 3.27+ / Dart 3, Impeller rendering, Riverpod, Isolates, and Android 15 ADB checks.

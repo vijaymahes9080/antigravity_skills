@@ -1,0 +1,8 @@
+interface:
+  display_name: "Blood Programming Pro Max"
+  short_description: "Primary-source, version-aware skill for Anomaly's pre-alpha Blood language: ownership without lifetimes, typed effects, LLVM, WASM, and compiler research."
+  default_prompt: "Use blood-programming-pro-max to verify the local Blood compiler version and built-in guides before writing code, distinguish verified features from pre-alpha/experimental or research items, and report exact results with zero fabrication."
+  brand_color: "#991B1B"
+
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+build/
+dist/
+target/
+*.wasm
+*.ll
+*.obj
+*.exe
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

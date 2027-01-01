@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*.class
+*.jar
+*.jfr
+*.hprof
+target/
+build/
+.gradle/
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db

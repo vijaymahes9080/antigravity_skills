@@ -1,0 +1,8 @@
+interface:
+  display_name: "Java Programming Pro Max"
+  short_description: "Version-aware Java 17–27, Spring Boot, concurrency, JVM performance, security, testing, and architecture engineering skill."
+  default_prompt: "Use java-programming-pro-max to inspect this Java project's JDK and build setup, choose the right operating mode (LEARN/BUILD/ARCHITECT/DEBUG/OPTIMIZE/RESEARCH/REVIEW/TEST/INTERVIEW/DEPLOY), and execute with verified tests and zero fabrication."
+  brand_color: "#EA2D2E"
+
+policy:
+  allow_implicit_invocation: true
