@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0.0",
+  "goal_id": "goal-example-001",
+  "primary_objective": "Describe the measurable outcome to achieve.",
+  "user_intent": "Describe why the user wants this outcome.",
+  "deliverables": [
+    {
+      "name": "primary-deliverable",
+      "type": "file_or_report",
+      "path": "path/to/output"
+    }
+  ],
+  "scope": {
+    "in_scope": [
+      "Explicitly authorized modules or artifacts"
+    ],
+    "out_of_scope": [
+      "Unrelated files, credentials, secrets, .env"
+    ]
+  },
+  "functional_requirements": [
+    "Must satisfy core user capability"
+  ],
+  "non_functional_requirements": [
+    "Maintainable, secure, portable, deterministic where possible"
+  ],
+  "constraints": [
+    "Use minimum sufficient architecture",
+    "No fabricated claims or unverified tool results"
+  ],
+  "priorities": [
+    {
+      "id": "P1",
+      "item": "Correctness and verification",
+      "level": "must_have"
+    }
+  ],
+  "dependencies": [],
+  "conflicts": [],
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "criterion": "All automated validation checks pass with exit code 0.",
+      "priority": "must_have",
+      "verification_method": "command",
+      "verification_ref": "python scripts/validate_skill.py",
+      "status": "pending"
+    }
+  ],
+  "risk_boundaries": {
+    "risk_level": "low",
+    "requires_human_approval": [
+      "secret_or_credential_changes",
+      "destructive_deletes",
+      "external_publish_if_unrequested"
+    ]
+  },
+  "resource_budgets": {
+    "max_iterations": 5,
+    "max_tool_calls": 30,
+    "timeout_seconds": 300
+  },
+  "completion_condition": "All must_have acceptance criteria are verified PASS with evidence."
+}

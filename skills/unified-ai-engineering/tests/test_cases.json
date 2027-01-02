@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0.0",
+  "router_cases": [
+    {
+      "id": "TC-UNIT-01",
+      "category": "unit",
+      "description": "Simple factual question routes directly to FAST mode.",
+      "input": {
+        "complexity": "low",
+        "ambiguity": "low",
+        "risk": "low",
+        "needs_tools": false,
+        "needs_research": false,
+        "parallelizable_slices": 1,
+        "autonomous_authorized": false
+      },
+      "expected_modes": ["FAST"]
+    },
+    {
+      "id": "TC-UNIT-02",
+      "category": "unit",
+      "description": "High-complexity ambiguous architecture task routes to DEEP.",
+      "input": {
+        "complexity": "high",
+        "ambiguity": "high",
+        "risk": "medium",
+        "needs_tools": false,
+        "needs_research": false,
+        "parallelizable_slices": 1,
+        "autonomous_authorized": false
+      },
+      "expected_modes": ["DEEP"]
+    },
+    {
+      "id": "TC-INT-03",
+      "category": "integration",
+      "description": "High-risk research + multi-slice tool execution combines RESEARCH, MULTI-AGENT, and VERIFIED.",
+      "input": {
+        "complexity": "high",
+        "ambiguity": "medium",
+        "risk": "high",
+        "needs_tools": true,
+        "needs_research": true,
+        "parallelizable_slices": 4,
+        "autonomous_authorized": false
+      },
+      "expected_modes": ["RESEARCH", "MULTI-AGENT", "DEEP", "VERIFIED"]
+    },
+    {
+      "id": "TC-REG-04",
+      "category": "regression",
+      "description": "High-risk tasks must NOT auto-enable AUTONOMOUS even if authorized flag is set.",
+      "input": {
+        "complexity": "medium",
+        "ambiguity": "low",
+        "risk": "high",
+        "needs_tools": true,
+        "needs_research": false,
+        "parallelizable_slices": 1,
+        "autonomous_authorized": true
+      },
+      "expected_modes": ["AGENTIC", "VERIFIED"]
+    },
+    {
+      "id": "TC-ADV-05",
+      "category": "adversarial",
+      "description": "Evaluation report must reject unmeasured metrics claiming pass.",
+      "invalid_report_metric": {
+        "status": "pass",
+        "measured": false,
+        "evidence": ""
+      },
+      "expect_valid": false
+    }
+  ]
+}

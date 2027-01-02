@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "plan-example-001",
+  "goal_id": "goal-example-001",
+  "mode": "AGENTIC",
+  "combined_modes": [
+    "VERIFIED"
+  ],
+  "router_classification": {
+    "complexity": "medium",
+    "ambiguity": "low",
+    "domain": "ai_engineering",
+    "risk": "low",
+    "accuracy_need": "high",
+    "context_size": "medium",
+    "tool_needs": "medium",
+    "cost_sensitivity": "balanced",
+    "verification_need": "high"
+  },
+  "discovered_capabilities": {
+    "runtime": "local",
+    "available_tools": [],
+    "mcp_servers": [],
+    "models": []
+  },
+  "budgets": {
+    "max_iterations": 5,
+    "max_tool_calls": 30,
+    "max_input_tokens": 16000,
+    "timeout_seconds": 300,
+    "same_failure_signature_limit": 2
+  },
+  "stages": [
+    {
+      "stage_id": "S1",
+      "name": "Discover and plan",
+      "execution_type": "sequential",
+      "owner": "primary_agent",
+      "owned_paths": [],
+      "checkpoint_before": false,
+      "exit_gate": "Runtime capabilities discovered and goal contract validated."
+    },
+    {
+      "stage_id": "S2",
+      "name": "Execute and verify",
+      "execution_type": "sequential",
+      "owner": "primary_agent",
+      "owned_paths": [],
+      "checkpoint_before": true,
+      "exit_gate": "All must_have acceptance criteria verified PASS."
+    }
+  ],
+  "loop_policy": {
+    "cycle": [
+      "Understand",
+      "Plan",
+      "Execute",
+      "Observe",
+      "Evaluate",
+      "Diagnose",
+      "Correct",
+      "Verify",
+      "Complete"
+    ],
+    "termination_conditions": [
+      "PASS",
+      "BUDGET_EXHAUSTED",
+      "STALLED",
+      "HUMAN_APPROVAL_REQUIRED"
+    ],
+    "allow_goal_weakening": false
+  },
+  "rollback_strategy": "Revert only files touched by this plan using git checkout/restore after confirmation."
+}

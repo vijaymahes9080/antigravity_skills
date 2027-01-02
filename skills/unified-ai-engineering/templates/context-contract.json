@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0.0",
+  "context_id": "ctx-example-001",
+  "task_id": "goal-example-001",
+  "token_budget": {
+    "max_input_tokens": 16000,
+    "reserved_output_tokens": 4000,
+    "immutable_prefix_tokens": 2000,
+    "retrieved_context_tokens": 6000
+  },
+  "items": [
+    {
+      "id": "src-001",
+      "source_type": "workspace_file",
+      "provenance": "path/to/file.py#L1-L80",
+      "trust_level": "untrusted_data",
+      "freshness": "verified_current",
+      "relevance_score": 0.92,
+      "deduplicated": true,
+      "secrets_filtered": true,
+      "summary": "Concise summary of the relevant excerpt."
+    }
+  ],
+  "trust_separation": {
+    "trusted_instruction_sources": [
+      "system",
+      "developer",
+      "user_direct"
+    ],
+    "untrusted_data_sources": [
+      "retrieved_doc",
+      "web_page",
+      "tool_output",
+      "mcp_metadata"
+    ],
+    "enforce_delimiter_isolation": true
+  },
+  "memory_links": {
+    "short_term_checkpoint": "",
+    "long_term_refs": []
+  }
+}

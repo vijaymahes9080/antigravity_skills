@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "report_id": "eval-example-001",
+  "goal_id": "goal-example-001",
+  "skill_version": "1.0.0",
+  "evaluation_type": "structural_and_contract",
+  "measurement_status": "measured",
+  "metrics": {
+    "task_completion": { "status": "pass", "measured": true, "evidence": "All required skill package files created and validated." },
+    "goal_alignment": { "status": "pass", "measured": true, "evidence": "Goal contract preserves all required deliverables without weakening criteria." },
+    "factual_accuracy": { "status": "pass", "measured": true, "evidence": "Primary sources verified; established vs experimental practices distinguished." },
+    "context_relevance": { "status": "pass", "measured": true, "evidence": "Progressive disclosure links bulky details into references/." },
+    "instruction_adherence": { "status": "pass", "measured": true, "evidence": "SKILL.md frontmatter name matches directory name." },
+    "tool_call_correctness": { "status": "pass", "measured": true, "evidence": "Deterministic scripts execute with zero third-party deps." },
+    "output_completeness": { "status": "pass", "measured": true, "evidence": "All directories and baseline artifacts present." },
+    "reliability": { "status": "pass", "measured": true, "evidence": "Loop termination rules and failure-signature caps defined." },
+    "reproducibility": { "status": "pass", "measured": true, "evidence": "Deterministic unittest and validation scripts committed." },
+    "token_efficiency": { "status": "unmeasured", "measured": false, "evidence": "Requires live multi-turn model benchmark." },
+    "latency": { "status": "unmeasured", "measured": false, "evidence": "Requires live model runtime benchmark." },
+    "security": { "status": "pass", "measured": true, "evidence": "Trust separation, OWASP LLM Top 10 (2025), and MCP security documented and tested." },
+    "recovery_effectiveness": { "status": "pass", "measured": true, "evidence": "Error classification, anti-stall caps, and rollback policy specified." }
+  },
+  "tier_comparison": {
+    "basic_prompting": { "status": "unmeasured", "notes": "Live LLM benchmark not executed in offline validation." },
+    "prompt_engineering_only": { "status": "unmeasured", "notes": "Live LLM benchmark not executed in offline validation." },
+    "prompt_and_context_engineering": { "status": "unmeasured", "notes": "Live LLM benchmark not executed in offline validation." },
+    "harness_enabled_execution": { "status": "unmeasured", "notes": "Live LLM benchmark not executed in offline validation." },
+    "full_unified_architecture": { "status": "unmeasured", "notes": "Live LLM benchmark not executed in offline validation." }
+  },
+  "notes": "Measured structural/contract checks are reported separately from unmeasured live-LLM behavioral benchmarks."
+}
