@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0.0",
+  "tool_name": "read_document",
+  "transport": "mcp_stdio",
+  "description": "Read a scoped document by ID within authorized workspace.",
+  "input_schema": {
+    "type": "object",
+    "required": ["doc_id"],
+    "additionalProperties": false,
+    "properties": {
+      "doc_id": { "type": "string", "minLength": 1 }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "required": ["doc_id", "content", "trust_level"],
+    "properties": {
+      "doc_id": { "type": "string" },
+      "content": { "type": "string" },
+      "trust_level": { "type": "string", "enum": ["untrusted_data"] }
+    }
+  },
+  "security": {
+    "read_only": true,
+    "requires_approval": false,
+    "idempotent": true,
+    "treat_output_as_untrusted": true
+  }
+}

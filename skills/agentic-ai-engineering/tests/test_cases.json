@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "router_cases": [
+    {
+      "id": "TC-01-DIRECT",
+      "input": { "needs_llm": false },
+      "expected": ["DIRECT"]
+    },
+    {
+      "id": "TC-02-SINGLE",
+      "input": { "needs_llm": true },
+      "expected": ["SINGLE"]
+    },
+    {
+      "id": "TC-03-TOOL",
+      "input": { "needs_llm": true, "needs_tools": true },
+      "expected": ["TOOL"]
+    },
+    {
+      "id": "TC-04-SUPERVISOR-VERIFIED",
+      "input": {
+        "needs_llm": true,
+        "needs_rag": true,
+        "specialist_roles": 4,
+        "explicit_dag": true,
+        "autonomous_authorized": true,
+        "high_risk": true
+      },
+      "expected": ["RAG", "SUPERVISOR", "WORKFLOW", "VERIFIED"]
+    },
+    {
+      "id": "TC-05-DISTRIBUTED-EDGE",
+      "input": {
+        "needs_llm": true,
+        "distributed": true,
+        "edge_local": true
+      },
+      "expected": ["EDGE", "DISTRIBUTED"]
+    }
+  ]
+}

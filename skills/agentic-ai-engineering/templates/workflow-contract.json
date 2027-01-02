@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0.0",
+  "workflow_id": "wf-example-001",
+  "objective": "Execute bounded multi-step agent workflow.",
+  "architecture_mode": "WORKFLOW",
+  "scope": "Authorized target modules only.",
+  "allowed_tools": [],
+  "budgets": {
+    "max_iterations": 6,
+    "max_tool_calls": 20,
+    "timeout_seconds": 300,
+    "max_retries_per_step": 2
+  },
+  "success_criteria": ["All acceptance criteria verified PASS."],
+  "failure_conditions": ["Budget exhausted", "Repeated identical failure", "Permission denied"],
+  "approval_requirements": ["destructive_actions", "secret_changes", "scope_expansion"],
+  "termination_conditions": ["PASS", "BUDGET_EXHAUSTED", "STALLED", "HUMAN_APPROVAL_REQUIRED"],
+  "allow_goal_weakening": false,
+  "allow_unbounded_loop": false
+}

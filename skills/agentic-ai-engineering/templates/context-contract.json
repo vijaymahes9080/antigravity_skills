@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0.0",
+  "context_id": "ctx-example-001",
+  "token_budget": {
+    "max_input_tokens": 16000,
+    "reserved_output_tokens": 4000
+  },
+  "items": [
+    {
+      "id": "src-001",
+      "provenance": "docs/architecture.md#L1-L60",
+      "trust_level": "untrusted_data",
+      "freshness": "verified_current",
+      "relevance_score": 0.9,
+      "secrets_filtered": true
+    }
+  ],
+  "enforce_delimiter_isolation": true
+}

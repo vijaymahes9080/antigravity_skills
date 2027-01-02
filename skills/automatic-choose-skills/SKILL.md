@@ -40,7 +40,7 @@ Treat the LLM context window like **scarce CPU L1 cache**:
 | **`/plan` / `/goal`** | 3+ files, cross-layer refactors, or long-running multi-stage initiatives | **Plan-Stage Skill Binding**: During `/plan`, automatically select and bind the exact specialist skill(s) to each plan stage before execution; separate spec approval from mutation and lock verifiable exit gates per stage |
 | **`/teamwork`** | Repo-scale parallel refactors across dozens of independent modules/skills | Hand off verbatim prompt + disjoint ownership; verify quota/status and audit outputs independently |
 
-## 4. Complete 79-Skill Routing Matrix (Why & When to Use)
+## 4. Complete 80-Skill Routing Matrix (Why & When to Use)
 
 ### Architecture, Planning & Meta (10)
 - `hyper-deep-thinking` — Extreme test-time-compute reasoning (ToT/GoT branching, MCTS backtracking, adversarial self-critique) for the hardest problems.
@@ -83,7 +83,8 @@ Treat the LLM context window like **scarce CPU L1 cache**:
 - `vn-design` — Editable VN video projects via VN MCP server (idea/script to project, style packs, remakes).
 - `vn-video-editing` — Pro-Max VN Desktop editing, local AI cutouts, beat-synced audio, HDR-to-SDR grading, and frame QA.
 
-### AI, Agents & ML (12)
+### AI, Agents & ML (13)
+- `agentic-ai-engineering` — Architecture-first Pro-Max skill for single/multi-agent systems, framework selection (LangGraph, PydanticAI, MAF, CrewAI, OpenAI Agents SDK, ADK, Smolagents, DSPy), MCP/A2A protocols, Agentic RAG, memory, local/edge agents, and 13-mode routing.
 - `unified-ai-engineering` — Pro-Max unified framework integrating goal, context, prompt, harness, and loop engineering with an adaptive 8-mode router, trust boundaries, and deterministic validation/evaluation scripts.
 - `model-architecture-design` — Neural/foundation model architecture design (Dense, MoE, SSM/Hybrid, Multimodal), FLOPs/KV-cache budgeting, and scaling.
 - `ai-agent-architect` — Production autonomous agents with typed tool contracts, LangGraph checkpointers, and trajectory evals.

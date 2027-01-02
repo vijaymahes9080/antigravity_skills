@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0.0",
+  "goal_id": "goal-example-001",
+  "primary_objective": "Deliver a verified, minimal Agentic AI architecture.",
+  "user_intent": "Solve the task reliably with minimum sufficient complexity.",
+  "scope": {
+    "in_scope": ["Target module"],
+    "out_of_scope": ["Secrets", "Credentials", ".env", "Unrelated files"]
+  },
+  "constraints": [
+    "No fabricated benchmarks, APIs, or citations",
+    "Least-privilege tool permissions"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "criterion": "Automated validation and tests pass with exit code 0.",
+      "priority": "must_have",
+      "status": "pending"
+    }
+  ],
+  "completion_condition": "All must_have criteria verified PASS with raw evidence."
+}

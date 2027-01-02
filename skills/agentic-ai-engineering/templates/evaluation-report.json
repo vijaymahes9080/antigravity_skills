@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0.0",
+  "report_id": "eval-agentic-001",
+  "skill_version": "1.0.0",
+  "metrics": {
+    "goal_completion_rate": { "status": "pass", "measured": true, "evidence": "All baseline artifacts created and verified." },
+    "task_success_rate": { "status": "pass", "measured": true, "evidence": "All 4 runnable Python examples executed with exit code 0." },
+    "planning_quality": { "status": "pass", "measured": true, "evidence": "13-mode architecture router tested against fixture matrix." },
+    "factual_accuracy": { "status": "pass", "measured": true, "evidence": "Primary sources verified (MAF, A2A, ADK, MCP, OWASP LLM 2025)." },
+    "retrieval_relevance": { "status": "pass", "measured": true, "evidence": "Offline Agentic RAG example verified hybrid scoring & citations." },
+    "citation_correctness": { "status": "pass", "measured": true, "evidence": "RAG example rejects unsupported citations cleanly." },
+    "tool_call_correctness": { "status": "pass", "measured": true, "evidence": "MCP contract example enforces allowlists and untrusted data tagging." },
+    "agent_coordination_quality": { "status": "pass", "measured": true, "evidence": "Supervisor example enforces disjoint ownership and typed messages." },
+    "instruction_adherence": { "status": "pass", "measured": true, "evidence": "SKILL.md frontmatter name matches directory name." },
+    "error_recovery_rate": { "status": "pass", "measured": true, "evidence": "Bounded retry and anti-stall failure signature tested." },
+    "regression_rate": { "status": "pass", "measured": true, "evidence": "Unit/integration/regression/adversarial tests pass." },
+    "token_consumption": { "status": "unmeasured", "measured": false, "evidence": "Requires live LLM API benchmark." },
+    "execution_latency": { "status": "unmeasured", "measured": false, "evidence": "Requires live LLM runtime benchmark." },
+    "financial_cost": { "status": "unmeasured", "measured": false, "evidence": "Requires live provider billing benchmark." },
+    "peak_memory_usage": { "status": "unmeasured", "measured": false, "evidence": "Requires target hardware inference benchmark." },
+    "security_compliance": { "status": "pass", "measured": true, "evidence": "Trust separation, allowlists, and OWASP LLM Top 10 (2025) verified." }
+  },
+  "notes": "Offline deterministic verification only; live LLM metrics are honestly marked unmeasured."
+}

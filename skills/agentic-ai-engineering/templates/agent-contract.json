@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "agent_id": "agent-supervisor-001",
+  "role": "supervisor",
+  "parent_goal_id": "goal-example-001",
+  "task_id": "task-001",
+  "allowed_tools": [],
+  "owned_paths": [],
+  "input_refs": [],
+  "required_output": {
+    "format": "json",
+    "schema_summary": "Verified subgoal result with evidence references."
+  },
+  "status": "pending",
+  "evidence_refs": [],
+  "error": null,
+  "verification_status": "unverified",
+  "permissions": {
+    "allow_writes": false,
+    "allow_network": false,
+    "require_human_approval_for": [
+      "destructive_actions",
+      "secret_changes",
+      "external_publish"
+    ]
+  }
+}
